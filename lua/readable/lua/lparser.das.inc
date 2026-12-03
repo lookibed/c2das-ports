@@ -5,7 +5,7 @@ struct ConsControl {
     nh, na, tostore : int
 }
 
-struct anon_935 {
+struct anon_939 {
     left, right : uint8
 }
 
@@ -14,12 +14,12 @@ struct LHS_assign {
     v : expdesc
 }
 
-var private priority : anon_935[21] = fixed_array(anon_935(left = 10u8, right = 10u8), anon_935(left = 10u8, right = 10u8), anon_935(left = 11u8, right = 11u8),
-        anon_935(left = 11u8, right = 11u8), anon_935(left = 14u8, right = 13u8), anon_935(left = 11u8, right = 11u8), anon_935(left = 11u8, right = 11u8),
-        anon_935(left = 6u8, right = 6u8), anon_935(left = 4u8, right = 4u8), anon_935(left = 5u8, right = 5u8), anon_935(left = 7u8, right = 7u8),
-        anon_935(left = 7u8, right = 7u8), anon_935(left = 9u8, right = 8u8), anon_935(left = 3u8, right = 3u8), anon_935(left = 3u8, right = 3u8),
-        anon_935(left = 3u8, right = 3u8), anon_935(left = 3u8, right = 3u8), anon_935(left = 3u8, right = 3u8), anon_935(left = 3u8, right = 3u8),
-        anon_935(left = 2u8, right = 2u8), anon_935(left = 1u8, right = 1u8))
+var private priority : anon_939[21] = fixed_array(anon_939(left = 10u8, right = 10u8), anon_939(left = 10u8, right = 10u8), anon_939(left = 11u8, right = 11u8),
+        anon_939(left = 11u8, right = 11u8), anon_939(left = 14u8, right = 13u8), anon_939(left = 11u8, right = 11u8), anon_939(left = 11u8, right = 11u8),
+        anon_939(left = 6u8, right = 6u8), anon_939(left = 4u8, right = 4u8), anon_939(left = 5u8, right = 5u8), anon_939(left = 7u8, right = 7u8),
+        anon_939(left = 7u8, right = 7u8), anon_939(left = 9u8, right = 8u8), anon_939(left = 3u8, right = 3u8), anon_939(left = 3u8, right = 3u8),
+        anon_939(left = 3u8, right = 3u8), anon_939(left = 3u8, right = 3u8), anon_939(left = 3u8, right = 3u8), anon_939(left = 3u8, right = 3u8),
+        anon_939(left = 2u8, right = 2u8), anon_939(left = 1u8, right = 1u8))
 var private forbody_forprep : OpCode[2] = fixed_array(OpCode.OP_FORPREP, OpCode.OP_TFORPREP)
 var private forbody_forloop : OpCode[2] = fixed_array(OpCode.OP_FORLOOP, OpCode.OP_TFORLOOP)
 

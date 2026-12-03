@@ -41,17 +41,17 @@ var transcolfunc : function<() : void>
 // so that it encloses a given point.
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def R_AddPointToBox(x : int; y : int; var box : int?) {
-    if (x < box[int(anon_787.BOXLEFT)]) {
-        box[int(anon_787.BOXLEFT)] = x
+    if (x < box[int(anon_788.BOXLEFT)]) {
+        box[int(anon_788.BOXLEFT)] = x
     }
-    if (x > box[int(anon_787.BOXRIGHT)]) {
-        box[int(anon_787.BOXRIGHT)] = x
+    if (x > box[int(anon_788.BOXRIGHT)]) {
+        box[int(anon_788.BOXRIGHT)] = x
     }
-    if (y < box[int(anon_787.BOXBOTTOM)]) {
-        box[int(anon_787.BOXBOTTOM)] = y
+    if (y < box[int(anon_788.BOXBOTTOM)]) {
+        box[int(anon_788.BOXBOTTOM)] = y
     }
-    if (y > box[int(anon_787.BOXTOP)]) {
-        box[int(anon_787.BOXTOP)] = y
+    if (y > box[int(anon_788.BOXTOP)]) {
+        box[int(anon_788.BOXTOP)] = y
     }
 }
 

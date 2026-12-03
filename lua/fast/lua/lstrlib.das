@@ -45,7 +45,7 @@ struct str_Writer {
     B : luaL_Buffer
 }
 
-struct anon_1396 {
+struct anon_1400 {
     init : uint8?
     len : int64
 }
@@ -55,7 +55,7 @@ struct MatchState {
     L : lua_State?
     matchdepth : int
     level : uint8
-    _c_capture : anon_1396[32]
+    _c_capture : anon_1400[32]
 }
 
 struct GMatchState {
@@ -64,7 +64,7 @@ struct GMatchState {
 }
 
 [c_union]
-struct anon_1451 {
+struct anon_1455 {
     dummy : int
     little : uint8
 }
@@ -75,7 +75,7 @@ struct Header {
 }
 
 [c_union]
-struct anon_1462 {
+struct anon_1466 {
     n, u : double
     s : void?
     i, l : int64
@@ -83,7 +83,7 @@ struct anon_1462 {
 
 struct cD {
     c : uint8
-    u : anon_1462
+    u : anon_1466
 }
 
 include lstrlib.layout.das.inc
@@ -94,7 +94,7 @@ var private stringmetamethods : luaL_Reg[10] = fixed_array(luaL_Reg(name = cstr(
         luaL_Reg(name = cstr("__div"), func = @@arith_div), luaL_Reg(name = cstr("__idiv"), func = @@arith_idiv),
         luaL_Reg(name = cstr("__unm"), func = @@arith_unm), luaL_Reg(name = cstr("__index"), func = default<function<(var a0 : lua_State?) : int>>),
         luaL_Reg(name = null, func = default<function<(var a0 : lua_State?) : int>>))
-var private nativeendian : anon_1451
+var private nativeendian : anon_1455
 var private strlib : luaL_Reg[18] = fixed_array(luaL_Reg(name = cstr("byte"), func = @@str_byte), luaL_Reg(name = cstr("char"), func = @@str_char),
         luaL_Reg(name = cstr("dump"), func = @@str_dump), luaL_Reg(name = cstr("find"), func = @@str_find),
         luaL_Reg(name = cstr("format"), func = @@str_format), luaL_Reg(name = cstr("gmatch"), func = @@gmatch),

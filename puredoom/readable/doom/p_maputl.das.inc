@@ -60,8 +60,8 @@ def P_BoxOnLineSide(var tmbox : int?; var ld : line_s?) : int {
     var p2 : int
     c_switch(ld.slopetype) {
         case(slopetype_t.ST_HORIZONTAL) {
-            p1 = int_of(tmbox[int(anon_787.BOXTOP)] > ld.v1.y)
-            p2 = int_of(tmbox[int(anon_787.BOXBOTTOM)] > ld.v1.y)
+            p1 = int_of(tmbox[int(anon_788.BOXTOP)] > ld.v1.y)
+            p2 = int_of(tmbox[int(anon_788.BOXBOTTOM)] > ld.v1.y)
             if (ld.dx < 0) {
                 p1 ^= 1
                 p2 ^= 1
@@ -69,8 +69,8 @@ def P_BoxOnLineSide(var tmbox : int?; var ld : line_s?) : int {
             break
         }
         case(slopetype_t.ST_VERTICAL) {
-            p1 = int_of(tmbox[int(anon_787.BOXRIGHT)] < ld.v1.x)
-            p2 = int_of(tmbox[int(anon_787.BOXLEFT)] < ld.v1.x)
+            p1 = int_of(tmbox[int(anon_788.BOXRIGHT)] < ld.v1.x)
+            p2 = int_of(tmbox[int(anon_788.BOXLEFT)] < ld.v1.x)
             if (ld.dy < 0) {
                 p1 ^= 1
                 p2 ^= 1
@@ -78,13 +78,13 @@ def P_BoxOnLineSide(var tmbox : int?; var ld : line_s?) : int {
             break
         }
         case(slopetype_t.ST_POSITIVE) {
-            p1 = P_PointOnLineSide(tmbox[int(anon_787.BOXLEFT)], tmbox[int(anon_787.BOXTOP)], ld)
-            p2 = P_PointOnLineSide(tmbox[int(anon_787.BOXRIGHT)], tmbox[int(anon_787.BOXBOTTOM)], ld)
+            p1 = P_PointOnLineSide(tmbox[int(anon_788.BOXLEFT)], tmbox[int(anon_788.BOXTOP)], ld)
+            p2 = P_PointOnLineSide(tmbox[int(anon_788.BOXRIGHT)], tmbox[int(anon_788.BOXBOTTOM)], ld)
             break
         }
         case(slopetype_t.ST_NEGATIVE) {
-            p1 = P_PointOnLineSide(tmbox[int(anon_787.BOXRIGHT)], tmbox[int(anon_787.BOXTOP)], ld)
-            p2 = P_PointOnLineSide(tmbox[int(anon_787.BOXLEFT)], tmbox[int(anon_787.BOXBOTTOM)], ld)
+            p1 = P_PointOnLineSide(tmbox[int(anon_788.BOXRIGHT)], tmbox[int(anon_788.BOXTOP)], ld)
+            p2 = P_PointOnLineSide(tmbox[int(anon_788.BOXLEFT)], tmbox[int(anon_788.BOXBOTTOM)], ld)
             break
         }
     }

@@ -268,18 +268,18 @@ def P_LoadLineDefs(lump : int) {
             }
         }
         if (v1.x < v2.x) {
-            ld.bbox[int(anon_787.BOXLEFT)] = v1.x
-            ld.bbox[int(anon_787.BOXRIGHT)] = v2.x
+            ld.bbox[int(anon_788.BOXLEFT)] = v1.x
+            ld.bbox[int(anon_788.BOXRIGHT)] = v2.x
         } else {
-            ld.bbox[int(anon_787.BOXLEFT)] = v2.x
-            ld.bbox[int(anon_787.BOXRIGHT)] = v1.x
+            ld.bbox[int(anon_788.BOXLEFT)] = v2.x
+            ld.bbox[int(anon_788.BOXRIGHT)] = v1.x
         }
         if (v1.y < v2.y) {
-            ld.bbox[int(anon_787.BOXBOTTOM)] = v1.y
-            ld.bbox[int(anon_787.BOXTOP)] = v2.y
+            ld.bbox[int(anon_788.BOXBOTTOM)] = v1.y
+            ld.bbox[int(anon_788.BOXTOP)] = v2.y
         } else {
-            ld.bbox[int(anon_787.BOXBOTTOM)] = v2.y
-            ld.bbox[int(anon_787.BOXTOP)] = v1.y
+            ld.bbox[int(anon_788.BOXBOTTOM)] = v2.y
+            ld.bbox[int(anon_788.BOXTOP)] = v1.y
         }
         ld.sidenum[0] = ptr_maplinedef_t_sidenum(mld, 0)[0]
         ld.sidenum[1] = ptr_maplinedef_t_sidenum(mld, 0)[1]
@@ -410,21 +410,21 @@ def P_GroupLines {
             I_Error(cstr("Error: P_GroupLines: miscounted"))
         }
         // set the degenmobj_t to the middle of the bounding box
-        sector.soundorg.x = (bbox[int(anon_787.BOXRIGHT)] + bbox[int(anon_787.BOXLEFT)]) / 2
-        sector.soundorg.y = (bbox[int(anon_787.BOXTOP)] + bbox[int(anon_787.BOXBOTTOM)]) / 2
+        sector.soundorg.x = (bbox[int(anon_788.BOXRIGHT)] + bbox[int(anon_788.BOXLEFT)]) / 2
+        sector.soundorg.y = (bbox[int(anon_788.BOXTOP)] + bbox[int(anon_788.BOXBOTTOM)]) / 2
         // adjust bounding box to map blocks
-        _c_block = (bbox[int(anon_787.BOXTOP)] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT
+        _c_block = (bbox[int(anon_788.BOXTOP)] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT
         _c_block = _c_block >= bmapheight ? bmapheight - 1 : _c_block
-        sector.blockbox[int(anon_787.BOXTOP)] = _c_block
-        _c_block = (bbox[int(anon_787.BOXBOTTOM)] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT
+        sector.blockbox[int(anon_788.BOXTOP)] = _c_block
+        _c_block = (bbox[int(anon_788.BOXBOTTOM)] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT
         _c_block = _c_block < 0 ? 0 : _c_block
-        sector.blockbox[int(anon_787.BOXBOTTOM)] = _c_block
-        _c_block = (bbox[int(anon_787.BOXRIGHT)] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT
+        sector.blockbox[int(anon_788.BOXBOTTOM)] = _c_block
+        _c_block = (bbox[int(anon_788.BOXRIGHT)] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT
         _c_block = _c_block >= bmapwidth ? bmapwidth - 1 : _c_block
-        sector.blockbox[int(anon_787.BOXRIGHT)] = _c_block
-        _c_block = (bbox[int(anon_787.BOXLEFT)] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT
+        sector.blockbox[int(anon_788.BOXRIGHT)] = _c_block
+        _c_block = (bbox[int(anon_788.BOXLEFT)] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT
         _c_block = _c_block < 0 ? 0 : _c_block
-        sector.blockbox[int(anon_787.BOXLEFT)] = _c_block
+        sector.blockbox[int(anon_788.BOXLEFT)] = _c_block
         i++
         sector++
     }
