@@ -249,16 +249,16 @@ def R_CheckBBox(var bspcoord : int?) : doom_boolean {
     var sx2 : int
     // Find the corners of the box
     // that define the edges from current viewpoint.
-    if (viewx <= bspcoord[int(anon_787.BOXLEFT)]) {
+    if (viewx <= bspcoord[int(anon_788.BOXLEFT)]) {
         boxx = 0
-    } elif (viewx < bspcoord[int(anon_787.BOXRIGHT)]) {
+    } elif (viewx < bspcoord[int(anon_788.BOXRIGHT)]) {
         boxx = 1
     } else {
         boxx = 2
     }
-    if (viewy >= bspcoord[int(anon_787.BOXTOP)]) {
+    if (viewy >= bspcoord[int(anon_788.BOXTOP)]) {
         boxy = 0
-    } elif (viewy > bspcoord[int(anon_787.BOXBOTTOM)]) {
+    } elif (viewy > bspcoord[int(anon_788.BOXBOTTOM)]) {
         boxy = 1
     } else {
         boxy = 2
