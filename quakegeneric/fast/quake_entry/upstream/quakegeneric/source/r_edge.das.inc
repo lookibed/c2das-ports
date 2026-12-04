@@ -99,7 +99,7 @@ def R_BeginEdgeFrame {
 // sentinel at the end (actually, this is the active edge table starting at
 // edge_head.next).
 // ==============
-[c_function, unsafe_deref, hint(unsafe_range_check)]
+[unsafe_deref, hint(unsafe_range_check)]
 def R_InsertNewEdges(var edgestoadd : edge_s?; var edgelist : edge_s?) {
     var next_edge : edge_s?
     while (true) {
@@ -138,7 +138,7 @@ def R_InsertNewEdges(var edgestoadd : edge_s?; var edgelist : edge_s?) {
 // ==============
 // R_RemoveEdges
 // ==============
-[c_function, unsafe_deref, hint(unsafe_range_check)]
+[unsafe_deref, hint(unsafe_range_check)]
 def R_RemoveEdges(var pedge : edge_s?) {
     while (true) {
         pedge.next.prev = pedge.prev

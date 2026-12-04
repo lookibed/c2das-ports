@@ -783,7 +783,7 @@ def NET_Poll {
     }
 }
 
-[c_function, unsafe_deref, hint(unsafe_range_check)]
+[unsafe_deref, hint(unsafe_range_check)]
 def SchedulePollProcedure(var proc : _PollProcedure?; timeOffset : double) {
     var pp : _PollProcedure?
     var prev : _PollProcedure?

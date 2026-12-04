@@ -774,7 +774,6 @@ def NET_Poll {
     }
 }
 
-[c_function]
 def SchedulePollProcedure(var proc : _PollProcedure?; timeOffset : double) {
     var pp : _PollProcedure?
     var prev : _PollProcedure?
