@@ -384,7 +384,6 @@ def private marktobeclosed(var fs : FuncState?) {
 // Find a variable with the given name 'n'. If it is an upvalue, add
 // this upvalue into all intermediate functions. If it is a global, set
 // 'var' as 'void' as a flag.
-[c_function]
 def private singlevaraux(var fs : FuncState?; var n : TString?; var _c_var : expdesc?; base : int) {
     // no more levels?
     if (fs == null) {
@@ -618,7 +617,6 @@ def private movegotosout(var fs : FuncState?; var bl : BlockCnt?) {
     }
 }
 
-[c_function]
 def private enterblock(var fs : FuncState?; var bl : BlockCnt?; isloop : uint8) {
     bl.isloop = isloop
     bl.nactvar = fs.nactvar
@@ -1461,7 +1459,6 @@ def private cond(var ls : LexState?) : int {
     return v.f
 }
 
-[c_function]
 def private gotostat(var ls : LexState?) {
     var fs : FuncState? = ls.fs
     let line : int = ls.linenumber

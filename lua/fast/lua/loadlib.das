@@ -388,7 +388,6 @@ def private searchpath(var L : lua_State?; var name : uint8?; var path : uint8?;
     return null
 }
 
-[c_function]
 def private ll_searchpath(var L : lua_State?) : int {
     var f : uint8? = searchpath(L, luaL_checkstring(L, 1), luaL_checkstring(L, 2), luaL_optlstring(L, 3, cstr("."), null),
             luaL_optlstring(L, 4, cstr("/"), null))
@@ -403,7 +402,6 @@ def private ll_searchpath(var L : lua_State?) : int {
     }
 }
 
-[c_function]
 def private findfile(var L : lua_State?; var name : uint8?; var pname : uint8?; var dirsep : uint8?) : uint8? {
     var path : uint8?
     lua_getfield(L, lua_upvalueindex(1), pname)
@@ -426,7 +424,6 @@ def private checkload(var L : lua_State?; stat : int; var filename : uint8?) : i
     }
 }
 
-[c_function]
 def private searcher_Lua(var L : lua_State?) : int {
     var filename : uint8?
     var name : uint8? = luaL_checkstring(L, 1)
@@ -465,7 +462,6 @@ def private loadfunc(var L : lua_State?; var filename : uint8?; var modname : ui
     return lookforfunc(L, filename, openfunc)
 }
 
-[c_function]
 def private searcher_C(var L : lua_State?) : int {
     var name : uint8? = luaL_checkstring(L, 1)
     var filename : uint8? = findfile(L, name, cstr("cpath"), cstr("/"))

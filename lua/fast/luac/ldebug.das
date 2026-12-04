@@ -88,7 +88,7 @@ def private api_incr_top(var L) {
 }
 
 // ldebug.c:34: #define LuaClosure(f) ((f) != NULL && (f)->c.tt == LUA_VLCL)
-[c_macro, c_function]
+[c_macro]
 def private LuaClosure(f) => f != null && int(f.c.tt) == (LUA_TFUNCTION | (0 << 4))
 
 // lopcodes.h:388: #define testMMMode(m) (luaP_opmodes[m] & (1 << 7))
@@ -191,7 +191,6 @@ def private getcurrentline(var ci : CallInfo?) : int {
 // reorder memory writes in such a way that the list could be
 // temporarily broken while inserting a new element. We simply assume it
 // has no good reasons to do that.)
-[c_function]
 def private settraps(var ci : CallInfo?) {
     while (ci != null) {
         if (isLua(ci)) {
@@ -444,7 +443,6 @@ def private collectvalidlines(var L : lua_State?; var f : Closure?) {
     }
 }
 
-[c_function]
 def private getfuncname(var L : lua_State?; var ci : CallInfo?; var name : uint8 ??) : uint8? {
     // calling function is a known function?
     if (ci != null && (int(ci.callstatus) & CIST_TAIL) == 0) {

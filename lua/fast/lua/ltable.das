@@ -95,7 +95,7 @@ def private setivalue(var obj; x) {
 }
 
 // ltable.h:27: #define isdummy(t) ((t)->lastfree == NULL)
-[c_macro, c_function]
+[c_macro]
 def private isdummy(t) => t.lastfree == null
 
 // ltable.c:290: #define limitasasize(t) check_exp(isrealasize(t), t->alimit)

@@ -58,7 +58,6 @@ def private clearkey(var n : Node?) {
 // tables. Strings behave as 'values', so are never removed too. for
 // other objects: if really collected, cannot keep them; for objects
 // being finalized, keep them in keys, but not in values
-[c_function]
 def private iscleared(var g : global_State?; var o : GCObject?) : int {
     // non-collectable value
     if (o == null) {
@@ -236,7 +235,6 @@ def private markmt(var g : global_State?) {
 }
 
 // mark all objects in list of being-finalized
-[c_function]
 def private markbeingfnz(var g : global_State?) : uint64 {
     var o : GCObject?
     var count : uint64 = 0ul
@@ -742,7 +740,6 @@ def private propagateall(var g : global_State?) : uint64 {
 // Repeat until it converges, that is, nothing new is marked. 'dir'
 // inverts the direction of the traversals, trying to speed up
 // convergence on chains in the same table.
-[c_function]
 def private convergeephemerons(var g : global_State?) {
     var changed : int
     var dir : int = 0
@@ -1293,7 +1290,6 @@ def private sweepgen(var L : lua_State?; var g : global_State?; var p : GCObject
 // Traverse a list making all its elements white and clearing their
 // age. In incremental mode, all objects are 'new' all the time,
 // except for fixed strings (which are always old).
-[c_function]
 def private whitelist(var g : global_State?; var p : GCObject?) {
     let white : int = int(luaC_white(g))
     while (p != null) {

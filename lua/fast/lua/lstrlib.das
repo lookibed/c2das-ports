@@ -707,7 +707,6 @@ def private min_expand(var ms : MatchState?; var s : uint8?; var p : uint8?; var
     return null
 }
 
-[c_function]
 def private start_capture(var ms : MatchState?; var s : uint8?; var p : uint8?; what : int) : uint8? {
     var res : uint8?
     let level : int = int(ms.level)

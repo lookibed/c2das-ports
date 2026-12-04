@@ -992,7 +992,6 @@ def lua_createtable(var L : lua_State?; narray : int; nrec : int) {
     luaC_checkGC(L)
 }
 
-[c_function]
 def lua_getmetatable(var L : lua_State?; objindex : int) : int {
     var obj : TValue?
     var mt : Table?

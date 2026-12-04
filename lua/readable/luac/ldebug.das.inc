@@ -74,7 +74,6 @@ def private getcurrentline(var ci : CallInfo?) : int {
 // reorder memory writes in such a way that the list could be
 // temporarily broken while inserting a new element. We simply assume it
 // has no good reasons to do that.)
-[c_function]
 def private settraps(var ci : CallInfo?) {
     while (ci != null) {
         if (isLua(ci)) {
@@ -327,7 +326,6 @@ def private collectvalidlines(var L : lua_State?; var f : Closure?) {
     }
 }
 
-[c_function]
 def private getfuncname(var L : lua_State?; var ci : CallInfo?; var name : uint8 ??) : uint8? {
     // calling function is a known function?
     if (ci != null && (int(ci.callstatus) & CIST_TAIL) == 0) {
