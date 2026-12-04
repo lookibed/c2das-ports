@@ -6867,7 +6867,6 @@ def private h264_file_all__MvPrediction8x16(var pMb : mbStorage?; var mbPred : m
     return uint(HANTRO_OK)
 }
 
-[c_function]
 def private h264_file_all__MvPrediction8x8(var pMb : mbStorage?; var subMbPred : subMbPred_t?; var dpb : dpbStorage_t?) : uint {
     // Variables
     var numSubMbPart : uint
@@ -9010,7 +9009,6 @@ def h264bsdNeighbour4x4BlockD(blockIndex : uint) : neighbour_t? {
     return addr(h264_file_all__N_D_4x4B[0]) + blockIndex
 }
 
-[c_function]
 def h264bsdIsNeighbourAvailable(var pMb : mbStorage?; var pNeighbour : mbStorage?) : uint {
     // Variables
     // Code
