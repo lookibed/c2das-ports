@@ -10423,7 +10423,6 @@ def D_FindWADByName(var name : uint8?) : uint8? {
     return null
 }
 
-[c_function]
 def D_TryFindWADByName(var filename : uint8?) : uint8? {
     var result : uint8?
     result = D_FindWADByName(filename)
@@ -10885,7 +10884,6 @@ def D_RegisterLoopCallbacks(var i : loop_interface_t?) {
 
 // D_ProcessEvents
 // Send all the events of the given timestamp down the responder chain
-[c_function]
 def D_ProcessEvents {
     var ev : event_t?
     // IF STORE DEMO, DO NOT ACCEPT INPUT
@@ -16573,7 +16571,6 @@ def private doom_all__SndDeviceInList(device : snddevice_t; var list : snddevice
     return 0u
 }
 
-[c_function]
 def private doom_all__InitSfxModule(use_sfx_prefix : uint) {
     var i : int
     doom_all__sound_module = null
@@ -16629,7 +16626,6 @@ def I_InitSound(use_sfx_prefix : uint) {
     }
 }
 
-[c_function]
 def I_ShutdownSound {
     if (doom_all__sound_module != null) {
         invoke(doom_all__sound_module.Shutdown)
@@ -16639,7 +16635,6 @@ def I_ShutdownSound {
     }
 }
 
-[c_function]
 def I_GetSfxLumpNum(var sfxinfo : sfxinfo_struct?) : int {
     if (doom_all__sound_module != null) {
         return invoke(doom_all__sound_module.GetSfxLumpNum, sfxinfo)
@@ -16648,7 +16643,6 @@ def I_GetSfxLumpNum(var sfxinfo : sfxinfo_struct?) : int {
     }
 }
 
-[c_function]
 def I_UpdateSound {
     if (doom_all__sound_module != null) {
         invoke(doom_all__sound_module.Update)
@@ -16690,14 +16684,12 @@ def I_StartSound(var sfxinfo : sfxinfo_struct?; channel : int; var vol : int; va
     }
 }
 
-[c_function]
 def I_StopSound(channel : int) {
     if (doom_all__sound_module != null) {
         invoke(doom_all__sound_module.StopSound, channel)
     }
 }
 
-[c_function]
 def I_SoundIsPlaying(channel : int) : uint {
     if (doom_all__sound_module != null) {
         return invoke(doom_all__sound_module.SoundIsPlaying, channel)
@@ -16706,14 +16698,12 @@ def I_SoundIsPlaying(channel : int) : uint {
     }
 }
 
-[c_function]
 def I_PrecacheSounds(var sounds : sfxinfo_struct?; num_sounds : int) {
     if (doom_all__sound_module != null && doom_all__sound_module.CacheSounds != null) {
         invoke(doom_all__sound_module.CacheSounds, sounds, num_sounds)
     }
 }
 
-[c_function]
 def I_InitMusic {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.Init)
@@ -16723,28 +16713,24 @@ def I_InitMusic {
 def I_ShutdownMusic {
 }
 
-[c_function]
 def I_SetMusicVolume(volume : int) {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.SetMusicVolume, volume)
     }
 }
 
-[c_function]
 def I_PauseSong {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.PauseMusic)
     }
 }
 
-[c_function]
 def I_ResumeSong {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.ResumeMusic)
     }
 }
 
-[c_function]
 def I_RegisterSong(var data : void?; len : int) : void? {
     if (doom_all__music_module != null) {
         return invoke(doom_all__music_module.RegisterSong, data, len)
@@ -16753,28 +16739,24 @@ def I_RegisterSong(var data : void?; len : int) : void? {
     }
 }
 
-[c_function]
 def I_UnRegisterSong(var handle : void?) {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.UnRegisterSong, handle)
     }
 }
 
-[c_function]
 def I_PlaySong(var handle : void?; looping : uint) {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.PlaySong, handle, looping)
     }
 }
 
-[c_function]
 def I_StopSong {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.StopSong)
     }
 }
 
-[c_function]
 def I_MusicIsPlaying : uint {
     if (doom_all__music_module != null) {
         return invoke(doom_all__music_module.MusicIsPlaying)
@@ -16889,7 +16871,6 @@ def I_ConsoleStdout : uint {
     return 0u
 }
 
-[c_function]
 def I_Quit {
     var entry : atexit_listentry_s?
     // Run through all exit functions
@@ -17449,7 +17430,6 @@ def M_BindVariable(var name : uint8?; var location : void?) {
     variable.bound = 1u
 }
 
-[c_function]
 def M_SetVariable(var name : uint8?; var value : uint8?) : uint {
     var variable : default_t?
     variable = doom_all__GetDefaultForName(name)
@@ -19316,7 +19296,6 @@ def EV_DoCeiling(var line : line_s?; _c_type : ceiling_e) : int {
 }
 
 // Add an active ceiling
-[c_function]
 def P_AddActiveCeiling(var c : ceiling_t?) {
     for (i in range(MAXCEILINGS)) {
         if (activeceilings[i] == null) {
@@ -23244,7 +23223,6 @@ def P_SlideMove(var mo : mobj_s?) {
 
 // PTR_AimTraverse
 // Sets linetaget and aimslope when a target is aimed at.
-[c_function]
 def PTR_AimTraverse(var _c_in : intercept_t?) : uint {
     var li : line_s?
     var th : mobj_s?
@@ -23322,7 +23300,6 @@ def PTR_AimTraverse(var _c_in : intercept_t?) : uint {
 }
 
 // PTR_ShootTraverse
-[c_function]
 def PTR_ShootTraverse(var _c_in : intercept_t?) : uint {
     var x : int
     var y : int
@@ -25211,7 +25188,6 @@ def EV_StopPlat(var line : line_s?) {
     }
 }
 
-[c_function]
 def P_AddActivePlat(var plat : plat_t?) {
     for (i in range(MAXPLATS)) {
         if (activeplats[i] == null) {
@@ -25731,7 +25707,6 @@ def P_MovePsprites(var player : player_s?) {
     player.psprites[int(psprnum_t.ps_flash)].sy = player.psprites[int(psprnum_t.ps_weapon)].sy
 }
 
-[c_function]
 def P_TempSaveGameFile : uint8? {
     if (P_TempSaveGameFile_filename == null) {
         P_TempSaveGameFile_filename = M_StringJoin`va(savegamedir, (cstr("temp.dsg"), null))
@@ -36763,7 +36738,6 @@ def W_Checksum(var digest : uint8?) {
     SHA1_Final(digest, addr(sha1_context))
 }
 
-[c_function]
 def W_OpenFile(var path : uint8?) : _wad_file_s? {
     var result : _wad_file_s?
     var i : int
