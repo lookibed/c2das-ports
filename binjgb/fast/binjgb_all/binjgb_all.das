@@ -807,7 +807,7 @@ struct Emulator {
     apu_log : ApuLog
 }
 
-struct anon_466 {
+struct anon_465 {
     pal0, pal1 : int
 }
 
@@ -1220,9 +1220,9 @@ def private c2das_layout_check {
     static_assert(typeinfo offsetof < sgb_pal > (type<Emulator>) == 533688, "Emulator.sgb_pal: clang puts it at 533688")
     static_assert(typeinfo offsetof < cgb_color_curve > (type<Emulator>) == 533752, "Emulator.cgb_color_curve: clang puts it at 533752")
     static_assert(typeinfo offsetof < apu_log > (type<Emulator>) == 533760, "Emulator.apu_log: clang puts it at 533760")
-    static_assert(typeinfo sizeof(type<anon_466>) == 8 && typeinfo alignof(type<anon_466>) == 4, "anon_466: clang lays it out as size 8, align 4")
-    static_assert(typeinfo offsetof < pal0 > (type<anon_466>) == 0, "anon_466.pal0: clang puts it at 0")
-    static_assert(typeinfo offsetof < pal1 > (type<anon_466>) == 4, "anon_466.pal1: clang puts it at 4")
+    static_assert(typeinfo sizeof(type<anon_465>) == 8 && typeinfo alignof(type<anon_465>) == 4, "anon_465: clang lays it out as size 8, align 4")
+    static_assert(typeinfo offsetof < pal0 > (type<anon_465>) == 0, "anon_465.pal0: clang puts it at 0")
+    static_assert(typeinfo offsetof < pal1 > (type<anon_465>) == 4, "anon_465.pal1: clang puts it at 4")
     static_assert(typeinfo sizeof(type<JoypadState>) == 16 && typeinfo alignof(type<JoypadState>) == 8, "JoypadState: clang lays it out as size 16, align 8")
     static_assert(typeinfo offsetof < ticks > (type<JoypadState>) == 0, "JoypadState.ticks: clang puts it at 0")
     static_assert(typeinfo offsetof < buttons > (type<JoypadState>) == 8, "JoypadState.buttons: clang puts it at 8")
@@ -1279,8 +1279,8 @@ var private binjgb_all__s_obj_size_to_height : uint8[2] = fixed_array(8u8, 16u8)
 var private unpack_cgb_color_curve : uint8[32] = fixed_array(0u8, 6u8, 12u8, 20u8, 28u8, 36u8, 45u8, 56u8, 66u8, 76u8, 88u8, 100u8, 113u8, 125u8, 137u8, 149u8,
         161u8, 172u8, 182u8, 192u8, 202u8, 210u8, 218u8, 225u8, 232u8, 238u8, 243u8, 247u8, 250u8, 252u8, 254u8, 255u8)
 var private do_sgb_s_temp_xfer_buffer : uint8[4096]
-var private do_sgb_s_pals : anon_466[4] = fixed_array(anon_466(pal0 = 0, pal1 = 1), anon_466(pal0 = 2, pal1 = 3), anon_466(pal0 = 0, pal1 = 3),
-        anon_466(pal0 = 1, pal1 = 2))
+var private do_sgb_s_pals : anon_465[4] = fixed_array(anon_465(pal0 = 0, pal1 = 1), anon_465(pal0 = 2, pal1 = 3), anon_465(pal0 = 0, pal1 = 3),
+        anon_465(pal0 = 1, pal1 = 2))
 var private write_noise_period_s_divisors : uint8[8] = fixed_array(8u8, 16u8, 32u8, 48u8, 64u8, 80u8, 96u8, 112u8)
 var private ppu_mode3_synchronize_s_dummy_frame_buffer_line : uint[160]
 var private update_square_wave_duty : uint8[int(WaveDuty.WAVE_DUTY_COUNT)][8] = fixed_array(fixed_array(0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8),
@@ -1874,18 +1874,18 @@ def replace_extension(var filename : uint8?; var extension : uint8?) : uint8? {
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def private binjgb_all__get_file_size(var f : FILE?; var out_size : int64?) : Result {
     if (!(crt::fseek(reinterpret<void?>(f), 0l, SEEK_END) >= 0)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/common.c"), 27)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/common.c"), 27)
         fprintf(crt::c_stderr(), cstr("fseek to end failed.\n"))
         goto label 1
     }
     let size : int64 = crt::ftell(reinterpret<void?>(f))
     if (!(size >= 0l)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/common.c"), 29)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/common.c"), 29)
         fprintf(crt::c_stderr(), cstr("ftell failed."))
         goto label 1
     }
     if (!(crt::fseek(reinterpret<void?>(f), 0l, SEEK_SET) >= 0)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/common.c"), 30)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/common.c"), 30)
         fprintf(crt::c_stderr(), cstr("fseek to beginning failed.\n"))
         goto label 1
     }
@@ -1904,7 +1904,7 @@ def file_read(var filename : uint8?; var out_file_data : FileData?) : Result {
 def file_read_aligned(var filename : uint8?; align : uint64; var out_file_data : FileData?) : Result {
     var f : FILE? = reinterpret<FILE?>(crt::fopen(filename, cstr("rb")))
     if (f == null) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/common.c"), 44)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/common.c"), 44)
         fprintf(crt::c_stderr(), cstr("unable to open file \"%s\".\n"), filename)
         goto label 1
     }
@@ -1918,12 +1918,12 @@ def file_read_aligned(var filename : uint8?; align : uint64; var out_file_data :
     let aligned_size : int64 = int64(uint64(size) + align - 1ul & ~(align - 1ul))
     var data : uint8? = reinterpret<uint8?>(crt::calloc(1ul, uint64(aligned_size)))
     if (data == null) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/common.c"), 49)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/common.c"), 49)
         fprintf(crt::c_stderr(), cstr("allocation failed.\n"))
         goto label 1
     }
     if (!(crt::fread(reinterpret<void?>(data), uint64(size), 1ul, reinterpret<void?>(f)) == 1ul)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/common.c"), 50)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/common.c"), 50)
         fprintf(crt::c_stderr(), cstr("fread failed.\n"))
         goto label 1
     }
@@ -1942,12 +1942,12 @@ def file_read_aligned(var filename : uint8?; align : uint64; var out_file_data :
 def file_write(var filename : uint8?; var file_data : FileData?) : Result {
     var f : FILE? = reinterpret<FILE?>(crt::fopen(filename, cstr("wb")))
     if (f == null) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/common.c"), 60)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/common.c"), 60)
         fprintf(crt::c_stderr(), cstr("unable to open file \"%s\".\n"), filename)
         goto label 1
     }
     if (!(crt::fwrite(reinterpret<void?>(file_data.data), file_data.size, 1ul, reinterpret<void?>(f)) == 1ul)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/common.c"), 62)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/common.c"), 62)
         fprintf(crt::c_stderr(), cstr("fwrite failed.\n"))
         goto label 1
     }
@@ -2226,7 +2226,7 @@ def private binjgb_all__get_cart_info(var file_data : FileData?; offset : uint64
         cart_info.ext_ram_size = ExtRamSize.EXT_RAM_SIZE_NONE
     } else {
         if (int(binjgb_all__is_rom_size_valid(cart_info.rom_size)) == 0) {
-            fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/emulator.c"), 1150)
+            fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/emulator.c"), 1150)
             fprintf(crt::c_stderr(), cstr("Invalid ROM size code: %u\n"), uint(cart_info.rom_size))
             goto label 1
         }
@@ -2234,13 +2234,13 @@ def private binjgb_all__get_cart_info(var file_data : FileData?; offset : uint64
         cart_info.sgb_flag = enum_from_int(type<SgbFlag>, int(data[SGB_FLAG_ADDR]))
         cart_info.cart_type = enum_from_int(type<CartType>, int(data[CART_TYPE_ADDR]))
         if (int(binjgb_all__is_cart_type_valid(cart_info.cart_type)) == 0) {
-            fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/emulator.c"), 1156)
+            fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/emulator.c"), 1156)
             fprintf(crt::c_stderr(), cstr("Invalid cart type: %u\n"), uint(cart_info.cart_type))
             goto label 1
         }
         cart_info.ext_ram_size = enum_from_int(type<ExtRamSize>, int(data[EXT_RAM_SIZE_ADDR]))
         if (int(binjgb_all__is_ext_ram_size_valid(cart_info.ext_ram_size)) == 0) {
-            fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/emulator.c"), 1159)
+            fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/emulator.c"), 1159)
             fprintf(crt::c_stderr(), cstr("Invalid ext ram size: %u\n"), uint(cart_info.ext_ram_size))
             goto label 1
         }
@@ -2278,7 +2278,7 @@ def private binjgb_all__get_cart_infos(var e : Emulator?) : Result {
         e.cart_info_count++
     }
     if (!(e.cart_info_count != 0u)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/emulator.c"), 1193)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/emulator.c"), 1193)
         fprintf(crt::c_stderr(), cstr("Invalid ROM.\n"))
         goto label 2
     }
@@ -9347,7 +9347,7 @@ def init_audio_buffer(var e : Emulator?; frequency : uint; frames : uint) : Resu
     let buffer_size : uint64 = uint64((frames + uint(AUDIO_BUFFER_EXTRA_FRAMES)) * uint(SOUND_OUTPUT_COUNT))
     audio_buffer.data = reinterpret<uint8?>(crt::malloc(buffer_size))
     if (!(audio_buffer.data != null)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/emulator.c"), 4732)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/emulator.c"), 4732)
         fprintf(crt::c_stderr(), cstr("Audio buffer allocation failed.\n"))
         goto label 1
     }
@@ -9561,12 +9561,12 @@ def emulator_set_all_bw_palettes(var e : Emulator?; var palette : PaletteRGBA?) 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def private binjgb_all__set_rom_file_data(var e : Emulator?; var file_data : FileData?) : Result {
     if (!(file_data.size > 0ul)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/emulator.c"), 4906)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/emulator.c"), 4906)
         fprintf(crt::c_stderr(), cstr("File is empty.\n"))
         goto label 1
     }
     if (!((file_data.size & 32ul * 1024ul - 1ul) == 0ul)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/emulator.c"), 4909)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/emulator.c"), 4909)
         fprintf(crt::c_stderr(), cstr("File size (%ld) should be a multiple of minimum rom size (%ld).\n"), int64(file_data.size), int64(32) * int64(1024))
         goto label 1
     }
@@ -9598,14 +9598,14 @@ def emulator_init_ext_ram_file_data(var e : Emulator?; var file_data : FileData?
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def emulator_read_state(var e : Emulator?; var file_data : FileData?) : Result {
     if (!(file_data.size == uint64(typeinfo sizeof(type<EmulatorState>)))) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/emulator.c"), 4934)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/emulator.c"), 4934)
         fprintf(crt::c_stderr(), cstr("save state file is wrong size: %ld, expected %ld.\n"), int64(file_data.size),
                 int64(uint64(typeinfo sizeof(type<EmulatorState>))))
         goto label 1
     }
     var new_state : EmulatorState? = reinterpret<EmulatorState?>(file_data.data)
     if (!(new_state.header == SAVE_STATE_HEADER)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/emulator.c"), 4938)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/emulator.c"), 4938)
         fprintf(crt::c_stderr(), cstr("header mismatch: %u, expected %u.\n"), new_state.header, SAVE_STATE_HEADER)
         goto label 1
     }
@@ -9644,7 +9644,7 @@ def emulator_read_ext_ram(var e : Emulator?; var file_data : FileData?) : Result
         return Result.OK
     }
     if (!(file_data.size == e.state.ext_ram.size)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/emulator.c"), 4967)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/emulator.c"), 4967)
         fprintf(crt::c_stderr(), cstr("save file is wrong size: %ld, expected %ld.\n"), int64(file_data.size), int64(e.state.ext_ram.size))
         goto label 1
     }
@@ -10157,7 +10157,7 @@ def joypad_write(var buffer : JoypadBuffer?; var file_data : FileData?) : Result
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def joypad_read(var file_data : FileData?; var out_buffer : JoypadBuffer ??) : Result {
     if (!(file_data.size % uint64(typeinfo sizeof(type<JoypadState>)) == 0ul)) {
-        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/joypad.c"), 231)
+        fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/joypad.c"), 231)
         fprintf(crt::c_stderr(), cstr("Expected joypad file size to be multiple of %zu\n"), uint64(typeinfo sizeof(type<JoypadState>)))
         goto label 1
     }
@@ -10169,7 +10169,7 @@ def joypad_read(var file_data : FileData?; var out_buffer : JoypadBuffer ??) : R
         var state : JoypadState? = reinterpret<JoypadState?>(file_data.data) + i
         let ticks : uint64 = state.ticks
         if (!(ticks >= last_ticks)) {
-            fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/joypad.c"), 240)
+            fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/joypad.c"), 240)
             fprintf(crt::c_stderr(), cstr("Expected ticks to be sorted, got %lu then %lu\n"), last_ticks, ticks)
             goto label 1
         }
@@ -10177,7 +10177,7 @@ def joypad_read(var file_data : FileData?; var out_buffer : JoypadBuffer ??) : R
         j = 0ul
         while (j < uint64(typeinfo sizeof(type<uint8[7]>)) / uint64(typeinfo sizeof(type<uint8>))) {
             if (!(state.padding[j] == 0)) {
-                fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("/root/c2das/tests/manual/binjgb/upstream/binjgb/src/joypad.c"), 244)
+                fprintf(crt::c_stderr(), cstr("%s:%d: "), cstr("upstream/binjgb/src/joypad.c"), 244)
                 fprintf(crt::c_stderr(), cstr("Expected padding to be zero, got %u\n"), int(state.padding[i]))
                 goto label 1
             }
