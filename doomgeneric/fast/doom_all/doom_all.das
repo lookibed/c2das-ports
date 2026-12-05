@@ -30567,8 +30567,7 @@ def R_GenerateComposite(texnum : int) {
     }
     // Now that the texture has been built in column cache,
     // it is purgable from zone memory.
-    Z_ChangeTag2(reinterpret<void?>(_c_block), int(anon_28.PU_CACHE), cstr("/root/c2das/tests/manual/doomgeneric/upstream/doomgeneric/doomgeneric/r_data.c"),
-            286)
+    Z_ChangeTag2(reinterpret<void?>(_c_block), int(anon_28.PU_CACHE), cstr("upstream/doomgeneric/doomgeneric/r_data.c"), 286)
 }
 
 // R_GenerateLookup
@@ -37361,7 +37360,7 @@ def W_CacheLumpNum(lumpnum : int; tag : int) : void? {
     } elif (lump.cache != null) {
         // Already cached, so just switch the zone tag.
         result = reinterpret<uint8?>(lump.cache)
-        Z_ChangeTag2(lump.cache, tag, cstr("/root/c2das/tests/manual/doomgeneric/upstream/doomgeneric/doomgeneric/w_wad.c"), 410)
+        Z_ChangeTag2(lump.cache, tag, cstr("upstream/doomgeneric/doomgeneric/w_wad.c"), 410)
     } else {
         // Not yet loaded, so load it now
         lump.cache = Z_Malloc(W_LumpLength(uint(lumpnum)), tag, reinterpret<void?>(addr(lump.cache)))
@@ -37387,7 +37386,7 @@ def W_ReleaseLumpNum(lumpnum : int) {
     if (lump.wad_file.mapped != null) {
     } else {
         // Memory-mapped file, so nothing needs to be done here.
-        Z_ChangeTag2(lump.cache, int(anon_28.PU_CACHE), cstr("/root/c2das/tests/manual/doomgeneric/upstream/doomgeneric/doomgeneric/w_wad.c"), 461)
+        Z_ChangeTag2(lump.cache, int(anon_28.PU_CACHE), cstr("upstream/doomgeneric/doomgeneric/w_wad.c"), 461)
     }
 }
 
