@@ -664,7 +664,7 @@ def Host_Init(var parms : quakeparms_t?) {
     Mod_Init()
     NET_Init()
     SV_Init()
-    Con_Printf`va(cstr("Exe: 12:20:30 Dec  6 2026\n"), VaNone())
+    Con_Printf`va(cstr("Exe: 07:45:42 Dec  7 2026\n"), VaNone())
     Con_Printf`va(cstr("%4.1f megabyte heap\n"), (double(parms.memsize) / (1024.0lf * 1024.0lf),))
     // needed even for dedicated servers
     R_InitTextures()
