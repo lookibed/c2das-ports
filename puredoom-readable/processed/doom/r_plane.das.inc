@@ -116,13 +116,13 @@ def R_FindPlane(var height : int; picnum : int; var lightlevel : int) : visplane
         lightlevel = 0
     }
     check = addr(visplanes[0])
-    while (intptr(check) < intptr(lastvisplane)) {
+    while (reinterpret<uint64>(check) < reinterpret<uint64>(lastvisplane)) {
         if (height == check.height && picnum == check.picnum && lightlevel == check.lightlevel) {
             break
         }
         check++
     }
-    if (intptr(check) < intptr(lastvisplane)) {
+    if (reinterpret<uint64>(check) < reinterpret<uint64>(lastvisplane)) {
         return check
     }
     if (int64(lastvisplane - addr(visplanes[0])) == int64(MAXVISPLANES)) {
@@ -240,7 +240,7 @@ def R_DrawPlanes {
         I_Error(addr(error_buf[0]))
     }
     pl = addr(visplanes[0])
-    while (intptr(pl) < intptr(lastvisplane)) {
+    while (reinterpret<uint64>(pl) < reinterpret<uint64>(lastvisplane)) {
         {
             if (pl.minx > pl.maxx) {
                 continue
@@ -289,7 +289,7 @@ def R_DrawPlanes {
             }
             if (reinterpret<memblock_s?>(ds_source + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
                 var buf : uint8[260]
-                doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/r_plane.c:"))
+                doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at r_plane.c:"))
                 doom_concat(addr(buf[0]), doom_itoa(454, 10))
                 I_Error(addr(buf[0]))
             }

@@ -205,26 +205,43 @@ def private D_PrintHex(var key : uint8?; value : uint) {
     invoke(doom_print, addr(digits[0]))
 }
 
-// D_TicChecksums
-// [c2das] One line per game tic once D_Display has drawn it, "tic=<gametic> cs=<8 hex digits>
-// fb=<8 hex digits>": G_Ticker's checksum of the tic, then the same FNV-1a over the bytes of
-// screens[0] as D_Display leaves it (at a wipe's start, the screen the melt starts from).
+// [c2das] The FNV-1a over the bytes of screens[0].
 [c_function]
-def private D_TicChecksums {
+def private D_FrameChecksum : uint {
     var fb : uint = 2166136261u
-    if (tic_checksum_tic < 0) {
-        return
-    }
     for (i in range(SCREENWIDTH * SCREENHEIGHT)) {
         fb ^= uint(screens[0][i])
         fb *= 16777619u
     }
+    return fb
+}
+
+// D_TicChecksums
+// [c2das] One line per game tic once D_Display has drawn it, "tic=<gametic> cs=<8 hex digits>
+// fb=<8 hex digits>": G_Ticker's checksum of the tic, then the same FNV-1a over the bytes of
+// screens[0] as D_Display leaves it (at a wipe's start, the screen the melt starts from).
+def private D_TicChecksums {
+    if (tic_checksum_tic < 0) {
+        return
+    }
     invoke(doom_print, cstr("tic="))
     invoke(doom_print, doom_itoa(tic_checksum_tic, 10))
     D_PrintHex(cstr(" cs="), tic_checksum_cs)
-    D_PrintHex(cstr(" fb="), fb)
+    D_PrintHex(cstr(" fb="), D_FrameChecksum())
     invoke(doom_print, cstr("\n"))
     tic_checksum_tic = -1
+}
+
+// D_FinalChecksum
+// [c2das] The one line a -timedemo run of the speed build prints, as it ends: "final tic=<the
+// last tic run> cs=<8 hex digits> fb=<8 hex digits>", the checksums D_TicChecksums prints for
+// that tic, so it equals the reference log's last tic line after "final ".
+def D_FinalChecksum(cs : uint) {
+    invoke(doom_print, cstr("final tic="))
+    invoke(doom_print, doom_itoa(gametic - 1, 10))
+    D_PrintHex(cstr(" cs="), cs)
+    D_PrintHex(cstr(" fb="), D_FrameChecksum())
+    invoke(doom_print, cstr("\n"))
 }
 
 [c_function]
@@ -397,7 +414,8 @@ def IdentifyVersion {
     doom_strcpy(doom2wad, doomwaddir)
     doom_concat(doom2wad, cstr("/doom2.wad"))
     // Retail.
-    doomuwad = reinterpret<uint8?>(invoke(doom_malloc, doom_strlen(doomwaddir) + 1 + 8 + 1))
+    // [c2das] "/doomu.wad" is ten characters, as "/doom2.wad" is: 1 + 9 + 1 with the NUL, not 1 + 8 + 1.
+    doomuwad = reinterpret<uint8?>(invoke(doom_malloc, doom_strlen(doomwaddir) + 1 + 9 + 1))
     // doom_sprintf(doomuwad, "%s/doomu.wad", doomwaddir);
     doom_strcpy(doomuwad, doomwaddir)
     doom_concat(doomuwad, cstr("/doomu.wad"))

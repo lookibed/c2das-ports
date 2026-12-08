@@ -43,7 +43,7 @@ def PIT_StompThing(var thing : mobj_s?) : doom_boolean {
         return doom_boolean._c_true
     }
     // don't clip against self
-    if (intptr(thing) == intptr(tmthing)) {
+    if (thing == tmthing) {
         return doom_boolean._c_true
     }
     // monsters don't stomp things except on boss level
@@ -68,10 +68,10 @@ def P_TeleportMove(var thing : mobj_s?; x : int; y : int) : doom_boolean {
     tmflags = thing.flags
     tmx = x
     tmy = y
-    tmbbox[int(anon_787.BOXTOP)] = y + tmthing.radius
-    tmbbox[int(anon_787.BOXBOTTOM)] = y - tmthing.radius
-    tmbbox[int(anon_787.BOXRIGHT)] = x + tmthing.radius
-    tmbbox[int(anon_787.BOXLEFT)] = x - tmthing.radius
+    tmbbox[int(anon_788.BOXTOP)] = y + tmthing.radius
+    tmbbox[int(anon_788.BOXBOTTOM)] = y - tmthing.radius
+    tmbbox[int(anon_788.BOXRIGHT)] = x + tmthing.radius
+    tmbbox[int(anon_788.BOXLEFT)] = x - tmthing.radius
     newsubsec = R_PointInSubsector(x, y)
     ceilingline = null
     // The base floor/ceiling is from the subsector
@@ -84,10 +84,10 @@ def P_TeleportMove(var thing : mobj_s?; x : int; y : int) : doom_boolean {
     validcount++
     numspechit = 0
     // stomp on any things contacted
-    xl = (tmbbox[int(anon_787.BOXLEFT)] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT
-    xh = (tmbbox[int(anon_787.BOXRIGHT)] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT
-    yl = (tmbbox[int(anon_787.BOXBOTTOM)] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT
-    yh = (tmbbox[int(anon_787.BOXTOP)] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT
+    xl = (tmbbox[int(anon_788.BOXLEFT)] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT
+    xh = (tmbbox[int(anon_788.BOXRIGHT)] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT
+    yl = (tmbbox[int(anon_788.BOXBOTTOM)] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT
+    yh = (tmbbox[int(anon_788.BOXTOP)] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT
     bx = xl
     while (bx <= xh) {
         by = yl
@@ -114,8 +114,8 @@ def P_TeleportMove(var thing : mobj_s?; x : int; y : int) : doom_boolean {
 // Adjusts tmfloorz and tmceilingz as lines are contacted
 [c_function]
 def PIT_CheckLine(var ld : line_s?) : doom_boolean {
-    if (tmbbox[int(anon_787.BOXRIGHT)] <= ld.bbox[int(anon_787.BOXLEFT)] || tmbbox[int(anon_787.BOXLEFT)] >= ld.bbox[int(anon_787.BOXRIGHT)] ||
-            tmbbox[int(anon_787.BOXTOP)] <= ld.bbox[int(anon_787.BOXBOTTOM)] || tmbbox[int(anon_787.BOXBOTTOM)] >= ld.bbox[int(anon_787.BOXTOP)]) {
+    if (tmbbox[int(anon_788.BOXRIGHT)] <= ld.bbox[int(anon_788.BOXLEFT)] || tmbbox[int(anon_788.BOXLEFT)] >= ld.bbox[int(anon_788.BOXRIGHT)] ||
+            tmbbox[int(anon_788.BOXTOP)] <= ld.bbox[int(anon_788.BOXBOTTOM)] || tmbbox[int(anon_788.BOXBOTTOM)] >= ld.bbox[int(anon_788.BOXTOP)]) {
         return doom_boolean._c_true
     }
     if (P_BoxOnLineSide(addr(tmbbox[0]), ld) != -1) {
@@ -179,7 +179,7 @@ def PIT_CheckThing(var thing : mobj_s?) : doom_boolean {
         return doom_boolean._c_true
     }
     // don't clip against self
-    if (intptr(thing) == intptr(tmthing)) {
+    if (thing == tmthing) {
         return doom_boolean._c_true
     }
     // check for skulls slamming into things
@@ -209,7 +209,7 @@ def PIT_CheckThing(var thing : mobj_s?) : doom_boolean {
                 (tmthing.target._c_type == thing._c_type || (tmthing.target._c_type == mobjtype_t.MT_KNIGHT && thing._c_type == mobjtype_t.MT_BRUISER) ||
                     (tmthing.target._c_type == mobjtype_t.MT_BRUISER && thing._c_type == mobjtype_t.MT_KNIGHT))) {
             // Don't hit same species as originator.
-            if (intptr(thing) == intptr(tmthing.target)) {
+            if (thing == tmthing.target) {
                 return doom_boolean._c_true
             }
             if (thing._c_type != mobjtype_t.MT_PLAYER) {
@@ -271,10 +271,10 @@ def P_CheckPosition(var thing : mobj_s?; x : int; y : int) : doom_boolean {
     tmflags = thing.flags
     tmx = x
     tmy = y
-    tmbbox[int(anon_787.BOXTOP)] = y + tmthing.radius
-    tmbbox[int(anon_787.BOXBOTTOM)] = y - tmthing.radius
-    tmbbox[int(anon_787.BOXRIGHT)] = x + tmthing.radius
-    tmbbox[int(anon_787.BOXLEFT)] = x - tmthing.radius
+    tmbbox[int(anon_788.BOXTOP)] = y + tmthing.radius
+    tmbbox[int(anon_788.BOXBOTTOM)] = y - tmthing.radius
+    tmbbox[int(anon_788.BOXRIGHT)] = x + tmthing.radius
+    tmbbox[int(anon_788.BOXLEFT)] = x - tmthing.radius
     newsubsec = R_PointInSubsector(x, y)
     ceilingline = null
     // The base floor / ceiling is from the subsector
@@ -294,10 +294,10 @@ def P_CheckPosition(var thing : mobj_s?; x : int; y : int) : doom_boolean {
     // because mobj_ts are grouped into mapblocks
     // based on their origin point, and can overlap
     // into adjacent blocks by up to MAXRADIUS units.
-    xl = (tmbbox[int(anon_787.BOXLEFT)] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT
-    xh = (tmbbox[int(anon_787.BOXRIGHT)] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT
-    yl = (tmbbox[int(anon_787.BOXBOTTOM)] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT
-    yh = (tmbbox[int(anon_787.BOXTOP)] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT
+    xl = (tmbbox[int(anon_788.BOXLEFT)] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT
+    xh = (tmbbox[int(anon_788.BOXRIGHT)] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT
+    yl = (tmbbox[int(anon_788.BOXBOTTOM)] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT
+    yh = (tmbbox[int(anon_788.BOXTOP)] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT
     bx = xl
     while (bx <= xh) {
         by = yl
@@ -310,10 +310,10 @@ def P_CheckPosition(var thing : mobj_s?; x : int; y : int) : doom_boolean {
         bx++
     }
     // check lines
-    xl = (tmbbox[int(anon_787.BOXLEFT)] - bmaporgx) >> MAPBLOCKSHIFT
-    xh = (tmbbox[int(anon_787.BOXRIGHT)] - bmaporgx) >> MAPBLOCKSHIFT
-    yl = (tmbbox[int(anon_787.BOXBOTTOM)] - bmaporgy) >> MAPBLOCKSHIFT
-    yh = (tmbbox[int(anon_787.BOXTOP)] - bmaporgy) >> MAPBLOCKSHIFT
+    xl = (tmbbox[int(anon_788.BOXLEFT)] - bmaporgx) >> MAPBLOCKSHIFT
+    xh = (tmbbox[int(anon_788.BOXRIGHT)] - bmaporgx) >> MAPBLOCKSHIFT
+    yl = (tmbbox[int(anon_788.BOXBOTTOM)] - bmaporgy) >> MAPBLOCKSHIFT
+    yh = (tmbbox[int(anon_788.BOXTOP)] - bmaporgy) >> MAPBLOCKSHIFT
     bx = xl
     while (bx <= xh) {
         by = yl
@@ -630,7 +630,7 @@ def PTR_AimTraverse(var _c_in : intercept_t?) : doom_boolean {
     }
     // shoot a thing
     th = _c_in.d.thing
-    if (intptr(th) == intptr(shootthing)) {
+    if (th == shootthing) {
         // can't shoot self
         return doom_boolean._c_true
     }
@@ -724,7 +724,7 @@ def PTR_ShootTraverse(var _c_in : intercept_t?) : doom_boolean {
     }
     // shoot a thing
     th = _c_in.d.thing
-    if (intptr(th) == intptr(shootthing)) {
+    if (th == shootthing) {
         // can't shoot self
         return doom_boolean._c_true
     }
@@ -952,10 +952,10 @@ def P_ChangeSector(var sector : sector_t?; crunch : doom_boolean) : doom_boolean
     nofit = doom_boolean._c_false
     crushchange = crunch
     // re-check heights for all things near the moving sector
-    x = sector.blockbox[int(anon_787.BOXLEFT)]
-    while (x <= sector.blockbox[int(anon_787.BOXRIGHT)]) {
-        y = sector.blockbox[int(anon_787.BOXBOTTOM)]
-        while (y <= sector.blockbox[int(anon_787.BOXTOP)]) {
+    x = sector.blockbox[int(anon_788.BOXLEFT)]
+    while (x <= sector.blockbox[int(anon_788.BOXRIGHT)]) {
+        y = sector.blockbox[int(anon_788.BOXBOTTOM)]
+        while (y <= sector.blockbox[int(anon_788.BOXTOP)]) {
             P_BlockThingsIterator(x, y, @@PIT_ChangeSector)
             y++
         }

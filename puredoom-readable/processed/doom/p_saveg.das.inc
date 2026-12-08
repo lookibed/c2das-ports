@@ -4,7 +4,7 @@ enum thinkerclass_t {
     tc_mobj
 }
 
-enum anon_940 {
+enum anon_941 {
     tc_ceiling
     tc_door
     tc_floor
@@ -16,7 +16,7 @@ enum anon_940 {
 }
 
 var save_p : uint8?
-var specials_e : anon_940
+var specials_e : anon_941
 
 // TODO: [pd] We are loading/saving raw pointers. It will not work with saves from 32bits system. We need to rewrite those functions.
 // P_ArchivePlayers
@@ -234,7 +234,7 @@ def P_ArchiveThinkers {
     var mobj : mobj_s?
     // save off the current thinkers
     th = thinkercap.next
-    while (intptr(th) != intptr(addr(thinkercap))) {
+    while (th != addr(thinkercap)) {
         {
             if (th._c_function.acp1 == reinterpret<function<(var a0 : void?) : void>>(@@P_MobjThinker)) {
                 var _t0 = save_p
@@ -270,7 +270,7 @@ def P_UnArchiveThinkers {
     var mobj : mobj_s?
     // remove all the current thinkers
     currentthinker = thinkercap.next
-    while (intptr(currentthinker) != intptr(addr(thinkercap))) {
+    while (currentthinker != addr(thinkercap)) {
         next = currentthinker.next
         if (currentthinker._c_function.acp1 == reinterpret<function<(var a0 : void?) : void>>(@@P_MobjThinker)) {
             P_RemoveMobj(reinterpret<mobj_s?>(currentthinker))
@@ -341,12 +341,12 @@ def P_ArchiveSpecials {
     var i : int
     // save off the current thinkers
     th = thinkercap.next
-    while (intptr(th) != intptr(addr(thinkercap))) {
+    while (th != addr(thinkercap)) {
         {
             if (th._c_function.acv == null) {
                 i = 0
                 while (i < MAXCEILINGS) {
-                    if (intptr(activeceilings[i]) == intptr(reinterpret<ceiling_t?>(th))) {
+                    if (activeceilings[i] == reinterpret<ceiling_t?>(th)) {
                         break
                     }
                     i++
@@ -354,7 +354,7 @@ def P_ArchiveSpecials {
                 if (i < MAXCEILINGS) {
                     var _t0 = save_p
                     save_p++
-                    *_t0 = uint8(anon_940.tc_ceiling)
+                    *_t0 = uint8(anon_941.tc_ceiling)
                     PADSAVEP()
                     ceiling = reinterpret<ceiling_t?>(save_p)
                     doom_memcpy(reinterpret<void?>(ceiling), reinterpret<void?>(th), typeinfo sizeof(type<ceiling_t>))
@@ -366,7 +366,7 @@ def P_ArchiveSpecials {
             if (th._c_function.acp1 == reinterpret<function<(var a0 : void?) : void>>(@@T_MoveCeiling)) {
                 var _t1 = save_p
                 save_p++
-                *_t1 = uint8(anon_940.tc_ceiling)
+                *_t1 = uint8(anon_941.tc_ceiling)
                 PADSAVEP()
                 ceiling = reinterpret<ceiling_t?>(save_p)
                 doom_memcpy(reinterpret<void?>(ceiling), reinterpret<void?>(th), typeinfo sizeof(type<ceiling_t>))
@@ -377,7 +377,7 @@ def P_ArchiveSpecials {
             if (th._c_function.acp1 == reinterpret<function<(var a0 : void?) : void>>(@@T_VerticalDoor)) {
                 var _t2 = save_p
                 save_p++
-                *_t2 = uint8(anon_940.tc_door)
+                *_t2 = uint8(anon_941.tc_door)
                 PADSAVEP()
                 door = reinterpret<vldoor_t?>(save_p)
                 doom_memcpy(reinterpret<void?>(door), reinterpret<void?>(th), typeinfo sizeof(type<vldoor_t>))
@@ -388,7 +388,7 @@ def P_ArchiveSpecials {
             if (th._c_function.acp1 == reinterpret<function<(var a0 : void?) : void>>(@@T_MoveFloor)) {
                 var _t3 = save_p
                 save_p++
-                *_t3 = uint8(anon_940.tc_floor)
+                *_t3 = uint8(anon_941.tc_floor)
                 PADSAVEP()
                 floor = reinterpret<floormove_t?>(save_p)
                 doom_memcpy(reinterpret<void?>(floor), reinterpret<void?>(th), typeinfo sizeof(type<floormove_t>))
@@ -399,7 +399,7 @@ def P_ArchiveSpecials {
             if (th._c_function.acp1 == reinterpret<function<(var a0 : void?) : void>>(@@T_PlatRaise)) {
                 var _t4 = save_p
                 save_p++
-                *_t4 = uint8(anon_940.tc_plat)
+                *_t4 = uint8(anon_941.tc_plat)
                 PADSAVEP()
                 plat = reinterpret<plat_t?>(save_p)
                 doom_memcpy(reinterpret<void?>(plat), reinterpret<void?>(th), typeinfo sizeof(type<plat_t>))
@@ -410,7 +410,7 @@ def P_ArchiveSpecials {
             if (th._c_function.acp1 == reinterpret<function<(var a0 : void?) : void>>(@@T_LightFlash)) {
                 var _t5 = save_p
                 save_p++
-                *_t5 = uint8(anon_940.tc_flash)
+                *_t5 = uint8(anon_941.tc_flash)
                 PADSAVEP()
                 flash = reinterpret<lightflash_t?>(save_p)
                 doom_memcpy(reinterpret<void?>(flash), reinterpret<void?>(th), typeinfo sizeof(type<lightflash_t>))
@@ -421,7 +421,7 @@ def P_ArchiveSpecials {
             if (th._c_function.acp1 == reinterpret<function<(var a0 : void?) : void>>(@@T_StrobeFlash)) {
                 var _t6 = save_p
                 save_p++
-                *_t6 = uint8(anon_940.tc_strobe)
+                *_t6 = uint8(anon_941.tc_strobe)
                 PADSAVEP()
                 strobe = reinterpret<strobe_t?>(save_p)
                 doom_memcpy(reinterpret<void?>(strobe), reinterpret<void?>(th), typeinfo sizeof(type<strobe_t>))
@@ -432,7 +432,7 @@ def P_ArchiveSpecials {
             if (th._c_function.acp1 == reinterpret<function<(var a0 : void?) : void>>(@@T_Glow)) {
                 var _t7 = save_p
                 save_p++
-                *_t7 = uint8(anon_940.tc_glow)
+                *_t7 = uint8(anon_941.tc_glow)
                 PADSAVEP()
                 glow = reinterpret<glow_t?>(save_p)
                 doom_memcpy(reinterpret<void?>(glow), reinterpret<void?>(th), typeinfo sizeof(type<glow_t>))
@@ -447,7 +447,7 @@ def P_ArchiveSpecials {
     // add a terminating marker
     var _t8 = save_p
     save_p++
-    *_t8 = uint8(anon_940.tc_endspecials)
+    *_t8 = uint8(anon_941.tc_endspecials)
 }
 
 // P_UnArchiveSpecials

@@ -4,7 +4,7 @@ options indenting = 4
 options solid_context
 options stack = 8388608
 
-enum anon_787 {
+enum anon_788 {
     BOXTOP
     BOXBOTTOM
     BOXLEFT
