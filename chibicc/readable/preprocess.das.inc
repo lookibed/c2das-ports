@@ -266,7 +266,8 @@ def private new_num_token(val : int; var tmpl : Token?) : Token? {
 }
 
 [c_function]
-def private read_const_expr(var rest : Token ??; var tok : Token?) : Token? {
+def private read_const_expr(var rest : Token ??; var tok_in : Token?) : Token? {
+    var tok = tok_in
     tok = copy_line(rest, tok)
     var head : Token = Token()
     var cur : Token? = addr(head)
@@ -391,7 +392,8 @@ def private read_macro_params(var rest : Token ??; var tok : Token?; var va_args
 }
 
 [c_function]
-def private read_macro_definition(var rest : Token ??; var tok : Token?) {
+def private read_macro_definition(var rest : Token ??; var tok_in : Token?) {
+    var tok = tok_in
     if (tok.kind != TokenKind.TK_IDENT) {
         error_tok`va(tok, cstr("macro name must be an identifier"), VaNone())
     }
@@ -442,7 +444,8 @@ def private read_macro_arg_one(var rest : Token ??; var tok : Token?; read_rest 
 }
 
 [c_function]
-def private read_macro_args(var rest : Token ??; var tok : Token?; var params : MacroParam?; var va_args_name : uint8?) : MacroArg? {
+def private read_macro_args(var rest : Token ??; var tok_in : Token?; var params : MacroParam?; var va_args_name : uint8?) : MacroArg? {
+    var tok = tok_in
     var start : Token? = tok
     tok = tok.next.next
     var head : MacroArg = MacroArg()
@@ -567,7 +570,8 @@ def private has_varargs(var args : MacroArg?) : bool {
 
 // Replace func-like macro parameters with given arguments.
 [c_function]
-def private subst(var tok : Token?; var args : MacroArg?) : Token? {
+def private subst(var tok_in : Token?; var args : MacroArg?) : Token? {
+    var tok = tok_in
     var head : Token = Token()
     var cur : Token? = addr(head)
     while (tok.kind != TokenKind.TK_EOF) {
@@ -701,7 +705,8 @@ def private subst(var tok : Token?; var args : MacroArg?) : Token? {
 // If tok is a macro, expand it and return true.
 // Otherwise, do nothing and return false.
 [c_function]
-def private expand_macro(var rest : Token ??; var tok : Token?) : bool {
+def private expand_macro(var rest : Token ??; var tok_in : Token?) : bool {
+    var tok = tok_in
     if (hideset_contains(tok.hideset, tok.loc, tok.len)) {
         return 0 != 0
     }
@@ -930,7 +935,8 @@ def private read_line_marker(var rest : Token ??; var tok : Token?) {
 // Visit all tokens in `tok` while evaluating preprocessing
 // macros and directives.
 [c_function]
-def private preprocess2(var tok : Token?) : Token? {
+def private preprocess2(var tok_in : Token?) : Token? {
+    var tok = tok_in
     var head : Token = Token()
     var cur : Token? = addr(head)
     while (tok.kind != TokenKind.TK_EOF) {
