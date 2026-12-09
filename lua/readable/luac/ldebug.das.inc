@@ -566,7 +566,8 @@ def private basicgetobjname(var p : Proto?; var ppc : int?; reg : int; var name 
 
 // Find a "name" for the register 'c'.
 [c_function]
-def private rname(var p : Proto?; var pc : int; c : int; var name : uint8 ??) {
+def private rname(var p : Proto?; pc_in : int; c : int; var name : uint8 ??) {
+    var pc = pc_in
     // search for 'c'
     var what : uint8? = basicgetobjname(p, addr(pc), c, name)
     // did not find a constant name?
@@ -594,7 +595,8 @@ def private rkname(var p : Proto?; pc : int; i : uint; var name : uint8 ??) {
 // that name is the name of a local variable (and not, for instance,
 // a string). Then check that, if there is a name, it is '_ENV'.
 [c_function]
-def private isEnv(var p : Proto?; var pc : int; i : uint; isup : int) : uint8? {
+def private isEnv(var p : Proto?; pc_in : int; i : uint; isup : int) : uint8? {
+    var pc = pc_in
     // table index
     let t : int = GETARG_B(i)
     // name of indexed variable
@@ -615,7 +617,8 @@ def private isEnv(var p : Proto?; var pc : int; i : uint; isup : int) : uint8? {
 
 // Extend 'basicgetobjname' to handle table accesses
 [c_function]
-def private getobjname(var p : Proto?; var lastpc : int; reg : int; var name : uint8 ??) : uint8? {
+def private getobjname(var p : Proto?; lastpc_in : int; reg : int; var name : uint8 ??) : uint8? {
+    var lastpc = lastpc_in
     var kind : uint8? = basicgetobjname(p, addr(lastpc), reg, name)
     if (kind != null) {
         return kind

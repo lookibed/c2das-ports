@@ -975,7 +975,8 @@ def private precover(var L : lua_State?; var status : int) : int {
 }
 
 [c_function]
-def lua_resume(var L : lua_State?; var from : lua_State?; var nargs : int; var nresults : int?) : int {
+def lua_resume(var L : lua_State?; var from : lua_State?; nargs_in : int; var nresults : int?) : int {
+    var nargs = nargs_in
     var status : int
     // may be starting a coroutine
     if (int(L.status) == LUA_OK) {

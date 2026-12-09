@@ -347,7 +347,8 @@ def private l_str2d(var s : uint8?; var result : double?) : uint8? {
 }
 
 [c_function]
-def private l_str2int(var s : uint8?; var result : int64?) : uint8? {
+def private l_str2int(var s_in : uint8?; var result : int64?) : uint8? {
+    var s = s_in
     var a : uint64 = 0ul
     var empty : int = 1
     var neg : int
