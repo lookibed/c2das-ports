@@ -2222,14 +2222,16 @@ def EmitWord_impl(var i_page : M3CodePage?; var i_word : void?) {
 }
 
 [c_function]
-def EmitWord32(var i_page : M3CodePage?; var i_word : uint) {
+def EmitWord32(var i_page : M3CodePage?; i_word_in : uint) {
+    var i_word = i_word_in
     let _t0 = i_page.info.lineIndex
     i_page.info.lineIndex++
     crt::memcpy(reinterpret<void?>(addr(addr(i_page.code[0])[_t0])), reinterpret<void?>(addr(i_word)), uint64(typeinfo sizeof(type<uint>)))
 }
 
 [c_function]
-def EmitWord64(var i_page : M3CodePage?; var i_word : uint64) {
+def EmitWord64(var i_page : M3CodePage?; i_word_in : uint64) {
+    var i_word = i_word_in
     crt::memcpy(reinterpret<void?>(addr(addr(i_page.code[0])[i_page.info.lineIndex])), reinterpret<void?>(addr(i_word)), uint64(typeinfo sizeof(type<uint64>)))
     i_page.info.lineIndex += 1u
 }
@@ -9426,8 +9428,9 @@ def private all_host__MarkSlotsAllocatedByType(var o : M3Compilation?; i_slot : 
 }
 
 [c_function]
-def private all_host__AllocateSlotsWithinRange(var o : M3Compilation?; var o_slot : uint16?; i_type : uint8; var i_startSlot : uint16;
+def private all_host__AllocateSlotsWithinRange(var o : M3Compilation?; var o_slot : uint16?; i_type : uint8; i_startSlot_in : uint16;
                                                i_endSlot : uint16) : uint8? {
+    var i_startSlot = i_startSlot_in
     var result : uint8? = m3Err_functionStackOverflow
     let numSlots : uint16 = all_host__GetTypeNumSlots(i_type)
     let searchOffset : uint16 = uint16(int(numSlots) - 1)
@@ -9683,7 +9686,8 @@ def private all_host__PushAllocatedSlot(var o : M3Compilation?; i_type : uint8) 
 }
 
 [c_function]
-def private all_host__PushConst(var o : M3Compilation?; var i_word : uint64; i_type : uint8) : uint8? {
+def private all_host__PushConst(var o : M3Compilation?; i_word_in : uint64; i_type : uint8) : uint8? {
+    var i_word = i_word_in
     var result : uint8? = m3Err_none
     // When compile-walking a constant expression without emitting there is no
     // constant table to place the value in, but the type still has to land on
@@ -17007,7 +17011,8 @@ def private all_host__ParseType_TableType(var io_module : M3Module?; var io_byte
 }
 
 [c_function]
-def ParseType_Table(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseType_Table(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var numTables : uint
     result = ReadLEB_u32(addr(numTables), addr(i_bytes), i_end)
@@ -17112,7 +17117,8 @@ def ParseType_Memory(var o_memory : M3MemoryInfo?; var io_bytes : uint8 ??; var 
 }
 
 [c_function]
-def ParseSection_Type(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Type(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var ftype : M3FuncType? = null
     var result : uint8? = m3Err_none
     {
@@ -17215,7 +17221,8 @@ def ParseSection_Type(var io_module : M3Module?; var i_bytes : uint8?; var i_end
 }
 
 [c_function]
-def ParseSection_Function(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Function(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var numFunctions : uint
     result = ReadLEB_u32(addr(numFunctions), addr(i_bytes), i_end)
@@ -17432,13 +17439,15 @@ def private all_host__ApplyImportDesc(var io_module : M3Module?; var i_desc : M3
 // hands back a C string, so a name that merely begins with U+0000 would look
 // empty; the length prefix is what has to be tested.
 [c_function]
-def private all_host__IsEmptyName(var i_bytes : uint8?; var i_end : uint8?) : bool {
+def private all_host__IsEmptyName(var i_bytes_in : uint8?; var i_end : uint8?) : bool {
+    var i_bytes = i_bytes_in
     var length : uint
     return (ReadLEB_u32(addr(length), addr(i_bytes), i_end) == null) && length == 0u
 }
 
 [c_function]
-def ParseSection_Tag(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Tag(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var numTags : uint
     result = ReadLEB_u32(addr(numTags), addr(i_bytes), i_end)
@@ -17470,7 +17479,8 @@ def ParseSection_Tag(var io_module : M3Module?; var i_bytes : uint8?; var i_end 
 }
 
 [c_function]
-def ParseSection_Import(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Import(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var import : M3ImportInfo = M3ImportInfo(moduleUtf8 = null, fieldUtf8 = null)
     // the limit is on the imports the section declares, which a compact run
@@ -17590,7 +17600,8 @@ def ParseSection_Import(var io_module : M3Module?; var i_bytes : uint8?; var i_e
 }
 
 [c_function]
-def ParseSection_Export(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Export(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var utf8 : uint8? = null
     // We store name pointers + lengths to handle embedded NUL bytes correctly
@@ -17747,7 +17758,8 @@ def ParseSection_Export(var io_module : M3Module?; var i_bytes : uint8?; var i_e
 }
 
 [c_function]
-def ParseSection_Start(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Start(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var startFuncIndex : uint
     result = ReadLEB_u32(addr(startFuncIndex), addr(i_bytes), i_end)
@@ -17797,7 +17809,8 @@ def Parse_InitExpr(var io_module : M3Module?; var io_bytes : uint8 ??; var i_end
 }
 
 [c_function]
-def ParseSection_Element(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Element(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var numSegments : uint
     var pos : uint8?
@@ -17932,7 +17945,8 @@ def ParseSection_Element(var io_module : M3Module?; var i_bytes : uint8?; var i_
 }
 
 [c_function]
-def ParseSection_Code(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Code(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8?
     var numFunctions : uint
     result = ReadLEB_u32(addr(numFunctions), addr(i_bytes), i_end)
@@ -17987,7 +18001,8 @@ def ParseSection_Code(var io_module : M3Module?; var i_bytes : uint8?; var i_end
 }
 
 [c_function]
-def ParseSection_Data(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Data(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var numDataSegments : uint
     result = ReadLEB_u32(addr(numDataSegments), addr(i_bytes), i_end)
@@ -18062,7 +18077,8 @@ def ParseSection_Data(var io_module : M3Module?; var i_bytes : uint8?; var i_end
 }
 
 [c_function]
-def ParseSection_DataCount(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_DataCount(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     result = ReadLEB_u32(addr(io_module.dataCount), addr(i_bytes), i_end)
     if (result != null) {
@@ -18079,7 +18095,8 @@ def ParseSection_DataCount(var io_module : M3Module?; var i_bytes : uint8?; var 
 }
 
 [c_function]
-def ParseSection_Memory(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Memory(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var numMemories : uint
     result = ReadLEB_u32(addr(numMemories), addr(i_bytes), i_end)
@@ -18113,7 +18130,8 @@ def ParseSection_Memory(var io_module : M3Module?; var i_bytes : uint8?; var i_e
 }
 
 [c_function]
-def ParseSection_Global(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Global(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var numGlobals : uint
     result = ReadLEB_u32(addr(numGlobals), addr(i_bytes), i_end)
@@ -18166,7 +18184,8 @@ def ParseSection_Global(var io_module : M3Module?; var i_bytes : uint8?; var i_e
 }
 
 [c_function]
-def ParseSection_Name(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Name(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var name : uint8? = null
     while (reinterpret<uint64>(i_bytes) < reinterpret<uint64>(i_end)) {
@@ -18229,7 +18248,8 @@ def ParseSection_Name(var io_module : M3Module?; var i_bytes : uint8?; var i_end
 }
 
 [c_function]
-def ParseSection_Custom(var io_module : M3Module?; var i_bytes : uint8?; var i_end : uint8?) : uint8? {
+def ParseSection_Custom(var io_module : M3Module?; var i_bytes_in : uint8?; var i_end : uint8?) : uint8? {
+    var i_bytes = i_bytes_in
     var result : uint8? = m3Err_none
     var name : uint8? = null
     result = Read_utf8(addr(name), addr(i_bytes), i_end)
