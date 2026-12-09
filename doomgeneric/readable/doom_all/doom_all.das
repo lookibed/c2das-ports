@@ -16667,7 +16667,9 @@ def private doom_all__CheckVolumeSeparation(var vol : int?; var sep : int?) {
 }
 
 [c_function]
-def I_UpdateSoundParams(channel : int; var vol : int; var sep : int) {
+def I_UpdateSoundParams(channel : int; vol_in : int; sep_in : int) {
+    var vol = vol_in
+    var sep = sep_in
     if (doom_all__sound_module != null) {
         doom_all__CheckVolumeSeparation(addr(vol), addr(sep))
         invoke(doom_all__sound_module.UpdateSoundParams, channel, vol, sep)
@@ -16675,7 +16677,9 @@ def I_UpdateSoundParams(channel : int; var vol : int; var sep : int) {
 }
 
 [c_function]
-def I_StartSound(var sfxinfo : sfxinfo_struct?; channel : int; var vol : int; var sep : int) : int {
+def I_StartSound(var sfxinfo : sfxinfo_struct?; channel : int; vol_in : int; sep_in : int) : int {
+    var vol = vol_in
+    var sep = sep_in
     if (doom_all__sound_module != null) {
         doom_all__CheckVolumeSeparation(addr(vol), addr(sep))
         return invoke(doom_all__sound_module.StartSound, sfxinfo, channel, vol, sep)
@@ -25739,7 +25743,8 @@ def private doom_all__saveg_read8 : uint8 {
 }
 
 [c_function]
-def private doom_all__saveg_write8(var value : uint8) {
+def private doom_all__saveg_write8(value_in : uint8) {
+    var value = value_in
     if (crt::fwrite(reinterpret<void?>(addr(value)), 1ul, 1ul, reinterpret<void?>(save_stream)) < 1ul) {
         if (savegame_error == 0) {
             fprintf(crt::c_stderr(), cstr("saveg_write8: Error while writing save game\n"))
