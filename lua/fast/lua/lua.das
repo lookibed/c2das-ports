@@ -176,7 +176,6 @@ def private l_message(var pname : uint8?; var msg : uint8?) {
 
 // Check whether 'status' is not OK and, if so, prints the error
 // message on the top of the stack.
-[c_function]
 def private report(var L : lua_State?; status : int) : int {
     if (status != LUA_OK) {
         var msg : uint8? = lua_tostring(L, -1)
@@ -191,7 +190,6 @@ def private report(var L : lua_State?; status : int) : int {
 }
 
 // Message handler used to run all chunks
-[c_function]
 def private msghandler(var L : lua_State?) : int {
     var msg : uint8? = lua_tostring(L, 1)
     // is error object not a string?

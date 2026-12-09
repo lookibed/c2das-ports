@@ -1031,7 +1031,6 @@ def luaV_concat(var L : lua_State?; var total : int) {
 }
 
 // Main operation 'ra = #rb'.
-[c_function]
 def luaV_objlen(var L : lua_State?; var ra : StackValue?; var rb : TValue?) {
     var tm : TValue?
     c_switch(ttypetag(rb)) {

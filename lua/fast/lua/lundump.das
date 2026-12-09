@@ -181,7 +181,6 @@ def private loadStringN(var S : LoadState?; var p : Proto?) : TString? {
 }
 
 // Load a non-nullable string into prototype 'p'.
-[c_function]
 def private loadString(var S : LoadState?; var p : Proto?) : TString? {
     var st : TString? = loadStringN(S, p)
     if (st == null) {
@@ -351,7 +350,6 @@ def private loadDebug(var S : LoadState?; var f : Proto?) {
     }
 }
 
-[c_function]
 def private loadFunction(var S : LoadState?; var f : Proto?; var psource : TString?) {
     f.source = loadStringN(S, f)
     // no source in dump?

@@ -94,7 +94,8 @@ def host_strtok(var s : uint8?; var delim : uint8?) : uint8? {
 // The x87 80-bit encoding of `v`: out[0] the mantissa with its explicit integer bit, out[1] the
 // sign and the 15-bit exponent.
 [c_function]
-def host_f80_bits(var v : double; var out : uint64?) {
+def host_f80_bits(v_in : double; var out : uint64?) {
+    var v = v_in
     var bits : uint64
     crt::memcpy(reinterpret<void?>(addr(bits)), reinterpret<void?>(addr(v)), 8ul)
     let sign : uint64 = bits >> 63ul

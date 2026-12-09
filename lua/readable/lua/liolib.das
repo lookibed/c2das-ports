@@ -244,7 +244,6 @@ def private io_close(var L : lua_State?) : int {
     return f_close(L)
 }
 
-[c_function]
 def private f_gc(var L : lua_State?) : int {
     var p : luaL_Stream? = tolstream(L)
     if (!isclosed(p) && p.f != null) {
@@ -849,7 +848,6 @@ def private io_noclose(var L : lua_State?) : int {
     return 2
 }
 
-[c_function]
 def private createstdfile(var L : lua_State?; var f : _IO_FILE?; var k : uint8?; var fname : uint8?) {
     var p : luaL_Stream? = newprefile(L)
     p.f = f

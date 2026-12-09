@@ -88,7 +88,7 @@ def private api_incr_top(var L) {
 }
 
 // ldebug.c:34: #define LuaClosure(f) ((f) != NULL && (f)->c.tt == LUA_VLCL)
-[c_macro, c_function]
+[c_macro]
 def private LuaClosure(f) => f != null && int(f.c.tt) == (LUA_TFUNCTION | (0 << 4))
 
 // lopcodes.h:388: #define testMMMode(m) (luaP_opmodes[m] & (1 << 7))
@@ -191,7 +191,6 @@ def private getcurrentline(var ci : CallInfo?) : int {
 // reorder memory writes in such a way that the list could be
 // temporarily broken while inserting a new element. We simply assume it
 // has no good reasons to do that.)
-[c_function]
 def private settraps(var ci : CallInfo?) {
     while (ci != null) {
         if (isLua(ci)) {
@@ -444,7 +443,6 @@ def private collectvalidlines(var L : lua_State?; var f : Closure?) {
     }
 }
 
-[c_function]
 def private getfuncname(var L : lua_State?; var ci : CallInfo?; var name : uint8 ??) : uint8? {
     // calling function is a known function?
     if (ci != null && (int(ci.callstatus) & CIST_TAIL) == 0) {
@@ -685,7 +683,8 @@ def private basicgetobjname(var p : Proto?; var ppc : int?; reg : int; var name 
 
 // Find a "name" for the register 'c'.
 [c_function]
-def private rname(var p : Proto?; var pc : int; c : int; var name : uint8 ??) {
+def private rname(var p : Proto?; pc_in : int; c : int; var name : uint8 ??) {
+    var pc = pc_in
     // search for 'c'
     var what : uint8? = basicgetobjname(p, addr(pc), c, name)
     // did not find a constant name?
@@ -713,7 +712,8 @@ def private rkname(var p : Proto?; pc : int; i : uint; var name : uint8 ??) {
 // that name is the name of a local variable (and not, for instance,
 // a string). Then check that, if there is a name, it is '_ENV'.
 [c_function]
-def private isEnv(var p : Proto?; var pc : int; i : uint; isup : int) : uint8? {
+def private isEnv(var p : Proto?; pc_in : int; i : uint; isup : int) : uint8? {
+    var pc = pc_in
     // table index
     let t : int = GETARG_B(i)
     // name of indexed variable
@@ -734,7 +734,8 @@ def private isEnv(var p : Proto?; var pc : int; i : uint; isup : int) : uint8? {
 
 // Extend 'basicgetobjname' to handle table accesses
 [c_function]
-def private getobjname(var p : Proto?; var lastpc : int; reg : int; var name : uint8 ??) : uint8? {
+def private getobjname(var p : Proto?; lastpc_in : int; reg : int; var name : uint8 ??) : uint8? {
+    var lastpc = lastpc_in
     var kind : uint8? = basicgetobjname(p, addr(lastpc), reg, name)
     if (kind != null) {
         return kind

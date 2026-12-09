@@ -24,17 +24,18 @@ Each variant converts the same program under its own knobs (c2das-re's `ports/va
 | `jit_whole_program`   |      `true` |       `true` |
 | `strict_aliasing`     |     `false` |      `false` |
 | `forms_off`           |        `[]` |         `[]` |
-| Criteria total, %     |    88.9 (1) |      not yet |
-| x native, interpreter |      161.28 |        88.40 |
-| x native, JIT         |        1.59 |         1.26 |
+| Criteria total, %     |    88.8 (1) |      not yet |
+| x native, interpreter |      161.42 |        91.55 |
+| x native, JIT         |        1.60 |         1.20 |
 | x native, exe         |        1.59 |         1.34 |
-| x native, AOT         |        1.35 |         1.11 |
-| das lines             |       30539 |        31704 |
+| x native, AOT         |        1.38 |         1.21 |
+| das lines             |       30520 |        31685 |
 | `luaV_execute` lines  |        2569 |            6 |
 
-- `readable/` speed: its search, the in-process work time over native's (clang -O3 -w -funsigned-char), geometric mean over fib, binary_trees, nbody and spectral_norm (bench/timed.lua, median of 9 runs on the JIT, 5 on exe and AOT, 3 on interp); the test suite is not in this search's ratio, at c2das-re `e96b680` (2026-11-22) on PC, `heavy --exclusive --label TIMING-add38-b5 --max 8G -- /root/notes/parallel/add38/cap5.sh (ab2.sh b5 9 on the JIT, ab2.sh b5 5 on interp (3 samples), exe and AOT)`, an exclusive run on a quiet machine.
-- `fast/` speed: its search, the in-process work time over native's (clang -O3 -w -funsigned-char), geometric mean over fib, binary_trees, nbody and spectral_norm (bench/timed.lua, median of 9 runs on the JIT, 5 on exe and AOT, 3 on interp); the test suite is not in this search's ratio, at c2das-re `e96b680` (2026-11-22) on PC, `heavy --exclusive --label TIMING-add38-b5 --max 8G -- /root/notes/parallel/add38/cap5.sh (ab2.sh b5 9 on the JIT, ab2.sh b5 5 on interp (3 samples), exe and AOT)`, an exclusive run on a quiet machine.
-- `fast/`: the set over readable on the same tier: interp 0.548, jit 0.792, exe 0.843, aot 0.824 (batch 5); a knob stays iff the set with it beats the set without it by more than the tier's band on at least one tier and the tiers where it is faster beyond the band outnumber those where it is slower beyond it (the lead's ruling of 2026-11-22, after batch 5's data), the band the largest per-workload spread (max-min over median) of the readable arm in the same batch, the rule for every program; jit_whole_program stays on (off measured 2.372 on the JIT); the test suite, the error checks and luac -o pass under interp and JIT
+- `readable/` speed: bench-ab record `ports-2026-12-95f40c5e`, the work time each run measured inside its process over the native build's (arm `lua-native`), median of 5 runs (interp 3), geometric mean over the workloads lua-fib, lua-nbody, lua-spectral-norm and lua-binary-trees, at c2das-re `37e29c9a666b` (2026-12-08) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12 -- bench-ab run --heavy-label ab-ports-2026-12 ports-2026-12-95f40c5e/plan.json`, an exclusive run on a quiet machine. In the same run the native build against itself measured 1.003 x native.
+- `readable/`: Speed cells: measured at c2das-re `37e29c9a666b` (2026-12-08) on daScript `b7d8f6f52f`; output changed since: the daScript pin is `d1a56bff29` under every tier, and 14 functions (7 in lua, 7 in luac) take the temporary parameter copy for lookibed/daScript#99. By the sealed old-vs-new record `pin-old-vs-new-f820c49d` Lua's JIT and AOT are slower on the new pin: these cells are the old pin's.
+- `fast/` speed: bench-ab record `ports-2026-12-95f40c5e`, the work time each run measured inside its process over the native build's (arm `lua-native`), median of 5 runs (interp 3), geometric mean over the workloads lua-fib, lua-nbody, lua-spectral-norm and lua-binary-trees, at c2das-re `37e29c9a666b` (2026-12-08) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12 -- bench-ab run --heavy-label ab-ports-2026-12 ports-2026-12-95f40c5e/plan.json`, an exclusive run on a quiet machine. In the same run the native build against itself measured 1.003 x native. AOT: the same compiled code, relinked with only the placement of its code changed, ran at 1.11 and 1.19 x native in the same run.
+- `fast/`: Speed cells: measured at c2das-re `37e29c9a666b` (2026-12-08) on daScript `b7d8f6f52f`; output changed since: the daScript pin is `d1a56bff29` under every tier, and 14 functions (7 in lua, 7 in luac) take the temporary parameter copy for lookibed/daScript#99. By the sealed old-vs-new record `pin-old-vs-new-f820c49d` Lua's JIT and AOT are slower on the new pin: these cells are the old pin's. Knob search of 2026-11-22 (batch 5), not this table's run: the set over readable on the same tier: interp 0.548, jit 0.792, exe 0.843, aot 0.824 (batch 5); a knob stays iff the set with it beats the set without it by more than the tier's band on at least one tier and the tiers where it is faster beyond the band outnumber those where it is slower beyond it (the lead's ruling of 2026-11-22, after batch 5's data), the band the largest per-workload spread (max-min over median) of the readable arm in the same batch, the rule for every program; jit_whole_program stays on (off measured 2.372 on the JIT); the test suite, the error checks and luac -o pass under interp and JIT
 - (1) not from a search of the variant: the row `lua/lua` of c2das-re's `metrics/criteria_linux.json`, the converter's default flags
 
 ## Files
@@ -54,7 +55,7 @@ Each variant converts the same program under its own knobs (c2das-re's `ports/va
 - Upstream: Lua 5.4.8
   - https://www.lua.org/ftp/lua-5.4.8.tar.gz (sha256 `4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae`)
   - https://www.lua.org/tests/lua-5.4.8-tests.tar.gz (sha256 `9581d5a7c39ffbf29b8ccde2709083c380f7bbddbd968dcb15712d2f2e33f4e5`)
-- Generated by c2das-re `v0.5.0-961-g78d69b2` (`78d69b27e3a1c42c03a5ac33f445ded1e706633a`, committed 2026-11-23)
+- Generated by c2das-re `v0.5.0-2006-g4ec83317` (`4ec833173de785715534aec8ac807812ff4934ce`, committed 2026-12-09)
 
 ## Running
 
@@ -82,7 +83,7 @@ The harness's report of each variant's conversion (`lua/run.das --native --run -
 ```
 readable:
 [I] lua: lua/work/lua_native: 384840 bytes
-[I] lua: lua (source): 33 files, JSON 497812538 bytes
+[I] lua: lua (source): 33 files, JSON 429203481 bytes
 [I] lua: lua (source): 5829 declarations bound to another file's definition, 0 statics renamed, 0 header functions kept once
 [I] lua: lua (source): 28 modules, 33 fragments
 [I] lua: lua (source): module c_types
@@ -113,13 +114,13 @@ readable:
 [I] lua: lua (source): module lvm_h
 [I] lua: lua (source): module lzio
 [I] lua: lua (source): module lzio_h
-[I] lua: lua (source): 30539 lines of das, [c_function] on 631 of 1080 functions, macro sites folded 2738, expanded: capture 352, effects 11, faulting 223, flow 5, incomplete 366, lvalue 115, never 1318, order 80, overload 192, shape 27, spelling 400, statements 63, ternary 107
+[I] lua: lua (source): 30520 lines of das, [c_function] on 605 of 1080 functions, macro sites folded 2738, expanded: capture 352, effects 10, faulting 221, flow 5, incomplete 366, lvalue 115, never 1321, order 80, overload 192, shape 27, spelling 400, statements 63, ternary 107
 [I] lua: native exited 0: 2
 [I] lua: native stderr:
 [I] lua: interp exited 0: 2
 [I] lua: interp stderr:
 [I] lua: lua/work/luac_native: 285160 bytes
-[I] lua: luac (source): 22 files, JSON 431343353 bytes
+[I] lua: luac (source): 22 files, JSON 382531843 bytes
 [I] lua: luac (source): 4185 declarations bound to another file's definition, 0 statics renamed, 0 header functions kept once
 [I] lua: luac (source): 17 modules, 28 fragments
 [I] lua: luac (source): module c_types
@@ -139,10 +140,10 @@ readable:
 [I] lua: luac (source): module lvm_h
 [I] lua: luac (source): module lzio
 [I] lua: luac (source): module lzio_h
-[I] lua: luac (source): 23415 lines of das, [c_function] on 473 of 767 functions, macro sites folded 2505, expanded: capture 366, effects 9, faulting 220, incomplete 321, lvalue 65, never 1280, order 80, overload 198, shape 27, spelling 383, statements 60, ternary 107
+[I] lua: luac (source): 23406 lines of das, [c_function] on 457 of 767 functions, macro sites folded 2505, expanded: capture 366, effects 8, faulting 218, incomplete 321, lvalue 65, never 1283, order 80, overload 198, shape 27, spelling 383, statements 60, ternary 107
 fast:
 [I] lua: lua/work/lua_native: 384840 bytes
-[I] lua: lua (source-cut): 33 files, JSON 497812538 bytes
+[I] lua: lua (source-cut): 33 files, JSON 429203481 bytes
 [I] lua: lua (source-cut): 5829 declarations bound to another file's definition, 0 statics renamed, 0 header functions kept once
 [I] lua: lua (source-cut): 43 modules, 22 fragments
 [I] lua: lua (source-cut): module c_types
@@ -188,13 +189,13 @@ fast:
 [I] lua: lua (source-cut): module lvm_h
 [I] lua: lua (source-cut): module lzio
 [I] lua: lua (source-cut): module lzio_h
-[I] lua: lua (source-cut): 31704 lines of das, [c_function] on 630 of 1080 functions, macro sites folded 2734, expanded: capture 352, effects 11, faulting 223, flow 5, incomplete 396, labels 25, lvalue 110, never 1324, order 80, overload 249, shape 27, spelling 416, statements 63, ternary 107
+[I] lua: lua (source-cut): 31685 lines of das, [c_function] on 604 of 1080 functions, macro sites folded 2734, expanded: capture 352, effects 10, faulting 221, flow 5, incomplete 396, labels 25, lvalue 110, never 1327, order 80, overload 249, shape 27, spelling 416, statements 63, ternary 107
 [I] lua: native exited 0: 2
 [I] lua: native stderr:
 [I] lua: interp exited 0: 2
 [I] lua: interp stderr:
 [I] lua: lua/work/luac_native: 285160 bytes
-[I] lua: luac (source-cut): 22 files, JSON 431343353 bytes
+[I] lua: luac (source-cut): 22 files, JSON 382531843 bytes
 [I] lua: luac (source-cut): 4185 declarations bound to another file's definition, 0 statics renamed, 0 header functions kept once
 [I] lua: luac (source-cut): 32 modules, 17 fragments
 [I] lua: luac (source-cut): module c_types
@@ -229,14 +230,14 @@ fast:
 [I] lua: luac (source-cut): module lvm_h
 [I] lua: luac (source-cut): module lzio
 [I] lua: luac (source-cut): module lzio_h
-[I] lua: luac (source-cut): 24505 lines of das, [c_function] on 472 of 767 functions, macro sites folded 2490, expanded: capture 362, effects 8, faulting 219, incomplete 351, labels 76, lvalue 60, never 1281, order 80, overload 254, shape 27, spelling 398, statements 60, ternary 107
+[I] lua: luac (source-cut): 24496 lines of das, [c_function] on 456 of 767 functions, macro sites folded 2490, expanded: capture 362, effects 7, faulting 217, incomplete 351, labels 76, lvalue 60, never 1284, order 80, overload 254, shape 27, spelling 398, statements 60, ternary 107
 ```
 
 ## Performance
 
 Measured at c2das-re `7862dde4d19d`, output changed since: the converter changed between that commit and the one this directory was converted at; no new timing yet.
 
-Captured 2026-11-14 09:58 UTC on x86_64, PC (AMD Ryzen 7 7435HS); clang version 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1) at `/root/libclang/bin/clang`, the native lane's compiler; daslang 0.6.5; c2das-re `7862dde4d19ddac1040a9778c301432fe522ab28`. Reproduced by `scripts/publish_ports.sh --program lua --no-convert --perf --samples 3 --lanes interp,jit,exe,aot,interp-fast,jit-fast,exe-fast,aot-fast --timeout 1800 --box PC`. A sample is one run of the whole program, its own process spawned by the publisher (the spawn included); a cell is the median of 3 samples, ± half their range as a share of the median; a run past 1800 s fails its cell. A das lane's cell stands only when every run prints what the native build prints and exits as it does (the test-suite row compares the exit code and requires the line the suite prints after its last test passes, not the output: it prints its random seeds and timings). A lane the run left out is `not measured`. A lane `, fast` runs the `fast/` variant's modules, the others the `readable/` variant's. An AOT lane has a column only where its build stood.
+Captured 2026-11-14 09:58 UTC on x86_64, PC (AMD Ryzen 7 7435HS); clang version 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1) at `clang`, the native lane's compiler; daslang 0.6.5; c2das-re `7862dde4d19ddac1040a9778c301432fe522ab28`. Reproduced by `scripts/publish_ports.sh --program lua --no-convert --perf --samples 3 --lanes interp,jit,exe,aot,interp-fast,jit-fast,exe-fast,aot-fast --timeout 1800 --box PC`. A sample is one run of the whole program, its own process spawned by the publisher (the spawn included); a cell is the median of 3 samples, ± half their range as a share of the median; a run past 1800 s fails its cell. A das lane's cell stands only when every run prints what the native build prints and exits as it does (the test-suite row compares the exit code and requires the line the suite prints after its last test passes, not the output: it prints its random seeds and timings). A lane the run left out is `not measured`. A lane `, fast` runs the `fast/` variant's modules, the others the `readable/` variant's. An AOT lane has a column only where its build stood.
 
 Every speed number is the work alone, timed inside the process: a workload runs under `bench/timed.lua`, which reads `os.clock()` (C `clock()`, the process's CPU time, under every lane) before and after the script and reports the seconds between, and its work time is the median of those, ± half their range as a share of it. The work seconds are process CPU time (`clock()`, user plus system), not dasProfile's steady wall clock, since stock Lua has no in-process wall clock finer than `os.time()`'s whole seconds. A cell without them (a capture made before the wrapper) is `(by subtraction)`, its work time the cell less the same lane's `startup` cell, the run that loads the program and does no work, ± the two cells' half ranges as a share of the work time, and the mark follows it into every ratio and mean; one not above 0 is `within the start`, and a lane whose startup cell does not stand has none. The startup cells stand alone in the startup table, their ratio to native's with them, in no other ratio or mean; the times table holds the raw medians, the start included. A cell or a work time whose spread is above 20% is `suspect`: its spread alone, no ratio, and out of the projects table's means; a suspect startup cell makes every work time of its lane by subtraction `suspect (startup)`.
 
@@ -287,7 +288,7 @@ Times, the raw medians of whole runs, the start included:
 
 Lanes:
 
-- clang -O3: `/root/libclang/bin/clang -O3 -w -funsigned-char -o lua_native lapi.c lcode.c lctype.c ldebug.c ldo.c ldump.c lfunc.c lgc.c llex.c lmem.c lobject.c lopcodes.c lparser.c lstate.c lstring.c ltable.c ltm.c lundump.c lvm.c lzio.c lauxlib.c lbaselib.c lcorolib.c ldblib.c liolib.c lmathlib.c loadlib.c loslib.c lstrlib.c ltablib.c lutf8lib.c linit.c lua.c -lm`
+- clang -O3: `clang -O3 -w -funsigned-char -o lua_native lapi.c lcode.c lctype.c ldebug.c ldo.c ldump.c lfunc.c lgc.c llex.c lmem.c lobject.c lopcodes.c lparser.c lstate.c lstring.c ltable.c ltm.c lundump.c lvm.c lzio.c lauxlib.c lbaselib.c lcorolib.c ldblib.c liolib.c lmathlib.c loadlib.c loslib.c lstrlib.c ltablib.c lutf8lib.c linit.c lua.c -lm`
 - interpreter: `daslang -load_module <c2das-re>/dasCRuntime -load_module <c2das-re>/c_runtime readable/lua/lua.das --`
 - JIT: `daslang -load_module <c2das-re>/dasCRuntime -load_module <c2das-re>/c_runtime -jit readable/lua/lua.das --`
 - exe: `daslang -exe readable/lua/lua.das, the binary run`

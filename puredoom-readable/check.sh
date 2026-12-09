@@ -10,8 +10,8 @@
 #     --keep DIR      keep each demo's full output as DIR/demo<N>.txt
 #     -- ARGS...      appended to the program's command line after `-timedemo demo<N>`
 #
-# Environment: DASLANG_ROOT (default /root/daScript) a built daScript checkout, or DASLANG its
-# bin/daslang (then DASLANG_ROOT is the folder above its bin/); WAD (default ./freedoom2.wad, which
+# Environment: DASLANG_ROOT a built daScript checkout, or DASLANG its bin/daslang (then DASLANG_ROOT
+# is the folder above its bin/), with neither the daslang on PATH; WAD (default ./freedoom2.wad, which
 # ./fetch_wad.sh downloads); TIMEOUT seconds per demo (default 900). The runtime the modules need is
 # runtime/ here: c_runtime/ loads as it is, and dasCRuntime/ (the `crt` native module) is built on
 # first use with cmake and a C++17 compiler against DASLANG_ROOT's include/ and lib/, into
@@ -40,9 +40,13 @@ done
 [ ${#demos[@]} -gt 0 ] || demos=(1 2 3)
 if [ -n "${DASLANG:-}" ]; then
     DASLANG_ROOT=${DASLANG_ROOT:-$(cd "$(dirname "$DASLANG")/.." && pwd)}
-else
-    DASLANG_ROOT=${DASLANG_ROOT:-/root/daScript}
+elif [ -n "${DASLANG_ROOT:-}" ]; then
     DASLANG=$DASLANG_ROOT/bin/daslang
+else
+    DASLANG=$(command -v daslang || true)
+    [ -n "$DASLANG" ] || { echo "check: no daslang on PATH (set DASLANG or DASLANG_ROOT)" >&2; exit 2; }
+    DASLANG=$(readlink -f "$DASLANG")
+    DASLANG_ROOT=$(cd "$(dirname "$DASLANG")/.." && pwd)
 fi
 [ -x "$DASLANG" ] || { echo "check: no daslang at $DASLANG (set DASLANG or DASLANG_ROOT)" >&2; exit 2; }
 DASLANG_ROOT=$(cd "$DASLANG_ROOT" && pwd)

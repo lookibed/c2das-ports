@@ -58,12 +58,14 @@ def private dumpInt(var D : DumpState?; x : int) {
 }
 
 [c_function]
-def private dumpNumber(var D : DumpState?; var x : double) {
+def private dumpNumber(var D : DumpState?; x_in : double) {
+    var x = x_in
     dumpBlock(D, reinterpret<void?>(addr(x)), 1ul * uint64(typeinfo sizeof(type<double>)))
 }
 
 [c_function]
-def private dumpInteger(var D : DumpState?; var x : int64) {
+def private dumpInteger(var D : DumpState?; x_in : int64) {
+    var x = x_in
     dumpBlock(D, reinterpret<void?>(addr(x)), 1ul * uint64(typeinfo sizeof(type<int64>)))
 }
 

@@ -268,7 +268,6 @@ def private relstack(var L : lua_State?) {
 }
 
 // Change back all offsets into pointers.
-[c_function]
 def private correctstack(var L : lua_State?) {
     var ci : CallInfo?
     var up : UpVal?
@@ -1013,7 +1012,6 @@ def private unroll(var L : lua_State?; var ud : void?) {
 
 // Try to find a suspended protected call (a "recover point") for the
 // given thread.
-[c_function]
 def private findpcall(var L : lua_State?) : CallInfo? {
     var ci : CallInfo?
     // search for a pcall
@@ -1096,7 +1094,6 @@ def private resume(var L : lua_State?; var ud : void?) {
 // continue.) Stops with a normal end (status == LUA_OK), an yield
 // (status == LUA_YIELD), or an unprotected error ('findpcall' doesn't
 // find a recover point).
-[c_function]
 def private precover(var L : lua_State?; var status : int) : int {
     var ci : CallInfo?
     while (true) {
@@ -1118,7 +1115,8 @@ def private precover(var L : lua_State?; var status : int) : int {
 }
 
 [c_function]
-def lua_resume(var L : lua_State?; var from : lua_State?; var nargs : int; var nresults : int?) : int {
+def lua_resume(var L : lua_State?; var from : lua_State?; nargs_in : int; var nresults : int?) : int {
+    var nargs = nargs_in
     var status : int
     // may be starting a coroutine
     if (int(L.status) == LUA_OK) {

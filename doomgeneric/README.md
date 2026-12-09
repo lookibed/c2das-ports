@@ -7,7 +7,7 @@ The real project doomgeneric of the Rust translator's `tests/manual` ([lookibed/
 - `readable/` - for reading and changing the code: Boris, and the weak-model add-a-feature check.
 - `fast/` - for running.
 
-`fast/` is converted with `checks: off`: no null or bounds checks, so C bugs are not caught (a null access is a SIGSEGV; an out-of-bounds index reads neighbour memory; AOT keeps its range checks); use `readable/` to debug.
+`fast/` is converted with `checks: off`: no null or bounds checks on any tier, AOT included, so C bugs are not caught (a null access is a SIGSEGV; an out-of-bounds index reads neighbour memory); use `readable/` to debug.
 
 Each variant converts the same program under its own knobs (c2das-re's `ports/variants/`, copied as its `variant.json` with the reason and the numbers behind each knob). x native is the das time over the native build's, above 1 when slower; the lines are the published tree's.
 
@@ -27,16 +27,16 @@ Each variant converts the same program under its own knobs (c2das-re's `ports/va
 | `strict_aliasing`     |     `false` |    `false` |
 | `forms_off`           |        `[]` |       `[]` |
 | Criteria total, %     |    78.3 (1) |    not yet |
-| x native, interpreter |       42.05 |      41.27 |
-| x native, JIT         |        1.07 |       1.04 |
-| x native, exe         |        1.08 |       1.02 |
-| x native, AOT         |        1.13 |       1.12 |
-| das lines             |       37862 |      38189 |
+| x native, interpreter |       42.87 |      42.01 |
+| x native, JIT         |        1.08 |       1.04 |
+| x native, exe         |        1.08 |       1.03 |
+| x native, AOT         |        1.13 |       1.11 |
+| das lines             |       37840 |      38193 |
 
-- `readable/` speed: its search, the bench's decode time over the native bench's (-O2), median of 5 runs (interp 3), at c2das-re `08f8d6f` (2026-11-18) on PC, `heavy --exclusive --label TIMING-add38-b2 --max 8G -- /root/notes/parallel/add38/cap2.sh (ab2.sh b2 5, the interpreter 3 samples)`, an exclusive run on a quiet machine.
-- `readable/`: AOT 3.7x native is lookibed/daScript#48 (global reads through a hash lookup), A/B-proven on 2026-11-16: the AOT generator patched to read each global at its fixed offset gives 1.13x (readable)
-- `fast/` speed: its search, the bench's decode time over the native bench's (-O2), median of 5 runs (interp 3), at c2das-re `08f8d6f` (2026-11-18) on PC, `heavy --exclusive --label TIMING-add38-b2 --max 8G -- /root/notes/parallel/add38/cap2.sh (ab2.sh b2 5, the interpreter 3 samples)`, an exclusive run on a quiet machine.
-- `fast/`: the set over readable on the same tier: interp 0.982, jit 0.965, exe 0.948, aot 0.988 (batch 2); interp, JIT and exe pass; the AOT lane's build passes compare's 300 s limit only on an idle box, its bench output native's
+- `readable/` speed: bench-ab record `ports-2026-12-95f40c5e`, the work time each run measured inside its process over the native build's (arm `doomgeneric-native`), median of 5 runs (interp 3), on the workload doomgeneric, at c2das-re `37e29c9a666b` (2026-12-08) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12 -- bench-ab run --heavy-label ab-ports-2026-12 ports-2026-12-95f40c5e/plan.json`, an exclusive run on a quiet machine. In the same run the native build against itself measured 1.002 x native.
+- `readable/`: Speed cells: measured at c2das-re `37e29c9a666b` (2026-12-08) on daScript `b7d8f6f52f`; output changed since: the daScript pin is `d1a56bff29` under every tier, and 3 functions take the temporary parameter copy for lookibed/daScript#99. Before the pinned daScript `b7d8f6f52f` (master of 2026-11-17, with the fix upstream #4652) the AOT cell was 3.7x native because of lookibed/daScript#48 (global reads through a hash lookup; A/B-proven on 2026-11-16); with the fix it measures as in the table above.
+- `fast/` speed: bench-ab record `ports-2026-12-95f40c5e`, the work time each run measured inside its process over the native build's (arm `doomgeneric-native`), median of 5 runs (interp 3), on the workload doomgeneric, at c2das-re `37e29c9a666b` (2026-12-08) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12 -- bench-ab run --heavy-label ab-ports-2026-12 ports-2026-12-95f40c5e/plan.json`, an exclusive run on a quiet machine. In the same run the native build against itself measured 1.002 x native.
+- `fast/`: Speed cells: measured at c2das-re `37e29c9a666b` (2026-12-08) on daScript `b7d8f6f52f`; output changed since: the daScript pin is `d1a56bff29` under every tier, and 3 functions take the temporary parameter copy for lookibed/daScript#99. Knob search of 2026-11-18 (batch 2), not this table's run: the set over readable on the same tier: interp 0.982, jit 0.965, exe 0.948, aot 0.988 (batch 2); interp, JIT and exe pass; the AOT lane's build passes compare's 300 s limit only on an idle box, its bench output native's
 - (1) not from a search of the variant: the row `project/doomgeneric` of c2das-re's `metrics/criteria_linux.json`, the converter's default flags
 
 ## Conversion
@@ -60,7 +60,7 @@ The program converts whole: `fast/doom_all/` holds it (`fast/doom_all/doom_all.d
 ## Source
 
 - The C sources: `tests/manual/doomgeneric/` of lookibed/c2das at `b1d012eb5d268f9f743168caa962a9218cf275f7`; its `UPSTREAM.md` names each upstream and its revision.
-- Generated by c2das-re `v0.5.0-961-g78d69b2` (`78d69b27e3a1c42c03a5ac33f445ded1e706633a`, committed 2026-11-23)
+- Generated by c2das-re `v0.5.0-2006-g4ec83317` (`4ec833173de785715534aec8ac807812ff4934ce`, committed 2026-12-09)
 
 ## Running
 
@@ -242,7 +242,7 @@ def R_DrawSpan() {
 
 ## Readability criteria
 
-From c2das-re's `metrics/criteria_linux.json` (`scripts/run_criteria.sh`), its row `project/doomgeneric`, recorded at c2das-re `93c0a511f354`, output changed since: the converter changed after that commit; not re-measured yet. Measured on the whole program, its 82 C files, converted as this directory's conversion is. The compliance in percent per criterion, 100 being what a human port would have (c2das-re's `metrics/ARCHITECTURE_CRITERIA.md` defines each); it counts lines and reads no clock.
+From c2das-re's `metrics/criteria_linux.json` (`scripts/run_criteria.sh`), its row `project/doomgeneric`, recorded at c2das-re `6663c6d8e336`, output changed since: the converter changed after that commit; not re-measured yet. Measured on the whole program, its 82 C files, converted as this directory's conversion is. The compliance in percent per criterion, 100 being what a human port would have (c2das-re's `metrics/ARCHITECTURE_CRITERIA.md` defines each); it counts lines and reads no clock.
 
 | Criterion          | project/doomgeneric |
 | :----------------- | ------------------: |
@@ -254,7 +254,7 @@ From c2das-re's `metrics/criteria_linux.json` (`scripts/run_criteria.sh`), its r
 | switch_flags       |               100.0 |
 | temporaries        |                93.1 |
 | addr_deref         |               100.0 |
-| reinterpret_casts  |                69.5 |
+| reinterpret_casts  |                68.9 |
 | late_binding       |               100.0 |
 | qualified_calls    |               100.0 |
 | require_lines      |               100.0 |
