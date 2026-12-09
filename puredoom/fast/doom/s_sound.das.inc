@@ -94,7 +94,8 @@ def S_Start {
 }
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
-def S_StartSoundAtVolume(var origin_p : void?; sfx_id : int; var volume : int) {
+def S_StartSoundAtVolume(var origin_p : void?; sfx_id : int; volume_in : int) {
+    var volume = volume_in
     var rc : int
     var sep : int
     var pitch : int

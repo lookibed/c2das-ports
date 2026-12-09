@@ -7,7 +7,7 @@
 - `readable/` - for reading and changing the code: Boris, and the weak-model add-a-feature check.
 - `fast/` - for running.
 
-`fast/` is converted with `checks: off`: no null or bounds checks, so C bugs are not caught (a null access is a SIGSEGV; an out-of-bounds index reads neighbour memory; AOT keeps its range checks); use `readable/` to debug.
+`fast/` is converted with `checks: off`: no null or bounds checks on any tier, AOT included, so C bugs are not caught (a null access is a SIGSEGV; an out-of-bounds index reads neighbour memory); use `readable/` to debug.
 
 Each variant converts the same program under its own knobs (c2das-re's `ports/variants/`, copied as its `variant.json` with the reason and the numbers behind each knob). x native is the das time over the native build's, above 1 when slower; the lines are the published tree's.
 
@@ -27,15 +27,15 @@ Each variant converts the same program under its own knobs (c2das-re's `ports/va
 | `strict_aliasing`     |     `false` |    `false` |
 | `forms_off`           |        `[]` |       `[]` |
 | Criteria total, %     |     not yet |    not yet |
-| x native, interpreter |       42.73 |      42.05 |
-| x native, JIT         |        1.08 |       0.98 |
-| x native, exe         |        1.05 |       0.99 |
-| x native, AOT         |        1.16 |       1.15 |
-| das lines             |       35019 |      35333 |
+| x native, interpreter |       41.92 |      41.35 |
+| x native, JIT         |        1.06 |       0.98 |
+| x native, exe         |        1.03 |       0.96 |
+| x native, AOT         |        1.13 |       1.13 |
+| das lines             |       35020 |      35334 |
 
-- `readable/` speed: its search, native fps over the tier's, geometric mean over demo1-3 of freedoom2 (the speed builds, -timedemo, median of 5 runs, interp 3), at c2das-re `08f8d6f` (2026-11-18) on PC, `heavy --exclusive --label TIMING-add38-b3 --max 8G -- cap3.sh (ab2.sh b3 5, the interpreter 3 samples)`, an exclusive run on a quiet machine.
-- `fast/` speed: its search, native fps over the tier's, geometric mean over demo1-3 of freedoom2 (the speed builds, -timedemo, median of 5 runs, interp 3), at c2das-re `08f8d6f` (2026-11-18) on PC, `heavy --exclusive --label TIMING-add38-b3 --max 8G -- cap3.sh (ab2.sh b3 5, the interpreter 3 samples)`, an exclusive run on a quiet machine.
-- `fast/`: the set over readable on the same tier: interp 0.984, jit 0.909, exe 0.949, aot 0.997 (batch 3); while loops and the forms off add nothing on the JIT and cost the interpreter 24% (batch 2's D2: interp 1.236, JIT 0.909), the single layout adds nothing over jwp (D4: JIT 0.912); demos 1-3 in sync on interp, JIT, exe and AOT
+- `readable/` speed: bench-ab record `ports-2026-12-95f40c5e`, the work time each run measured inside its process over the native build's (arm `doom-native`), median of 5 runs (interp 3), geometric mean over the workloads doom-demo1, doom-demo2 and doom-demo3, at c2das-re `37e29c9a666b` (2026-12-08) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12 -- bench-ab run --heavy-label ab-ports-2026-12 ports-2026-12-95f40c5e/plan.json`, an exclusive run on a quiet machine. In the same run the native build against itself measured 1.001 x native.
+- `fast/` speed: bench-ab record `ports-2026-12-95f40c5e`, the work time each run measured inside its process over the native build's (arm `doom-native`), median of 5 runs (interp 3), geometric mean over the workloads doom-demo1, doom-demo2 and doom-demo3, at c2das-re `37e29c9a666b` (2026-12-08) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12 -- bench-ab run --heavy-label ab-ports-2026-12 ports-2026-12-95f40c5e/plan.json`, an exclusive run on a quiet machine. In the same run the native build against itself measured 1.001 x native.
+- `fast/`: Knob search of 2026-11-18 (batches 2 and 3), not this table's run: the set over readable on the same tier: interp 0.984, jit 0.909, exe 0.949, aot 0.997 (batch 3); while loops and the forms off add nothing on the JIT and cost the interpreter 24% (batch 2's D2: interp 1.236, JIT 0.909), the single layout adds nothing over jwp (D4: JIT 0.912); demos 1-3 in sync on interp, JIT, exe and AOT
 
 ## Files
 
@@ -54,7 +54,7 @@ Each variant converts the same program under its own knobs (c2das-re's `ports/va
   - `0003-signed-ticcmd.patch` - c2das-re fix of PureDOOM's ticcmd_t, applied by doom/fetch.sh after 0001. d_ticcmd.h: ticcmd_t's forwardmove and sidemove are `signed char`, as in Chocolate Doom. A demo stores a backward or leftward move as a negative byte, which G_ReadDemoTiccmd casts to `signed char`; in a plain `char` field it reads back negative only where `char` is signed. The converter's dialect is unsigned `char` (docs/probe-findings.md F17), so a plain field read the -40 of a strafe as 216.
   - `0004-fine-table-overruns.patch` - c2das-re fix of PureDOOM's fine-table overruns, applied by doom/fetch.sh after 0001. r_main.c, r_segs.c: R_ScaleFromGlobalAngle indexes finesine by an int angle that goes negative past ANG180, and R_RenderSegLoop indexes finetangent up to 8191, past its 4096 entries. tables.c defines finetangent right before finesine, so the native build reads the neighbouring table; the patch spells those reads out, the same values, so a build that range-checks its arrays (the converted one) reads them too.
   - `0005-doomu-wad-path.patch` - c2das-re fix of PureDOOM's doomu.wad path buffer, applied by doom/fetch.sh after 0004. d_main.c: IdentifyVersion allocates the retail wad's path as strlen(DOOMWADDIR) + 1 + 8 + 1 bytes and writes DOOMWADDIR, "/doomu.wad" (ten characters) and the NUL into it: the NUL lands one byte past the block, in every build (linuxdoom-1.10 has the same line). glibc's chunk slack hides it unless strlen(DOOMWADDIR) % 16 == 14; then the NUL clears the low byte of the next chunk's size and malloc aborts, natively every run, converted (the neighbour a daslang chunk) intermittently, `corrupted size vs. prev_size`. The patch gives the path 1 + 9 + 1 bytes, as doom2.wad's.
-- Generated by c2das-re `v0.5.0-1967-g37e29c9a` (`37e29c9a666ba5396a7b19faebadfb211c5860a6`, committed 2026-12-08)
+- Generated by c2das-re `v0.5.0-2004-g60e2a512` (`60e2a512f943b87729657e432bb5f710493d9add`, committed 2026-12-09)
 
 ## Game data
 
