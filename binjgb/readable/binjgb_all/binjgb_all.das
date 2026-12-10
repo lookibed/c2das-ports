@@ -6005,8 +6005,9 @@ def private binjgb_all__execute_instruction(var e : Emulator?) {
             break
         }
         case(54) {
+            let _t0 = e.state.reg._anon3.HL
             new_pc = uint16(int(new_pc) + 1)
-            binjgb_all__write_u8_tick(e, e.state.reg._anon3.HL, binjgb_all__read_u8_tick(e, e.state.reg.PC))
+            binjgb_all__write_u8_tick(e, _t0, binjgb_all__read_u8_tick(e, e.state.reg.PC))
             break
         }
         case(55) {
@@ -9814,7 +9815,7 @@ def set_audio_channel_mute(var e : Emulator?; channel : int; muted : Bool) : Boo
 [c_function]
 def joypad_new : JoypadBuffer? {
     var buffer : JoypadBuffer? = reinterpret<JoypadBuffer?>(crt::malloc(uint64(typeinfo sizeof(type<JoypadBuffer>))))
-    crt::memset(reinterpret<void?>(addr(*buffer)), 0, uint64(typeinfo sizeof(type<JoypadBuffer>)))
+    crt::memset(reinterpret<void?>(buffer), 0, uint64(typeinfo sizeof(type<JoypadBuffer>)))
     buffer.sentinel.prev = addr(buffer.sentinel)
     buffer.sentinel.next = buffer.sentinel.prev
     joypad_append(buffer, addr(buffer.last_buttons), 0ul)
@@ -9855,9 +9856,11 @@ def private binjgb_all__alloc_joypad_state(var buffer : JoypadBuffer?) : JoypadS
         buffer.sentinel.prev = tail.next
         tail = new_chunk
     }
-    let _t0 = tail.size
+    var _t0 = tail.data
+    let _t1 = tail.size
     tail.size++
-    return addr(tail.data[_t0])
+    var _t2 = _t0 + _t1
+    return _t2
 }
 
 [c_function]
@@ -9898,12 +9901,12 @@ def joypad_find_state(var buffer : JoypadBuffer?; ticks : uint64) : JoypadStateI
     if (ticks <= first_ticks) {
         // At or past the beginning.
         result.chunk = first_chunk
-        result.state = addr(first_chunk.data[0])
+        result.state = first_chunk.data + 0
         return result
     } elif (ticks >= last_ticks) {
         // At or past the end.
         result.chunk = last_chunk
-        result.state = addr(last_chunk.data[last_chunk.size - 1ul])
+        result.state = last_chunk.data + (last_chunk.size - 1ul)
         return result
     } elif (ticks - first_ticks < last_ticks - ticks) {
         // Closer to the beginning.
@@ -10122,7 +10125,7 @@ def private binjgb_all__gb_joypad_callback(var buttons : JoypadButtons?; var use
 
 [c_function]
 def private binjgb_all__gb_script_buttons(frame_index : int; var buttons : JoypadButtons?) {
-    crt::memset(reinterpret<void?>(addr(*buttons)), 0, uint64(typeinfo sizeof(type<JoypadButtons>)))
+    crt::memset(reinterpret<void?>(buttons), 0, uint64(typeinfo sizeof(type<JoypadButtons>)))
     if (frame_index >= GB_PRESS_A_FIRST && frame_index <= GB_PRESS_A_LAST) {
         buttons.A = Bool.TRUE
     }
@@ -10186,7 +10189,7 @@ def gb_run_frame(var emulator : Emulator?; frame_index : int) : int {
 
 [c_function]
 def gb_frame_hash(var emulator : Emulator?) : int {
-    var pixels : uint? = addr((*emulator_get_frame_buffer(emulator))[0])
+    var pixels : uint? = reinterpret<uint?>(emulator_get_frame_buffer(emulator))
     var hash : uint = 2166136261u
     for (i in range(SCREEN_WIDTH * SCREEN_HEIGHT)) {
         let rgba : uint = pixels[i]
