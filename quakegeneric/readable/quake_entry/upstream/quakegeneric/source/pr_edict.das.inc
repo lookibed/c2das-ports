@@ -109,7 +109,7 @@ def ED_Free(var ed : edict_s?) {
 def ED_GlobalAtOfs(ofs : int) : ddef_t? {
     var _c_def : ddef_t?
     for (i in range(progs.numglobaldefs)) {
-        _c_def = addr(pr_globaldefs[i])
+        _c_def = pr_globaldefs + i
         if (int(_c_def.ofs) == ofs) {
             return _c_def
         }
@@ -124,7 +124,7 @@ def ED_GlobalAtOfs(ofs : int) : ddef_t? {
 def ED_FieldAtOfs(ofs : int) : ddef_t? {
     var _c_def : ddef_t?
     for (i in range(progs.numfielddefs)) {
-        _c_def = addr(pr_fielddefs[i])
+        _c_def = pr_fielddefs + i
         if (int(_c_def.ofs) == ofs) {
             return _c_def
         }
@@ -139,7 +139,7 @@ def ED_FieldAtOfs(ofs : int) : ddef_t? {
 def ED_FindField(var name : uint8?) : ddef_t? {
     var _c_def : ddef_t?
     for (i in range(progs.numfielddefs)) {
-        _c_def = addr(pr_fielddefs[i])
+        _c_def = pr_fielddefs + i
         if (crt::strcmp(pr_strings + _c_def.s_name, name) == 0) {
             return _c_def
         }
@@ -154,7 +154,7 @@ def ED_FindField(var name : uint8?) : ddef_t? {
 def ED_FindGlobal(var name : uint8?) : ddef_t? {
     var _c_def : ddef_t?
     for (i in range(progs.numglobaldefs)) {
-        _c_def = addr(pr_globaldefs[i])
+        _c_def = pr_globaldefs + i
         if (crt::strcmp(pr_strings + _c_def.s_name, name) == 0) {
             return _c_def
         }
@@ -169,7 +169,7 @@ def ED_FindGlobal(var name : uint8?) : ddef_t? {
 def ED_FindFunction(var name : uint8?) : dfunction_t? {
     var func : dfunction_t?
     for (i in range(progs.numfunctions)) {
-        func = addr(pr_functions[i])
+        func = pr_functions + i
         if (crt::strcmp(pr_strings + func.s_name, name) == 0) {
             return func
         }
@@ -199,7 +199,8 @@ def GetEdictFieldValue(var ed : edict_s?; var field : uint8?) : eval_s? {
     if (_c_def == null) {
         return null
     }
-    return reinterpret<eval_s?>(reinterpret<uint8?>(addr(ed.v)) + int(_c_def.ofs) * 4)
+    var _t0 = reinterpret<eval_s?>(reinterpret<uint8?>(addr(ed.v)) + int(_c_def.ofs) * 4)
+    return _t0
 }
 
 // ============
@@ -314,7 +315,7 @@ def PR_GlobalString(ofs : int) : uint8? {
     var i : int
     var _c_def : ddef_t?
     var val : void?
-    val = reinterpret<void?>(addr(pr_globals[ofs]))
+    val = reinterpret<void?>(pr_globals + ofs)
     _c_def = ED_GlobalAtOfs(ofs)
     if (_c_def == null) {
         sprintf(addr(PR_GlobalString_line[0]), cstr("%i(???)"), ofs)
@@ -371,7 +372,7 @@ def ED_Print(var ed : edict_s?) {
     i = 1
     while (i < progs.numfielddefs) {
         {
-            d = addr(pr_fielddefs[i])
+            d = pr_fielddefs + i
             name = pr_strings + d.s_name
             if (name[crt::strlen(name) - 2ul] == '_') {
                 // skip _x, _y, _z vars
@@ -427,7 +428,7 @@ def ED_Write(var f : _IO_FILE?; var ed : edict_s?) {
     i = 1
     while (i < progs.numfielddefs) {
         {
-            d = addr(pr_fielddefs[i])
+            d = pr_fielddefs + i
             name = pr_strings + d.s_name
             if (name[crt::strlen(name) - 2ul] == '_') {
                 // skip _x, _y, _z vars
@@ -543,7 +544,7 @@ def ED_WriteGlobals(var f : _IO_FILE?) {
     i = 0
     while (i < progs.numglobaldefs) {
         {
-            _c_def = addr(pr_globaldefs[i])
+            _c_def = pr_globaldefs + i
             _c_type = int(_c_def._c_type)
             if ((int(_c_def._c_type) & DEF_SAVEGLOBAL) == 0) {
                 continue
@@ -555,7 +556,7 @@ def ED_WriteGlobals(var f : _IO_FILE?) {
             name = pr_strings + _c_def.s_name
             fprintf(reinterpret<void?>(f), cstr("\"%s\" "), name)
             fprintf(reinterpret<void?>(f), cstr("\"%s\"\n"),
-                    PR_UglyValueString(enum_from_int(type<etype_t>, _c_type), reinterpret<eval_s?>(addr(pr_globals[int(_c_def.ofs)]))))
+                    PR_UglyValueString(enum_from_int(type<etype_t>, _c_type), reinterpret<eval_s?>(pr_globals + int(_c_def.ofs))))
         } finally {
             i++
         }
@@ -651,7 +652,8 @@ def ED_ParseEpair(var base : void?; var key : ddef_t?; var s : uint8?) : qboolea
     d = reinterpret<void?>(reinterpret<int?>(base) + int(key.ofs))
     c_switch(int(key._c_type) & ~DEF_SAVEGLOBAL) {
         case(1) {
-            *reinterpret<int?>(d) = int(int64(ED_NewString(s) - pr_strings))
+            var _t0 = ED_NewString(s)
+            *reinterpret<int?>(d) = int(int64(_t0 - pr_strings))
             break
         }
         case(2) {
@@ -676,7 +678,8 @@ def ED_ParseEpair(var base : void?; var key : ddef_t?; var s : uint8?) : qboolea
             break
         }
         case(4) {
-            *reinterpret<int?>(d) = int(EDICT_TO_PROG(EDICT_NUM(crt::atoi(s))))
+            var _t1 = reinterpret<uint8?>(EDICT_NUM(crt::atoi(s)))
+            *reinterpret<int?>(d) = int(int64(_t1 - reinterpret<uint8?>(sv.edicts)))
             break
         }
         case(5) {
@@ -965,7 +968,8 @@ def EDICT_NUM(n : int) : edict_s? {
     if (n < 0 || n >= sv.max_edicts) {
         Sys_Error`va(cstr("EDICT_NUM: bad number %i"), (n,))
     }
-    return reinterpret<edict_s?>(reinterpret<uint8?>(sv.edicts) + n * pr_edict_size)
+    var _t0 = reinterpret<edict_s?>(reinterpret<uint8?>(sv.edicts) + n * pr_edict_size)
+    return _t0
 }
 
 [c_function]

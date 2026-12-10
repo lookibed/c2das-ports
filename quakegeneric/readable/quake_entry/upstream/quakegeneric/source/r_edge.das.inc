@@ -31,7 +31,7 @@ def R_DrawCulledPolys {
     currententity = addr(cl_entities[0])
     if (int(r_worldpolysbacktofront) != 0) {
         s = surface_p - 1
-        while (reinterpret<uint64>(s) > reinterpret<uint64>(addr(surfaces[1]))) {
+        while (reinterpret<uint64>(s) > reinterpret<uint64>(surfaces + 1)) {
             {
                 if (s.spans == null) {
                     continue
@@ -45,7 +45,7 @@ def R_DrawCulledPolys {
             }
         }
     } else {
-        s = addr(surfaces[1])
+        s = surfaces + 1
         while (reinterpret<uint64>(s) < reinterpret<uint64>(surface_p)) {
             {
                 if (s.spans == null) {
@@ -68,9 +68,9 @@ def R_DrawCulledPolys {
 [c_function]
 def R_BeginEdgeFrame {
     edge_p = r_edges
-    edge_max = addr(r_edges[r_numallocatededges])
+    edge_max = r_edges + r_numallocatededges
     // background is surface 1,
-    surface_p = addr(surfaces[2])
+    surface_p = surfaces + 2
     // surface 0 is a dummy
     // no background spans yet
     surfaces[1].spans = null
@@ -227,7 +227,7 @@ def R_CleanupSpan {
         surf.spans = span
     }
     // reset spanstate for all surfaces in the surface stack
-    c_do_while(surf != addr(surfaces[1])) {
+    c_do_while(surf != surfaces + 1) {
         surf.spanstate = 0
         surf = surf.next
     }
@@ -243,7 +243,7 @@ def R_LeadingEdgeBackwards(var edge : edge_s?) {
     var surf2 : surf_s?
     var iu : int
     // it's adding a new surface in, so find the correct place
-    surf = addr(surfaces[int(edge.surfs[1])])
+    surf = surfaces + int(edge.surfs[1])
     // don't start a span if this is an inverted span, with the end
     // edge preceding the start edge (that is, we've already seen the
     // end edge)
@@ -350,7 +350,7 @@ def R_LeadingEdge(var edge : edge_s?) {
     var newzibottom : double
     if (edge.surfs[1] != 0) {
         // it's adding a new surface in, so find the correct place
-        surf = addr(surfaces[int(edge.surfs[1])])
+        surf = surfaces + int(edge.surfs[1])
         // don't start a span if this is an inverted span, with the end
         // edge preceding the start edge (that is, we've already seen the
         // end edge)
@@ -442,7 +442,7 @@ def R_GenerateSpans {
     var surf : surf_s?
     r_bmodelactive = 0
     // clear active surfaces to just the background surface
-    surfaces[1].prev = addr(surfaces[1])
+    surfaces[1].prev = surfaces + 1
     surfaces[1].next = surfaces[1].prev
     surfaces[1].last_u = edge_head_u_shift20
     // generate spans
@@ -451,7 +451,7 @@ def R_GenerateSpans {
         {
             if (edge.surfs[0] != 0) {
                 // it has a left surface, so a surface is going away for this span
-                surf = addr(surfaces[int(edge.surfs[0])])
+                surf = surfaces + int(edge.surfs[0])
                 R_TrailingEdge(surf, edge)
                 if (edge.surfs[1] == 0) {
                     continue
@@ -473,14 +473,14 @@ def R_GenerateSpansBackward {
     var edge : edge_s?
     r_bmodelactive = 0
     // clear active surfaces to just the background surface
-    surfaces[1].prev = addr(surfaces[1])
+    surfaces[1].prev = surfaces + 1
     surfaces[1].next = surfaces[1].prev
     surfaces[1].last_u = edge_head_u_shift20
     // generate spans
     edge = edge_head.next
     while (edge != addr(edge_tail)) {
         if (edge.surfs[0] != 0) {
-            R_TrailingEdge(addr(surfaces[int(edge.surfs[0])]), edge)
+            R_TrailingEdge(surfaces + int(edge.surfs[0]), edge)
         }
         if (edge.surfs[1] != 0) {
             R_LeadingEdgeBackwards(edge)
@@ -506,7 +506,7 @@ def R_ScanEdges {
     var basespan_p : espan_s?
     var s : surf_s?
     basespan_p = reinterpret<espan_s?>(uint64(int64(intptr(addr(basespans[0]) + CACHE_SIZE + -(1))) & int64(~(CACHE_SIZE - 1))))
-    max_span_p = addr(basespan_p[MAXSPANS - r_refdef.vrect.width])
+    max_span_p = basespan_p + (MAXSPANS - r_refdef.vrect.width)
     span_p = basespan_p
     // clear active edges to just the background edges around the whole screen
     // FIXME: most of this only needs to be set up once
@@ -556,7 +556,7 @@ def R_ScanEdges {
                 D_DrawSurfaces()
             }
             // clear the surface span pointers
-            s = addr(surfaces[1])
+            s = surfaces + 1
             while (reinterpret<uint64>(s) < reinterpret<uint64>(surface_p)) {
                 s.spans = null
                 s++

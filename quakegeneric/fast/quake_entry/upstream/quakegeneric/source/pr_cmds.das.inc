@@ -21,7 +21,7 @@ var pr_builtin : function<() : void>[79] = fixed_array(@@PF_Fixme, @@PF_makevect
 def PF_VarString(first : int) : uint8? {
     PF_VarString_out[0] = 0u8
     for (i in range(first, pr_argc)) {
-        crt::strcat(addr(PF_VarString_out[0]), pr_strings + *reinterpret<int?>(addr(pr_globals[OFS_PARM0 + i * 3])))
+        crt::strcat(addr(PF_VarString_out[0]), pr_strings + *reinterpret<int?>(pr_globals + (OFS_PARM0 + i * 3)))
     }
     return addr(PF_VarString_out[0])
 }
@@ -68,7 +68,7 @@ def PF_objerror {
 // ==============
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def PF_makevectors {
-    AngleVectors(addr(pr_globals[OFS_PARM0]), addr(pr_global_struct.v_forward[0]), addr(pr_global_struct.v_right[0]), addr(pr_global_struct.v_up[0]))
+    AngleVectors(pr_globals + OFS_PARM0, addr(pr_global_struct.v_forward[0]), addr(pr_global_struct.v_right[0]), addr(pr_global_struct.v_up[0]))
 }
 
 // =================
@@ -81,7 +81,7 @@ def PF_setorigin {
     var e : edict_s?
     var org : float?
     e = G_EDICT(OFS_PARM0)
-    org = addr(pr_globals[OFS_PARM1])
+    org = pr_globals + OFS_PARM1
     e.v.origin[0] = org[0]
     e.v.origin[1] = org[1]
     e.v.origin[2] = org[2]
@@ -176,7 +176,7 @@ def PF_setsize {
     var max : float?
     e = G_EDICT(OFS_PARM0)
     min = G_VECTOR(OFS_PARM1)
-    max = addr(pr_globals[OFS_PARM2])
+    max = pr_globals + OFS_PARM2
     SetMinMaxSize(e, min, max, qboolean._c_false)
 }
 
@@ -246,7 +246,7 @@ def PF_sprint {
         Con_Printf`va(cstr("tried to sprint to a non-client\n"), VaNone())
         return
     }
-    client = addr(svs.clients[entnum - 1])
+    client = svs.clients + (entnum - 1)
     MSG_WriteChar(addr(client.message), svc_print)
     MSG_WriteString(addr(client.message), s)
 }
@@ -267,7 +267,7 @@ def PF_centerprint {
         Con_Printf`va(cstr("tried to sprint to a non-client\n"), VaNone())
         return
     }
-    client = addr(svs.clients[entnum - 1])
+    client = svs.clients + (entnum - 1)
     MSG_WriteChar(addr(client.message), svc_centerprint)
     MSG_WriteString(addr(client.message), s)
 }
@@ -294,9 +294,9 @@ def PF_normalize {
         newvalue[1] = value1[1] * _c_new
         newvalue[2] = value1[2] * _c_new
     }
-    addr(pr_globals[OFS_RETURN])[0] = newvalue[0]
-    addr(pr_globals[OFS_RETURN])[1] = newvalue[1]
-    addr(pr_globals[OFS_RETURN])[2] = newvalue[2]
+    (pr_globals + OFS_RETURN)[0] = newvalue[0]
+    (pr_globals + OFS_RETURN)[1] = newvalue[1]
+    (pr_globals + OFS_RETURN)[2] = newvalue[2]
 }
 
 // =================
@@ -636,7 +636,7 @@ def PF_stuffcmd {
     }
     str = G_STRING(OFS_PARM1)
     old = host_client
-    host_client = addr(svs.clients[entnum - 1])
+    host_client = svs.clients + (entnum - 1)
     Host_ClientCommands`va(cstr("%s"), (str,))
     host_client = old
 }
@@ -739,7 +739,7 @@ def PF_ftos {
     } else {
         sprintf(addr(pr_string_temp[0]), cstr("%5.1f"), double(v))
     }
-    *reinterpret<int?>(addr(pr_globals[OFS_RETURN])) = int(int64(addr(pr_string_temp[0]) - pr_strings))
+    *reinterpret<int?>(pr_globals + OFS_RETURN) = int(int64(addr(pr_string_temp[0]) - pr_strings))
 }
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
@@ -753,7 +753,7 @@ def PF_fabs {
 def PF_vtos {
     sprintf(addr(pr_string_temp[0]), cstr("'%5.1f %5.1f %5.1f'"), double(G_VECTOR(OFS_PARM0)[0]), double(G_VECTOR(OFS_PARM0)[1]),
             double(G_VECTOR(OFS_PARM0)[2]))
-    *reinterpret<int?>(addr(pr_globals[OFS_RETURN])) = int(int64(addr(pr_string_temp[0]) - pr_strings))
+    *reinterpret<int?>(pr_globals + OFS_RETURN) = int(int64(addr(pr_string_temp[0]) - pr_strings))
 }
 
 [unsafe_deref, hint(unsafe_range_check)]
@@ -822,7 +822,7 @@ def PR_CheckEmptyString(var s : uint8?) {
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def PF_precache_file {
     // precache_file is only used to copy files with qcc, it does nothing
-    *reinterpret<int?>(addr(pr_globals[OFS_RETURN])) = G_INT(OFS_PARM0)
+    *reinterpret<int?>(pr_globals + OFS_RETURN) = G_INT(OFS_PARM0)
 }
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
@@ -832,7 +832,7 @@ def PF_precache_sound {
         PR_RunError`va(cstr("PF_Precache_*: Precache can only be done in spawn functions"), VaNone())
     }
     s = G_STRING(OFS_PARM0)
-    *reinterpret<int?>(addr(pr_globals[OFS_RETURN])) = G_INT(OFS_PARM0)
+    *reinterpret<int?>(pr_globals + OFS_RETURN) = G_INT(OFS_PARM0)
     PR_CheckEmptyString(s)
     for (i in range(MAX_SOUNDS)) {
         if (sv.sound_precache[i] == null) {
@@ -853,7 +853,7 @@ def PF_precache_model {
         PR_RunError`va(cstr("PF_Precache_*: Precache can only be done in spawn functions"), VaNone())
     }
     s = G_STRING(OFS_PARM0)
-    *reinterpret<int?>(addr(pr_globals[OFS_RETURN])) = G_INT(OFS_PARM0)
+    *reinterpret<int?>(pr_globals + OFS_RETURN) = G_INT(OFS_PARM0)
     PR_CheckEmptyString(s)
     for (i in range(MAX_MODELS)) {
         if (sv.model_precache[i] == null) {

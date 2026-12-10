@@ -168,7 +168,8 @@ def Z_TagMalloc(var size : int; tag : int) : void? {
     base.id = ZONEID
     // marker for memory trash testing
     *reinterpret<int?>(reinterpret<uint8?>(base) + base.size + -(4)) = ZONEID
-    return reinterpret<void?>(reinterpret<uint8?>(base) + uint64(typeinfo sizeof(type<memblock_s>)))
+    var _t0 = reinterpret<void?>(reinterpret<uint8?>(base) + uint64(typeinfo sizeof(type<memblock_s>)))
+    return _t0
 }
 
 // ========================
@@ -330,7 +331,8 @@ def Hunk_AllocName(var size : int; var name : uint8?) : void? {
     h.size = size
     h.sentinal = HUNK_SENTINAL
     Q_strncpy(addr(h.name[0]), name, 8)
-    return reinterpret<void?>(h + 1)
+    var _t0 = reinterpret<void?>(h + 1)
+    return _t0
 }
 
 // ===================
@@ -402,7 +404,8 @@ def Hunk_HighAllocName(var size : int; var name : uint8?) : void? {
     h.size = size
     h.sentinal = HUNK_SENTINAL
     Q_strncpy(addr(h.name[0]), name, 8)
-    return reinterpret<void?>(h + 1)
+    var _t0 = reinterpret<void?>(h + 1)
+    return _t0
 }
 
 // =================

@@ -473,7 +473,7 @@ def D_DrawSubdiv {
         if (((index0.v[1] - index1.v[1]) * (index0.v[0] - index2.v[0]) - (index0.v[0] - index1.v[0]) * (index0.v[1] - index2.v[1])) >= 0) {
             continue
         }
-        d_pcolormap = addr(reinterpret<uint8?>(acolormap)[index0.v[4] & 65280])
+        d_pcolormap = reinterpret<uint8?>(acolormap) + (index0.v[4] & 65280)
         if (ptri[i].facesfront != 0) {
             D_PolysetRecursiveTriangle(addr(index0.v[0]), addr(index1.v[0]), addr(index2.v[0]))
         } else {

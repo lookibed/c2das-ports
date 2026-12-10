@@ -129,7 +129,7 @@ def R_AliasClip(var _c_in : finalvert_s?; var out : finalvert_s?; flag : int; co
                 continue
             }
             if ((oldflags ^ flags) != 0) {
-                invoke(clip, addr(_c_in[j]), addr(_c_in[i]), addr(out[k]))
+                invoke(clip, _c_in + j, _c_in + i, out + k)
                 out[k].flags = 0
                 if (out[k].v[0] < r_refdef.aliasvrect.x) {
                     out[k].flags |= ALIAS_LEFT_CLIP

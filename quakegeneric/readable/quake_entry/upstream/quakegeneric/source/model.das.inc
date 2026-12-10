@@ -628,9 +628,9 @@ def CalcSurfaceExtents(var s : msurface_s?) {
     for (i in range(s.numedges)) {
         e = loadmodel.surfedges[s.firstedge + i]
         if (e >= 0) {
-            v = addr(loadmodel.vertexes[int(loadmodel.edges[e].v[0])])
+            v = loadmodel.vertexes + int(loadmodel.edges[e].v[0])
         } else {
-            v = addr(loadmodel.vertexes[int(loadmodel.edges[-e].v[1])])
+            v = loadmodel.vertexes + int(loadmodel.edges[-e].v[1])
         }
         for (j in range(2)) {
             val = v.position[0] * addr(tex.vecs[j][0])[0] + v.position[1] * addr(tex.vecs[j][0])[1] + v.position[2] * addr(tex.vecs[j][0])[2] + addr(tex.vecs[j][0])[3]
@@ -685,7 +685,8 @@ def Mod_LoadFaces(var l : lump_t?) {
                 out.flags |= SURF_PLANEBACK
             }
             out.plane = loadmodel.planes + planenum
-            out.texinfo = loadmodel.texinfo + int(invoke(LittleShort, _c_in.texinfo))
+            var _t0 = loadmodel.texinfo
+            out.texinfo = _t0 + int(invoke(LittleShort, _c_in.texinfo))
             CalcSurfaceExtents(out)
             // lighting info
             for (i1 in range(MAXLIGHTMAPS)) {
@@ -804,7 +805,8 @@ def Mod_LoadLeafs(var l : lump_t?) {
         }
         p = invoke(LittleLong, _c_in.contents)
         out.contents = p
-        out.firstmarksurface = loadmodel.marksurfaces + int(invoke(LittleShort, int16(_c_in.firstmarksurface)))
+        var _t0 = loadmodel.marksurfaces
+        out.firstmarksurface = _t0 + int(invoke(LittleShort, int16(_c_in.firstmarksurface)))
         out.nummarksurfaces = int(invoke(LittleShort, int16(_c_in.nummarksurfaces)))
         p = invoke(LittleLong, _c_in.visofs)
         if (p == -1) {
@@ -1049,7 +1051,7 @@ def Mod_LoadBrushModel(var mod : model_s?; var buffer : void?) {
     // set up the submodels (FIXME: this is confusing)
     i = 0
     while (i < mod.numsubmodels) {
-        bm = addr(mod.submodels[i])
+        bm = mod.submodels + i
         mod.hulls[0].firstclipnode = bm.headnode[0]
         for (j in range(1, MAX_MAP_HULLS)) {
             mod.hulls[j].firstclipnode = bm.headnode[j]
@@ -1241,8 +1243,8 @@ def Mod_LoadAliasModel(var mod : model_s?; var buffer : void?) {
             uint64(typeinfo sizeof(type<maliasframedesc_t>)) + uint64(typeinfo sizeof(type<mdl_t>)) + uint64(invoke(LittleLong, pinmodel.numverts)) *
             uint64(typeinfo sizeof(type<stvert_t>)) + uint64(invoke(LittleLong, pinmodel.numtris)) * uint64(typeinfo sizeof(type<mtriangle_s>)))
     pheader = reinterpret<aliashdr_t?>(Hunk_AllocName(size, addr(loadname[0])))
-    pmodel = reinterpret<mdl_t?>(reinterpret<uint8?>(addr(pheader[1])) + uint64(invoke(LittleLong, pinmodel.numframes) - 1) *
-            uint64(typeinfo sizeof(type<maliasframedesc_t>)))
+    var _t0 = reinterpret<uint8?>(pheader + 1)
+    pmodel = reinterpret<mdl_t?>(_t0 + uint64(invoke(LittleLong, pinmodel.numframes) - 1) * uint64(typeinfo sizeof(type<maliasframedesc_t>)))
     // mod->cache.data = pheader;
     mod.flags = invoke(LittleLong, pinmodel.flags)
     // endian-adjust and copy the data, starting with the alias model header
@@ -1284,7 +1286,7 @@ def Mod_LoadAliasModel(var mod : model_s?; var buffer : void?) {
     if (numskins < 1) {
         Sys_Error`va(cstr("Mod_LoadAliasModel: Invalid # of skins: %d\n"), (numskins,))
     }
-    pskintype = reinterpret<daliasskintype_t?>(addr(pinmodel[1]))
+    pskintype = reinterpret<daliasskintype_t?>(pinmodel + 1)
     pskindesc = reinterpret<maliasskindesc_t?>(Hunk_AllocName(int(uint64(numskins) * uint64(typeinfo sizeof(type<maliasskindesc_t>))), addr(loadname[0])))
     pheader.skindesc = int(int64(reinterpret<uint8?>(pskindesc) - reinterpret<uint8?>(pheader)))
     for (i1 in range(numskins)) {
@@ -1298,7 +1300,7 @@ def Mod_LoadAliasModel(var mod : model_s?; var buffer : void?) {
         }
     }
     // set base s and t vertices
-    pstverts = reinterpret<stvert_t?>(addr(pmodel[1]))
+    pstverts = reinterpret<stvert_t?>(pmodel + 1)
     pinstverts = reinterpret<stvert_t?>(pskintype)
     pheader.stverts = int(int64(reinterpret<uint8?>(pstverts) - reinterpret<uint8?>(pheader)))
     i = 0
@@ -1310,8 +1312,8 @@ def Mod_LoadAliasModel(var mod : model_s?; var buffer : void?) {
         i++
     }
     // set up the triangles
-    ptri = reinterpret<mtriangle_s?>(addr(pstverts[pmodel.numverts]))
-    pintriangles = reinterpret<dtriangle_s?>(addr(pinstverts[pmodel.numverts]))
+    ptri = reinterpret<mtriangle_s?>(pstverts + pmodel.numverts)
+    pintriangles = reinterpret<dtriangle_s?>(pinstverts + pmodel.numverts)
     pheader.triangles = int(int64(reinterpret<uint8?>(ptri) - reinterpret<uint8?>(pheader)))
     i = 0
     while (i < pmodel.numtris) {
@@ -1325,7 +1327,7 @@ def Mod_LoadAliasModel(var mod : model_s?; var buffer : void?) {
     if (numframes < 1) {
         Sys_Error`va(cstr("Mod_LoadAliasModel: Invalid # of frames: %d\n"), (numframes,))
     }
-    pframetype = reinterpret<daliasframetype_t?>(addr(pintriangles[pmodel.numtris]))
+    pframetype = reinterpret<daliasframetype_t?>(pintriangles + pmodel.numtris)
     for (i1 in range(numframes)) {
         var frametype : aliasframetype_t
         frametype = enum_from_int(type<aliasframetype_t>, invoke(LittleLong, int(pframetype._c_type)))
@@ -1389,7 +1391,8 @@ def Mod_LoadSpriteFrame(var pin : void?; var ppframe : mspriteframe_s ??) : void
     pspriteframe.left = float(origin[0])
     pspriteframe.right = float(width + origin[0])
     Q_memcpy(reinterpret<void?>(addr(addr(pspriteframe.pixels[0])[0])), reinterpret<void?>(reinterpret<uint8?>(pinframe + 1)), size)
-    return reinterpret<void?>(reinterpret<uint8?>(pinframe) + uint64(typeinfo sizeof(type<dspriteframe_t>)) + size)
+    var _t0 = reinterpret<void?>(reinterpret<uint8?>(pinframe) + uint64(typeinfo sizeof(type<dspriteframe_t>)) + size)
+    return _t0
 }
 
 // =================
