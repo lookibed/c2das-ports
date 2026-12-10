@@ -264,7 +264,7 @@ def P_SetThingPosition(var thing : mobj_s?) {
         blockx = (thing.x - bmaporgx) >> MAPBLOCKSHIFT
         blocky = (thing.y - bmaporgy) >> MAPBLOCKSHIFT
         if (blockx >= 0 && blockx < bmapwidth && blocky >= 0 && blocky < bmapheight) {
-            link = addr(blocklinks[blocky * bmapwidth + blockx])
+            link = blocklinks + (blocky * bmapwidth + blockx)
             thing.bprev = null
             thing.bnext = *link
             if (*link != null) {
@@ -306,7 +306,7 @@ def P_BlockLinesIterator(x : int; y : int; func : function<(var a0 : line_s?) : 
             if (!(*list != -1)) {
                 break
             }
-            ld = addr(lines[int(*list)])
+            ld = lines + int(*list)
             if (ld.validcount == validcount) {
                 // line has already been checked
                 continue

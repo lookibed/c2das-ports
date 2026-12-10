@@ -184,7 +184,7 @@ def WI_initAnimatedBack {
     }
     i = 0
     while (i < NUMANIMS[wbs.epsd]) {
-        a = addr(anims_wi_stuff[wbs.epsd][i])
+        a = anims_wi_stuff[wbs.epsd] + i
         // init variables
         a.ctr = -1
         // specify the next time to draw it
@@ -211,7 +211,7 @@ def WI_updateAnimatedBack {
     }
     i = 0
     while (i < NUMANIMS[wbs.epsd]) {
-        a = addr(anims_wi_stuff[wbs.epsd][i])
+        a = anims_wi_stuff[wbs.epsd] + i
         if (bcnt == a.nexttic) {
             c_switch(a._c_type) {
                 case(animenum_t.ANIM_ALWAYS) {
@@ -261,7 +261,7 @@ def WI_drawAnimatedBack {
     }
     i = 0
     while (i < NUMANIMS[wbs.epsd]) {
-        a = addr(anims_wi_stuff[wbs.epsd][i])
+        a = anims_wi_stuff[wbs.epsd] + i
         if (a.ctr >= 0) {
             V_DrawPatch(a.loc.x, a.loc.y, FB, a.p[a.ctr])
         }
@@ -695,8 +695,9 @@ def WI_updateNetgameStats {
                 continue
             }
             cnt_frags[i] += 1
+            let _t0 = cnt_frags[i]
             fsum = WI_fragSum(i)
-            if (cnt_frags[i] >= fsum) {
+            if (_t0 >= fsum) {
                 cnt_frags[i] = fsum
             } else {
                 stillticking = doom_boolean._c_true
@@ -998,7 +999,7 @@ def WI_loadData {
         if (wbs.epsd < 3) {
             j = 0
             while (j < NUMANIMS[wbs.epsd]) {
-                a = addr(anims_wi_stuff[wbs.epsd][j])
+                a = anims_wi_stuff[wbs.epsd] + j
                 i = 0
                 while (i < a.nanims) {
                     // MONDO HACK!

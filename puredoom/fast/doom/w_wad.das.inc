@@ -135,7 +135,7 @@ def W_AddFile(var filename : uint8?) {
     if (lumpinfo == null) {
         I_Error(cstr("Error: Couldn't realloc lumpinfo"))
     }
-    lump_p = addr(lumpinfo[startlump])
+    lump_p = lumpinfo + startlump
     storehandle = reloadname != null ? default<void?> : handle
     i = uint(startlump)
     while (i < uint(numlumps)) {
@@ -185,7 +185,7 @@ def W_Reload {
     invoke(doom_seek, handle, header.infotableofs, doom_seek_t.DOOM_SEEK_SET)
     invoke(doom_read, handle, reinterpret<void?>(fileinfo), length)
     // Fill in lumpinfo
-    lump_p = addr(lumpinfo[reloadlump])
+    lump_p = lumpinfo + reloadlump
     i = uint(reloadlump)
     while (i < uint(reloadlump + lumpcount)) {
         if (lumpcache[i] != null) {
@@ -384,7 +384,7 @@ def W_CacheLumpNum(lump : int; tag : int) : void? {
         // [c2das] 128 zero bytes past the lump: a column drawer reads up to 127 bytes past a
         // column's start (a wall taller than its texture, a post's row -1 wrapped to 127), which
         // past the lump's end read the zone's next block header, its pointers among them.
-        ptr = reinterpret<uint8?>(Z_Malloc(W_LumpLength(lump) + 128, tag, reinterpret<void?>(addr(lumpcache[lump]))))
+        ptr = reinterpret<uint8?>(Z_Malloc(W_LumpLength(lump) + 128, tag, reinterpret<void?>(lumpcache + lump)))
         doom_memset(reinterpret<void?>(ptr + W_LumpLength(lump)), 0, 128)
         W_ReadLump(lump, lumpcache[lump])
     } else {

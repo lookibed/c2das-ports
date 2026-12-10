@@ -169,7 +169,8 @@ def Z_Malloc(var size : int; tag : int; var user : void?) : void? {
     // next allocation will start looking here
     mainzone.rover = base.next
     base.id = ZONEID
-    return reinterpret<void?>(reinterpret<uint8?>(base) + uint64(typeinfo sizeof(type<memblock_s>)))
+    var _t0 = reinterpret<void?>(reinterpret<uint8?>(base) + uint64(typeinfo sizeof(type<memblock_s>)))
+    return _t0
 }
 
 // Z_FreeTags

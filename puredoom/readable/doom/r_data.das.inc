@@ -286,7 +286,7 @@ def R_GenerateComposite(texnum : int) {
     var colofs : uint16?
     texture = textures[texnum]
     // [c2das] zeroed, with W_CacheLumpNum's 128 bytes of slack past the last column
-    _c_block = reinterpret<uint8?>(Z_Malloc(texturecompositesize[texnum] + 128, PU_STATIC, reinterpret<void?>(addr(texturecomposite[texnum]))))
+    _c_block = reinterpret<uint8?>(Z_Malloc(texturecompositesize[texnum] + 128, PU_STATIC, reinterpret<void?>(texturecomposite + texnum)))
     doom_memset(reinterpret<void?>(_c_block), 0, texturecompositesize[texnum] + 128)
     collump = texturecolumnlump[texnum]
     colofs = texturecolumnofs[texnum]
@@ -421,12 +421,14 @@ def R_GetColumn(tex : int; var col : int) : uint8? {
     lump = int(texturecolumnlump[tex][col])
     ofs = int(texturecolumnofs[tex][col])
     if (lump > 0) {
-        return reinterpret<uint8?>(W_CacheLumpNum(lump, PU_CACHE)) + ofs
+        var _t0 = reinterpret<uint8?>(W_CacheLumpNum(lump, PU_CACHE)) + ofs
+        return _t0
     }
     if (texturecomposite[tex] == null) {
         R_GenerateComposite(tex)
     }
-    return texturecomposite[tex] + ofs
+    var _t1 = texturecomposite[tex] + ofs
+    return _t1
 }
 
 // R_InitTextures
@@ -791,7 +793,7 @@ def R_PrecacheLevel {
             }
             j = 0
             while (j < sprites[i].numframes) {
-                sf = addr(sprites[i].spriteframes[j])
+                sf = sprites[i].spriteframes + j
                 k = 0
                 while (k < 8) {
                     lump = firstspritelump + int(sf.lump[k])

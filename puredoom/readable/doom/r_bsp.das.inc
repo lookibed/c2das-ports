@@ -340,10 +340,10 @@ def R_Subsector(num : int) {
         I_Error(addr(error_buf[0]))
     }
     sscount++
-    sub = addr(subsectors[num])
+    sub = subsectors + num
     frontsector = sub.sector
     count = int(sub.numlines)
-    line = addr(segs[int(sub.firstline)])
+    line = segs + int(sub.firstline)
     if (frontsector.floorheight < viewz) {
         floorplane = R_FindPlane(frontsector.floorheight, int(frontsector.floorpic), int(frontsector.lightlevel))
     } else {
@@ -383,7 +383,7 @@ def R_RenderBSPNode(bspnum : int) {
         }
         return
     }
-    bsp = addr(nodes[bspnum])
+    bsp = nodes + bspnum
     // Decide which side the view point is on.
     side = R_PointOnSide(viewx, viewy, bsp)
     // Recursively divide front space.

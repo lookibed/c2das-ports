@@ -94,10 +94,10 @@ def P_CrossSubsector(num : int) : doom_boolean {
         doom_concat(addr(error_buf[0]), doom_itoa(numsubsectors, 10))
         I_Error(addr(error_buf[0]))
     }
-    sub = addr(subsectors[num])
+    sub = subsectors + num
     // check lines
     count = int(sub.numlines)
-    seg = addr(segs[int(sub.firstline)])
+    seg = segs + int(sub.firstline)
     {
         var _f = false
         while (true) {
@@ -200,7 +200,7 @@ def P_CrossBSPNode(bspnum : int) : doom_boolean {
             return P_CrossSubsector(bspnum & (~NF_SUBSECTOR))
         }
     }
-    bsp = addr(nodes[bspnum])
+    bsp = nodes + bspnum
     // decide which side the start point is on
     side = P_DivlineSide(strace.x, strace.y, reinterpret<divline_t?>(bsp))
     if (side == 2) {

@@ -468,11 +468,12 @@ def R_PointInSubsector(x : int; y : int) : subsector_s? {
     }
     nodenum = numnodes - 1
     while ((nodenum & NF_SUBSECTOR) == 0) {
-        node = addr(nodes[nodenum])
+        node = nodes + nodenum
         side = R_PointOnSide(x, y, node)
         nodenum = int(node.children[side])
     }
-    return addr(subsectors[nodenum & ~NF_SUBSECTOR])
+    var _t0 = subsectors + (nodenum & ~NF_SUBSECTOR)
+    return _t0
 }
 
 // R_SetupFrame

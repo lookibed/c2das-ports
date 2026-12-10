@@ -73,15 +73,15 @@ def P_LoadSegs(lump : int) {
     li = segs
     i = 0
     while (i < numsegs) {
-        li.v1 = addr(vertexes[int(read_mapseg_t_v1(ml, 0))])
-        li.v2 = addr(vertexes[int(read_mapseg_t_v2(ml, 0))])
+        li.v1 = vertexes + int(read_mapseg_t_v1(ml, 0))
+        li.v2 = vertexes + int(read_mapseg_t_v2(ml, 0))
         li.angle = uint(int(read_mapseg_t_angle(ml, 0)) << 16)
         li.offset = int(read_mapseg_t_offset(ml, 0)) << 16
         linedef = int(read_mapseg_t_linedef(ml, 0))
-        ldef = addr(lines[linedef])
+        ldef = lines + linedef
         li.linedef = ldef
         side = int(read_mapseg_t_side(ml, 0))
-        li.sidedef = addr(sides[int(ldef.sidenum[side])])
+        li.sidedef = sides + int(ldef.sidenum[side])
         li.frontsector = sides[int(ldef.sidenum[side])].sector
         if ((int(ldef.flags) & ML_TWOSIDED) != 0) {
             li.backsector = sides[int(ldef.sidenum[side ^ 1])].sector
@@ -250,9 +250,9 @@ def P_LoadLineDefs(lump : int) {
         ld.flags = read_maplinedef_t_flags(mld, 0)
         ld.special = read_maplinedef_t_special(mld, 0)
         ld.tag = read_maplinedef_t_tag(mld, 0)
-        ld.v1 = addr(vertexes[int(read_maplinedef_t_v1(mld, 0))])
+        ld.v1 = vertexes + int(read_maplinedef_t_v1(mld, 0))
         v1 = ld.v1
-        ld.v2 = addr(vertexes[int(read_maplinedef_t_v2(mld, 0))])
+        ld.v2 = vertexes + int(read_maplinedef_t_v2(mld, 0))
         v2 = ld.v2
         ld.dx = v2.x - v1.x
         ld.dy = v2.y - v1.y
@@ -320,7 +320,7 @@ def P_LoadSideDefs(lump : int) {
         sd.toptexture = int16(R_TextureNumForName(ptr_mapsidedef_t_toptexture(msd, 0)))
         sd.bottomtexture = int16(R_TextureNumForName(ptr_mapsidedef_t_bottomtexture(msd, 0)))
         sd.midtexture = int16(R_TextureNumForName(ptr_mapsidedef_t_midtexture(msd, 0)))
-        sd.sector = addr(sectors[int(read_mapsidedef_t_sector(msd, 0))])
+        sd.sector = sectors + int(read_mapsidedef_t_sector(msd, 0))
         i++
         msd += 30
         sd++
@@ -367,7 +367,7 @@ def P_GroupLines {
     ss = subsectors
     i = 0
     while (i < numsubsectors) {
-        seg = addr(segs[int(ss.firstline)])
+        seg = segs + int(ss.firstline)
         ss.sector = seg.sidedef.sector
         i++
         ss++

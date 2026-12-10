@@ -123,7 +123,7 @@ def P_ArchiveWorld {
             if (li.sidenum[j] == -1) {
                 continue
             }
-            si = addr(sides[int(li.sidenum[j])])
+            si = sides + int(li.sidenum[j])
             var _t10 = put
             put++
             *_t10 = int16(si.textureoffset >> FRACBITS)
@@ -204,7 +204,7 @@ def P_UnArchiveWorld {
             if (li.sidenum[j] == -1) {
                 continue
             }
-            si = addr(sides[int(li.sidenum[j])])
+            si = sides + int(li.sidenum[j])
             var _t10 = get
             get++
             si.textureoffset = int(*_t10) << FRACBITS
@@ -476,7 +476,7 @@ def P_UnArchiveSpecials {
                 ceiling = reinterpret<ceiling_t?>(Z_Malloc(typeinfo sizeof(type<ceiling_t>), PU_LEVEL, null))
                 doom_memcpy(reinterpret<void?>(ceiling), reinterpret<void?>(save_p), typeinfo sizeof(type<ceiling_t>))
                 save_p += uint64(typeinfo sizeof(type<ceiling_t>))
-                ceiling.sector = addr(sectors[int64(intptr(ceiling.sector))])
+                ceiling.sector = sectors + int64(intptr(ceiling.sector))
                 ceiling.sector.specialdata = reinterpret<void?>(ceiling)
                 if (ceiling.thinker._c_function.acp1 != null) {
                     ceiling.thinker._c_function.acp1 = reinterpret<function<(var a0 : void?) : void>>(@@T_MoveCeiling)
@@ -490,7 +490,7 @@ def P_UnArchiveSpecials {
                 door = reinterpret<vldoor_t?>(Z_Malloc(typeinfo sizeof(type<vldoor_t>), PU_LEVEL, null))
                 doom_memcpy(reinterpret<void?>(door), reinterpret<void?>(save_p), typeinfo sizeof(type<vldoor_t>))
                 save_p += uint64(typeinfo sizeof(type<vldoor_t>))
-                door.sector = addr(sectors[int64(intptr(door.sector))])
+                door.sector = sectors + int64(intptr(door.sector))
                 door.sector.specialdata = reinterpret<void?>(door)
                 door.thinker._c_function.acp1 = reinterpret<function<(var a0 : void?) : void>>(@@T_VerticalDoor)
                 P_AddThinker(addr(door.thinker))
@@ -501,7 +501,7 @@ def P_UnArchiveSpecials {
                 floor = reinterpret<floormove_t?>(Z_Malloc(typeinfo sizeof(type<floormove_t>), PU_LEVEL, null))
                 doom_memcpy(reinterpret<void?>(floor), reinterpret<void?>(save_p), typeinfo sizeof(type<floormove_t>))
                 save_p += uint64(typeinfo sizeof(type<floormove_t>))
-                floor.sector = addr(sectors[int64(intptr(floor.sector))])
+                floor.sector = sectors + int64(intptr(floor.sector))
                 floor.sector.specialdata = reinterpret<void?>(floor)
                 floor.thinker._c_function.acp1 = reinterpret<function<(var a0 : void?) : void>>(@@T_MoveFloor)
                 P_AddThinker(addr(floor.thinker))
@@ -512,7 +512,7 @@ def P_UnArchiveSpecials {
                 plat = reinterpret<plat_t?>(Z_Malloc(typeinfo sizeof(type<plat_t>), PU_LEVEL, null))
                 doom_memcpy(reinterpret<void?>(plat), reinterpret<void?>(save_p), typeinfo sizeof(type<plat_t>))
                 save_p += uint64(typeinfo sizeof(type<plat_t>))
-                plat.sector = addr(sectors[int64(intptr(plat.sector))])
+                plat.sector = sectors + int64(intptr(plat.sector))
                 plat.sector.specialdata = reinterpret<void?>(plat)
                 if (plat.thinker._c_function.acp1 != null) {
                     plat.thinker._c_function.acp1 = reinterpret<function<(var a0 : void?) : void>>(@@T_PlatRaise)
@@ -526,7 +526,7 @@ def P_UnArchiveSpecials {
                 flash = reinterpret<lightflash_t?>(Z_Malloc(typeinfo sizeof(type<lightflash_t>), PU_LEVEL, null))
                 doom_memcpy(reinterpret<void?>(flash), reinterpret<void?>(save_p), typeinfo sizeof(type<lightflash_t>))
                 save_p += uint64(typeinfo sizeof(type<lightflash_t>))
-                flash.sector = addr(sectors[int64(intptr(flash.sector))])
+                flash.sector = sectors + int64(intptr(flash.sector))
                 flash.thinker._c_function.acp1 = reinterpret<function<(var a0 : void?) : void>>(@@T_LightFlash)
                 P_AddThinker(addr(flash.thinker))
                 break
@@ -536,7 +536,7 @@ def P_UnArchiveSpecials {
                 strobe = reinterpret<strobe_t?>(Z_Malloc(typeinfo sizeof(type<strobe_t>), PU_LEVEL, null))
                 doom_memcpy(reinterpret<void?>(strobe), reinterpret<void?>(save_p), typeinfo sizeof(type<strobe_t>))
                 save_p += uint64(typeinfo sizeof(type<strobe_t>))
-                strobe.sector = addr(sectors[int64(intptr(strobe.sector))])
+                strobe.sector = sectors + int64(intptr(strobe.sector))
                 strobe.thinker._c_function.acp1 = reinterpret<function<(var a0 : void?) : void>>(@@T_StrobeFlash)
                 P_AddThinker(addr(strobe.thinker))
                 break
@@ -546,7 +546,7 @@ def P_UnArchiveSpecials {
                 glow = reinterpret<glow_t?>(Z_Malloc(typeinfo sizeof(type<glow_t>), PU_LEVEL, null))
                 doom_memcpy(reinterpret<void?>(glow), reinterpret<void?>(save_p), typeinfo sizeof(type<glow_t>))
                 save_p += uint64(typeinfo sizeof(type<glow_t>))
-                glow.sector = addr(sectors[int64(intptr(glow.sector))])
+                glow.sector = sectors + int64(intptr(glow.sector))
                 glow.thinker._c_function.acp1 = reinterpret<function<(var a0 : void?) : void>>(@@T_Glow)
                 P_AddThinker(addr(glow.thinker))
                 break

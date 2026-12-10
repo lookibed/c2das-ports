@@ -237,7 +237,8 @@ def R_NewVisSprite : vissprite_s? {
         return addr(overflowsprite)
     }
     vissprite_p++
-    return vissprite_p - 1
+    var _t0 = vissprite_p - 1
+    return _t0
 }
 
 [c_function]
@@ -358,7 +359,7 @@ def R_ProjectSprite(var thing : mobj_s?) {
         doom_concat(addr(error_buf[0]), cstr(" "))
         I_Error(addr(error_buf[0]))
     }
-    sprdef = addr(sprites[int(thing.sprite)])
+    sprdef = sprites + int(thing.sprite)
     if ((thing.frame & FF_FRAMEMASK) >= sprdef.numframes) {
         // I_Error("Error: R_ProjectSprite: invalid sprite frame %i : %i ",
         // thing->sprite, thing->frame);
@@ -369,7 +370,7 @@ def R_ProjectSprite(var thing : mobj_s?) {
         doom_concat(addr(error_buf[0]), cstr(" "))
         I_Error(addr(error_buf[0]))
     }
-    sprframe = addr(sprdef.spriteframes[thing.frame & FF_FRAMEMASK])
+    sprframe = sprdef.spriteframes + (thing.frame & FF_FRAMEMASK)
     if (int(sprframe.rotate) != 0) {
         // choose a different rotation based on player view
         ang = R_PointToAngle(thing.x, thing.y)
@@ -489,7 +490,7 @@ def R_DrawPSprite(var psp : pspdef_t?) {
         doom_concat(addr(error_buf[0]), cstr(" "))
         I_Error(addr(error_buf[0]))
     }
-    sprdef = addr(sprites[int(psp.state.sprite)])
+    sprdef = sprites + int(psp.state.sprite)
     if ((psp.state.frame & int64(FF_FRAMEMASK)) >= int64(sprdef.numframes)) {
         // I_Error("Error: R_ProjectSprite: invalid sprite frame %i : %i ",
         // psp->state->sprite, psp->state->frame);
@@ -500,7 +501,7 @@ def R_DrawPSprite(var psp : pspdef_t?) {
         doom_concat(addr(error_buf[0]), cstr(" "))
         I_Error(addr(error_buf[0]))
     }
-    sprframe = addr(sprdef.spriteframes[psp.state.frame & int64(FF_FRAMEMASK)])
+    sprframe = sprdef.spriteframes + (psp.state.frame & int64(FF_FRAMEMASK))
     lump = int(sprframe.lump[0])
     flip = enum_from_int(type<doom_boolean>, int(sprframe.flip[0]))
     // calculate edges of the shape

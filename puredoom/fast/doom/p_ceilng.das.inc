@@ -121,7 +121,7 @@ def EV_DoCeiling(var line : line_s?; _c_type : ceiling_e) : int {
         if (!(secnum >= 0)) {
             break
         }
-        sec = addr(sectors[secnum])
+        sec = sectors + secnum
         if (sec.specialdata != null) {
             continue
         }

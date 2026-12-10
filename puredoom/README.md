@@ -27,16 +27,15 @@ Each variant converts the same program under its own knobs (c2das-re's `ports/va
 | `strict_aliasing`     |     `false` |    `false` |
 | `forms_off`           |        `[]` |       `[]` |
 | Criteria total, %     |     not yet |    not yet |
-| x native, interpreter |       41.92 |      41.35 |
-| x native, JIT         |        1.06 |       0.98 |
-| x native, exe         |        1.03 |       0.96 |
-| x native, AOT         |        1.13 |       1.13 |
-| das lines             |       35020 |      35334 |
+| x native, interpreter |       35.27 |      34.03 |
+| x native, JIT         |        1.04 |       0.96 |
+| x native, exe         |        1.02 |       0.97 |
+| x native, AOT         |        1.14 |       1.10 |
+| das lines             |       35039 |      35353 |
 
-- `readable/` speed: bench-ab record `ports-2026-12-95f40c5e`, the work time each run measured inside its process over the native build's (arm `doom-native`), median of 5 runs (interp 3), geometric mean over the workloads doom-demo1, doom-demo2 and doom-demo3, at c2das-re `37e29c9a666b` (2026-12-08) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12 -- bench-ab run --heavy-label ab-ports-2026-12 ports-2026-12-95f40c5e/plan.json`, an exclusive run on a quiet machine. In the same run the native build against itself measured 1.001 x native.
-- `readable/`: Speed cells: measured at c2das-re `37e29c9a666b` (2026-12-08) on daScript `b7d8f6f52f`; output changed since: the daScript pin is `d1a56bff29` under every tier, and 1 function takes the temporary parameter copy for lookibed/daScript#99.
-- `fast/` speed: bench-ab record `ports-2026-12-95f40c5e`, the work time each run measured inside its process over the native build's (arm `doom-native`), median of 5 runs (interp 3), geometric mean over the workloads doom-demo1, doom-demo2 and doom-demo3, at c2das-re `37e29c9a666b` (2026-12-08) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12 -- bench-ab run --heavy-label ab-ports-2026-12 ports-2026-12-95f40c5e/plan.json`, an exclusive run on a quiet machine. In the same run the native build against itself measured 1.001 x native.
-- `fast/`: Speed cells: measured at c2das-re `37e29c9a666b` (2026-12-08) on daScript `b7d8f6f52f`; output changed since: the daScript pin is `d1a56bff29` under every tier, and 1 function takes the temporary parameter copy for lookibed/daScript#99. Knob search of 2026-11-18 (batches 2 and 3), not this table's run: the set over readable on the same tier: interp 0.984, jit 0.909, exe 0.949, aot 0.997 (batch 3); while loops and the forms off add nothing on the JIT and cost the interpreter 24% (batch 2's D2: interp 1.236, JIT 0.909), the single layout adds nothing over jwp (D4: JIT 0.912); demos 1-3 in sync on interp, JIT, exe and AOT
+- `readable/` speed: bench-ab record `ports-2026-12-pia-db6cc23f`, the work time each run measured inside its process over the native build's (arm `doom-native`), median of 5 runs (interp 3), geometric mean over the workloads doom-demo1, doom-demo2 and doom-demo3, at c2das-re `99b37717e3d3` (2026-12-10) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12-pia -- bench-ab run --heavy-label ab-ports-2026-12-pia ports-2026-12-pia-db6cc23f/plan.json`, an exclusive run on a quiet machine; output may have changed since (the tree is converted at `f9621718f2ba`). In the same run the native build against itself measured 0.998 x native.
+- `fast/` speed: bench-ab record `ports-2026-12-pia-db6cc23f`, the work time each run measured inside its process over the native build's (arm `doom-native`), median of 5 runs (interp 3), geometric mean over the workloads doom-demo1, doom-demo2 and doom-demo3, at c2das-re `99b37717e3d3` (2026-12-10) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12-pia -- bench-ab run --heavy-label ab-ports-2026-12-pia ports-2026-12-pia-db6cc23f/plan.json`, an exclusive run on a quiet machine; output may have changed since (the tree is converted at `f9621718f2ba`). In the same run the native build against itself measured 0.998 x native.
+- `fast/`: Knob search of 2026-11-18 (batches 2 and 3), not this table's run: the set over readable on the same tier: interp 0.984, jit 0.909, exe 0.949, aot 0.997 (batch 3); while loops and the forms off add nothing on the JIT and cost the interpreter 24% (batch 2's D2: interp 1.236, JIT 0.909), the single layout adds nothing over jwp (D4: JIT 0.912); demos 1-3 in sync on interp, JIT, exe and AOT
 
 ## Files
 
@@ -55,7 +54,7 @@ Each variant converts the same program under its own knobs (c2das-re's `ports/va
   - `0003-signed-ticcmd.patch` - c2das-re fix of PureDOOM's ticcmd_t, applied by doom/fetch.sh after 0001. d_ticcmd.h: ticcmd_t's forwardmove and sidemove are `signed char`, as in Chocolate Doom. A demo stores a backward or leftward move as a negative byte, which G_ReadDemoTiccmd casts to `signed char`; in a plain `char` field it reads back negative only where `char` is signed. The converter's dialect is unsigned `char` (docs/probe-findings.md F17), so a plain field read the -40 of a strafe as 216.
   - `0004-fine-table-overruns.patch` - c2das-re fix of PureDOOM's fine-table overruns, applied by doom/fetch.sh after 0001. r_main.c, r_segs.c: R_ScaleFromGlobalAngle indexes finesine by an int angle that goes negative past ANG180, and R_RenderSegLoop indexes finetangent up to 8191, past its 4096 entries. tables.c defines finetangent right before finesine, so the native build reads the neighbouring table; the patch spells those reads out, the same values, so a build that range-checks its arrays (the converted one) reads them too.
   - `0005-doomu-wad-path.patch` - c2das-re fix of PureDOOM's doomu.wad path buffer, applied by doom/fetch.sh after 0004. d_main.c: IdentifyVersion allocates the retail wad's path as strlen(DOOMWADDIR) + 1 + 8 + 1 bytes and writes DOOMWADDIR, "/doomu.wad" (ten characters) and the NUL into it: the NUL lands one byte past the block, in every build (linuxdoom-1.10 has the same line). glibc's chunk slack hides it unless strlen(DOOMWADDIR) % 16 == 14; then the NUL clears the low byte of the next chunk's size and malloc aborts, natively every run, converted (the neighbour a daslang chunk) intermittently, `corrupted size vs. prev_size`. The patch gives the path 1 + 9 + 1 bytes, as doom2.wad's.
-- Generated by c2das-re `v0.5.0-2006-g4ec83317` (`4ec833173de785715534aec8ac807812ff4934ce`, committed 2026-12-09)
+- Generated by c2das-re `v0.5.0-2035-gf9621718` (`f9621718f2ba32d362a214503a59d9104023a5a9`, committed 2026-12-10)
 
 ## Game data
 
