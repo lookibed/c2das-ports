@@ -27,16 +27,16 @@ Each variant converts the same program under its own knobs (c2das-re's `ports/va
 | `strict_aliasing`     |     `false` |    `false` |
 | `forms_off`           |        `[]` |       `[]` |
 | Criteria total, %     |    78.3 (1) |    not yet |
-| x native, interpreter |       42.87 |      42.01 |
-| x native, JIT         |        1.08 |       1.04 |
-| x native, exe         |        1.08 |       1.03 |
-| x native, AOT         |        1.13 |       1.11 |
-| das lines             |       37840 |      38193 |
+| x native, interpreter |       35.74 |      34.39 |
+| x native, JIT         |        1.07 |       1.03 |
+| x native, exe         |        1.07 |       1.02 |
+| x native, AOT         |        1.13 |       1.10 |
+| das lines             |       37856 |      38209 |
 
-- `readable/` speed: bench-ab record `ports-2026-12-95f40c5e`, the work time each run measured inside its process over the native build's (arm `doomgeneric-native`), median of 5 runs (interp 3), on the workload doomgeneric, at c2das-re `37e29c9a666b` (2026-12-08) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12 -- bench-ab run --heavy-label ab-ports-2026-12 ports-2026-12-95f40c5e/plan.json`, an exclusive run on a quiet machine. In the same run the native build against itself measured 1.002 x native.
-- `readable/`: Speed cells: measured at c2das-re `37e29c9a666b` (2026-12-08) on daScript `b7d8f6f52f`; output changed since: the daScript pin is `d1a56bff29` under every tier, and 3 functions take the temporary parameter copy for lookibed/daScript#99. Before the pinned daScript `b7d8f6f52f` (master of 2026-11-17, with the fix upstream #4652) the AOT cell was 3.7x native because of lookibed/daScript#48 (global reads through a hash lookup; A/B-proven on 2026-11-16); with the fix it measures as in the table above.
-- `fast/` speed: bench-ab record `ports-2026-12-95f40c5e`, the work time each run measured inside its process over the native build's (arm `doomgeneric-native`), median of 5 runs (interp 3), on the workload doomgeneric, at c2das-re `37e29c9a666b` (2026-12-08) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12 -- bench-ab run --heavy-label ab-ports-2026-12 ports-2026-12-95f40c5e/plan.json`, an exclusive run on a quiet machine. In the same run the native build against itself measured 1.002 x native.
-- `fast/`: Speed cells: measured at c2das-re `37e29c9a666b` (2026-12-08) on daScript `b7d8f6f52f`; output changed since: the daScript pin is `d1a56bff29` under every tier, and 3 functions take the temporary parameter copy for lookibed/daScript#99. Knob search of 2026-11-18 (batch 2), not this table's run: the set over readable on the same tier: interp 0.982, jit 0.965, exe 0.948, aot 0.988 (batch 2); interp, JIT and exe pass; the AOT lane's build passes compare's 300 s limit only on an idle box, its bench output native's
+- `readable/` speed: bench-ab record `ports-2026-12-pia-db6cc23f`, the work time each run measured inside its process over the native build's (arm `doomgeneric-native`), median of 5 runs (interp 3), on the workload doomgeneric, at c2das-re `99b37717e3d3` (2026-12-10) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12-pia -- bench-ab run --heavy-label ab-ports-2026-12-pia ports-2026-12-pia-db6cc23f/plan.json`, an exclusive run on a quiet machine; output may have changed since (the tree is converted at `f9621718f2ba`). In the same run the native build against itself measured 1.004 x native.
+- `readable/`: Before the pinned daScript `b7d8f6f52f` (master of 2026-11-17, with the fix upstream #4652) the AOT cell was 3.7x native because of lookibed/daScript#48 (global reads through a hash lookup; A/B-proven on 2026-11-16); with the fix it measures as in the table above.
+- `fast/` speed: bench-ab record `ports-2026-12-pia-db6cc23f`, the work time each run measured inside its process over the native build's (arm `doomgeneric-native`), median of 5 runs (interp 3), on the workload doomgeneric, at c2das-re `99b37717e3d3` (2026-12-10) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12-pia -- bench-ab run --heavy-label ab-ports-2026-12-pia ports-2026-12-pia-db6cc23f/plan.json`, an exclusive run on a quiet machine; output may have changed since (the tree is converted at `f9621718f2ba`). In the same run the native build against itself measured 1.004 x native.
+- `fast/`: Knob search of 2026-11-18 (batch 2), not this table's run: the set over readable on the same tier: interp 0.982, jit 0.965, exe 0.948, aot 0.988 (batch 2); interp, JIT and exe pass; the AOT lane's build passes compare's 300 s limit only on an idle box, its bench output native's
 - (1) not from a search of the variant: the row `project/doomgeneric` of c2das-re's `metrics/criteria_linux.json`, the converter's default flags
 
 ## Conversion
@@ -60,7 +60,7 @@ The program converts whole: `fast/doom_all/` holds it (`fast/doom_all/doom_all.d
 ## Source
 
 - The C sources: `tests/manual/doomgeneric/` of lookibed/c2das at `b1d012eb5d268f9f743168caa962a9218cf275f7`; its `UPSTREAM.md` names each upstream and its revision.
-- Generated by c2das-re `v0.5.0-2006-g4ec83317` (`4ec833173de785715534aec8ac807812ff4934ce`, committed 2026-12-09)
+- Generated by c2das-re `v0.5.0-2035-gf9621718` (`f9621718f2ba32d362a214503a59d9104023a5a9`, committed 2026-12-10)
 
 ## Running
 
