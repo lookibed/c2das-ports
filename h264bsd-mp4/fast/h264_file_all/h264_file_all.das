@@ -2347,7 +2347,8 @@ def malloc1(size : uint64) : void? {
     header = reinterpret<HeapHeader?>(addr(h264_file_all__heap[0]) + h264_file_all__heap_offset)
     header.size = size
     h264_file_all__heap_offset += total
-    return reinterpret<void?>(reinterpret<uint8?>(header) + aligned_header)
+    var _t0 = reinterpret<void?>(reinterpret<uint8?>(header) + aligned_header)
+    return _t0
 }
 
 [unsafe_deref, hint(unsafe_range_check)]
@@ -2447,7 +2448,8 @@ def memchr1(var src : void?; value : int; count : uint64) : void? {
     var bytes : uint8? = reinterpret<uint8?>(src)
     for (i in urange64(count)) {
         if (bytes[i] == uint8(value)) {
-            return reinterpret<void?>(bytes + i)
+            var _t0 = reinterpret<void?>(bytes + i)
+            return _t0
         }
     }
     return null
@@ -5576,12 +5578,12 @@ def h264bsdReorderRefPicList(var dpb : dpbStorage_t?; var order : refPicListReor
         // put picture into the list
         let _t0 = refIdx
         refIdx++
-        dpb.list[_t0] = addr(dpb.buffer[index])
+        dpb.list[_t0] = dpb.buffer + index
         // remove later references to the same picture
         k = refIdx
         j = k
         while (j <= numRefIdxActive) {
-            if (dpb.list[j] != addr(dpb.buffer[index])) {
+            if (dpb.list[j] != dpb.buffer + index) {
                 let _t1 = k
                 k++
                 dpb.list[_t1] = dpb.list[j]
@@ -6006,7 +6008,7 @@ def h264bsdInitRefPicList(var dpb : dpbStorage_t?) {
     // Code
     i = 0u
     while (i < dpb.numRefFrames) {
-        dpb.list[i] = addr(dpb.buffer[i])
+        dpb.list[i] = dpb.buffer + i
         i++
     }
 }
@@ -6192,9 +6194,11 @@ def h264bsdDpbOutputPicture(var dpb : dpbStorage_t?) : dpbOutPicture_t? {
     // Variables
     // Code
     if (dpb.outIndex < dpb.numOut) {
-        let _t0 = dpb.outIndex
+        var _t0 = dpb.outBuf
+        let _t1 = dpb.outIndex
         dpb.outIndex++
-        return dpb.outBuf + _t0
+        var _t2 = _t0 + _t1
+        return _t2
     } else {
         return null
     }
@@ -6386,7 +6390,7 @@ def h264bsdWriteOutputBlocks(var image : image_t?; mbNum : uint; var data : uint
     for (_c_block in urange(16u)) {
         x = h264bsdBlockX[_c_block]
         y = h264bsdBlockY[_c_block]
-        pRes = addr(residual[_c_block][0])
+        pRes = reinterpret<int?>(residual + _c_block)
         tmp = data + y * 16u + x
         imageBlock = lum + y * picWidth + x
         if (IS_RESIDUAL_EMPTY(pRes)) {
@@ -6447,7 +6451,7 @@ def h264bsdWriteOutputBlocks(var image : image_t?; mbNum : uint; var data : uint
     for (_c_block in urange(16u, 24u)) {
         x = h264bsdBlockX[_c_block & 3u]
         y = h264bsdBlockY[_c_block & 3u]
-        pRes = addr(residual[_c_block][0])
+        pRes = reinterpret<int?>(residual + _c_block)
         tmp = data + 256
         imageBlock = cb
         if (_c_block >= 20u) {
@@ -7284,7 +7288,7 @@ def h264bsdIntra16x16Prediction(var pMb : mbStorage?; var data : uint8?; var res
     }
     // add residual
     for (i in urange(16u)) {
-        h264bsdAddResidual(data, addr(residual[i][0]), i)
+        h264bsdAddResidual(data, reinterpret<int?>(residual + i), i)
     }
     return uint(HANTRO_OK)
 }
@@ -7483,7 +7487,7 @@ def h264bsdIntraChromaPrediction(var pMb : mbStorage?; var data : uint8?; var re
         }
         i = 0u
         while (i < 4u) {
-            h264bsdAddResidual(data, addr(residual[i][0]), _c_block)
+            h264bsdAddResidual(data, reinterpret<int?>(residual + i), _c_block)
             i++
             _c_block++
         }
@@ -8561,7 +8565,7 @@ def private h264_file_all__DecodeResidual(var pStrmData : strmData_t?; var pResi
     // luma DC is at index 24
     if (h264bsdMbPartPredMode(mbType) == mbPartPredMode_e.PRED_MODE_INTRA16x16) {
         nc = int(h264_file_all__DetermineNc(pMb, 0u, addr(pResidual.totalCoeff[0])))
-        tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, addr(level[24][0]), nc, 16u)
+        tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, reinterpret<int?>(level + 24), nc, 16u)
         if ((tmp & 15u) != uint(HANTRO_OK)) {
             return tmp
         }
@@ -8591,10 +8595,10 @@ def private h264_file_all__DecodeResidual(var pStrmData : strmData_t?; var pResi
                 }
                 nc = int(h264_file_all__DetermineNc(pMb, blockIndex, addr(pResidual.totalCoeff[0])))
                 if (is16x16 != 0) {
-                    tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, addr(level[blockIndex][0]) + 1, nc, 15u)
+                    tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, reinterpret<int?>(level + blockIndex) + 1, nc, 15u)
                     pResidual.coeffMap[blockIndex] = tmp >> 15u
                 } else {
-                    tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, addr(level[blockIndex][0]), nc, 16u)
+                    tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, reinterpret<int?>(level + blockIndex), nc, 16u)
                     pResidual.coeffMap[blockIndex] = tmp >> 16u
                 }
                 if ((tmp & 15u) != uint(HANTRO_OK)) {
@@ -8610,12 +8614,12 @@ def private h264_file_all__DecodeResidual(var pStrmData : strmData_t?; var pResi
     // chroma DC block are at indices 25 and 26
     blockCoded = codedBlockPattern & 3u
     if (blockCoded != 0) {
-        tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, addr(level[25][0]), -1, 4u)
+        tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, reinterpret<int?>(level + 25), -1, 4u)
         if ((tmp & 15u) != uint(HANTRO_OK)) {
             return tmp
         }
         pResidual.totalCoeff[25] = int16((tmp >> 4u) & 255u)
-        tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, addr(level[25][0]) + 4, -1, 4u)
+        tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, reinterpret<int?>(level + 25) + 4, -1, 4u)
         if ((tmp & 15u) != uint(HANTRO_OK)) {
             return tmp
         }
@@ -8632,7 +8636,7 @@ def private h264_file_all__DecodeResidual(var pStrmData : strmData_t?; var pResi
                 break
             }
             nc = int(h264_file_all__DetermineNc(pMb, blockIndex, addr(pResidual.totalCoeff[0])))
-            tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, addr(level[blockIndex][0]) + 1, nc, 15u)
+            tmp = h264bsdDecodeResidualBlockCavlc(pStrmData, reinterpret<int?>(level + blockIndex) + 1, nc, 15u)
             if ((tmp & 15u) != uint(HANTRO_OK)) {
                 return tmp
             }
@@ -8840,7 +8844,7 @@ def private h264_file_all__ProcessResidual(var pMb : mbStorage?; var residualLev
     totalCoeff = addr(pMb.totalCoeff[0])
     if (h264bsdMbPartPredMode(pMb.mbType) == mbPartPredMode_e.PRED_MODE_INTRA16x16) {
         if (totalCoeff[24] != 0) {
-            h264bsdProcessLumaDc(addr((*blockDc)[0]), pMb.qpY)
+            h264bsdProcessLumaDc(reinterpret<int?>(blockDc), pMb.qpY)
         }
         dcCoeffIdx = addr(h264_file_all__dcCoeffIndex[0])
         i = 16u
@@ -8855,7 +8859,7 @@ def private h264_file_all__ProcessResidual(var pMb : mbStorage?; var residualLev
             dcCoeffIdx++
             (*blockData)[0] = (*blockDc)[*_t1]
             if ((*blockData)[0] != 0 || *totalCoeff != 0) {
-                if (h264bsdProcessBlock(addr((*blockData)[0]), pMb.qpY, 1u, *coeffMap) != uint(HANTRO_OK)) {
+                if (h264bsdProcessBlock(reinterpret<int?>(blockData), pMb.qpY, 1u, *coeffMap) != uint(HANTRO_OK)) {
                     return uint(HANTRO_NOK)
                 }
             } else {
@@ -8874,7 +8878,7 @@ def private h264_file_all__ProcessResidual(var pMb : mbStorage?; var residualLev
                 break
             }
             if (*totalCoeff != 0) {
-                if (h264bsdProcessBlock(addr((*blockData)[0]), pMb.qpY, 0u, *coeffMap) != uint(HANTRO_OK)) {
+                if (h264bsdProcessBlock(reinterpret<int?>(blockData), pMb.qpY, 0u, *coeffMap) != uint(HANTRO_OK)) {
                     return uint(HANTRO_NOK)
                 }
             } else {
@@ -8889,9 +8893,9 @@ def private h264_file_all__ProcessResidual(var pMb : mbStorage?; var residualLev
     chromaQp = h264bsdQpC[int(pMb.qpY) + pMb.chromaQpIndexOffset < 0 ? 0 : (int(pMb.qpY) + pMb.chromaQpIndexOffset > 51 ? 51 :
             int(pMb.qpY) + pMb.chromaQpIndexOffset)]
     if (pMb.totalCoeff[25] != 0 || pMb.totalCoeff[26] != 0) {
-        h264bsdProcessChromaDc(addr(residualLevel[25][0]), chromaQp)
+        h264bsdProcessChromaDc(reinterpret<int?>(residualLevel + 25), chromaQp)
     }
-    chromaDc = addr(residualLevel[25][0])
+    chromaDc = reinterpret<int?>(residualLevel + 25)
     i = 8u
     while (true) {
         let _t3 = i
@@ -8904,7 +8908,7 @@ def private h264_file_all__ProcessResidual(var pMb : mbStorage?; var residualLev
         chromaDc++
         (*blockData)[0] = *_t4
         if ((*blockData)[0] != 0 || *totalCoeff != 0) {
-            if (h264bsdProcessBlock(addr((*blockData)[0]), chromaQp, 1u, *coeffMap) != uint(HANTRO_OK)) {
+            if (h264bsdProcessBlock(reinterpret<int?>(blockData), chromaQp, 1u, *coeffMap) != uint(HANTRO_OK)) {
                 return uint(HANTRO_NOK)
             }
         } else {
@@ -9019,28 +9023,32 @@ def h264bsdGetNeighbourMb(var pMb : mbStorage?; neighbour : neighbourMb_e) : mbS
 def h264bsdNeighbour4x4BlockA(blockIndex : uint) : neighbour_t? {
     // Variables
     // Code
-    return addr(h264_file_all__N_A_4x4B[0]) + blockIndex
+    var _t0 = addr(h264_file_all__N_A_4x4B[0]) + blockIndex
+    return _t0
 }
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def h264bsdNeighbour4x4BlockB(blockIndex : uint) : neighbour_t? {
     // Variables
     // Code
-    return addr(h264_file_all__N_B_4x4B[0]) + blockIndex
+    var _t0 = addr(h264_file_all__N_B_4x4B[0]) + blockIndex
+    return _t0
 }
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def h264bsdNeighbour4x4BlockC(blockIndex : uint) : neighbour_t? {
     // Variables
     // Code
-    return addr(h264_file_all__N_C_4x4B[0]) + blockIndex
+    var _t0 = addr(h264_file_all__N_C_4x4B[0]) + blockIndex
+    return _t0
 }
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def h264bsdNeighbour4x4BlockD(blockIndex : uint) : neighbour_t? {
     // Variables
     // Code
-    return addr(h264_file_all__N_D_4x4B[0]) + blockIndex
+    var _t0 = addr(h264_file_all__N_D_4x4B[0]) + blockIndex
+    return _t0
 }
 
 [unsafe_deref, hint(unsafe_range_check)]
@@ -11857,7 +11865,7 @@ def private h264_file_all__DecodeSparePic(var pStrmData : strmData_t?; var pSpar
             j = 0u
             mapUnitCnt = 0u
             while (mapUnitCnt < picSizeInMapUnits) {
-                tmp = h264bsdDecodeExpGolombUnsigned(pStrmData, addr(pSparePic.zeroRunLength[i][j]))
+                tmp = h264bsdDecodeExpGolombUnsigned(pStrmData, pSparePic.zeroRunLength[i] + j)
                 if (tmp != uint(HANTRO_OK)) {
                     return tmp
                 }
@@ -13629,13 +13637,13 @@ def h264bsdCheckDeltaPicOrderCnt(var pStrmData : strmData_t?; var pSeqParamSet :
         }
     }
     // delta_pic_order_cnt[0]
-    tmp = h264bsdDecodeExpGolombSigned(addr(tmpStrmData[0]), addr(deltaPicOrderCnt[0]))
+    tmp = h264bsdDecodeExpGolombSigned(addr(tmpStrmData[0]), deltaPicOrderCnt + 0)
     if (tmp != uint(HANTRO_OK)) {
         return tmp
     }
     // delta_pic_order_cnt[1] if present
     if (picOrderPresentFlag != 0) {
-        tmp = h264bsdDecodeExpGolombSigned(addr(tmpStrmData[0]), addr(deltaPicOrderCnt[1]))
+        tmp = h264bsdDecodeExpGolombSigned(addr(tmpStrmData[0]), deltaPicOrderCnt + 1)
         if (tmp != uint(HANTRO_OK)) {
             return tmp
         }
@@ -15381,7 +15389,8 @@ def MP4E_add_track(var mux : MP4E_mux_tag?; var track_data : MP4E_track_t?) : in
 def private h264_file_all__next_dsi(var p : uint8?; var end : uint8?; var bytes : int?) : uint8? {
     if (reinterpret<uint64>(p) < reinterpret<uint64>(end + 2)) {
         *bytes = int(p[0]) * 256 + int(p[1])
-        return p + 2
+        var _t0 = p + 2
+        return _t0
     } else {
         return null
     }
@@ -19612,7 +19621,8 @@ def private h264_file_all__find_start_code(var h264_data : uint8?; h264_data_byt
         }
         if (zero_cnt >= 2 && p[zero_cnt] == 1) {
             *zcount = zero_cnt + 1
-            return p + zero_cnt + 1
+            var _t0 = p + zero_cnt + 1
+            return _t0
         }
         p += zero_cnt
     }
@@ -20594,9 +20604,10 @@ def MP4D_open(var mp4 : MP4D_demux_tag?; read_callback : function<(a0 : int64; v
                 }
             }
             mp4.track = reinterpret<MP4D_track_t?>(mem)
-            let _t6 = mp4.track_count
+            var _t6 = mp4.track
+            let _t7 = mp4.track_count
             mp4.track_count++
-            tr = mp4.track + _t6
+            tr = _t6 + _t7
             memset1(reinterpret<void?>(tr), 0, uint64(typeinfo sizeof(type<MP4D_track_t>)))
         } elif (box_name == uint(anon_644.BOX_meta)) {
             // Avoid update of 'hdlr' box, which may contains in the 'meta' box
@@ -20706,8 +20717,9 @@ def MP4D_frame_offset(var mp4 : MP4D_demux_tag?; ntrack : uint; nsample : uint; 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def MP4D_close(var mp4 : MP4D_demux_tag?) {
     while (mp4.track_count != 0) {
+        var _t0 = mp4.track
         mp4.track_count--
-        var tr : MP4D_track_t? = mp4.track + mp4.track_count
+        var tr : MP4D_track_t? = _t0 + mp4.track_count
         if (tr.entry_size != null) {
             free1(reinterpret<void?>(tr.entry_size))
             tr.entry_size = null
@@ -20814,7 +20826,8 @@ def private h264_file_all__MP4D_read_spspps(var mp4 : MP4D_demux_tag?; ntrack : 
     }
     bytepos += skip_bytes
     *sps_bytes = int(p[bytepos]) * 256 + int(p[bytepos + 1])
-    return reinterpret<void?>(p + bytepos + 2)
+    var _t2 = reinterpret<void?>(p + bytepos + 2)
+    return _t2
 }
 
 [unsafe_deref, hint(unsafe_range_check)]
