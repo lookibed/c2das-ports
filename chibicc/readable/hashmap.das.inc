@@ -34,7 +34,7 @@ def private rehash(var map : HashMap?) {
     {
         var i : int = 0
         while (i < map.capacity) {
-            var ent : HashEntry? = addr(map.buckets[i])
+            var ent : HashEntry? = map.buckets + i
             if (ent.key != null && ent.key != reinterpret<uint8?>(reinterpret<void?>(uint64(-1)))) {
                 hashmap_put2(addr(map2), ent.key, ent.keylen, ent.val)
             }
@@ -60,7 +60,7 @@ def private get_entry(var map : HashMap?; var key : uint8?; keylen : int) : Hash
     }
     let hash : uint64 = fnv_hash(key, keylen)
     for (i in range(map.capacity)) {
-        var ent : HashEntry? = addr(map.buckets[(hash + uint64(i)) % uint64(map.capacity)])
+        var ent : HashEntry? = map.buckets + (hash + uint64(i)) % uint64(map.capacity)
         if (_c_match(ent, key, keylen)) {
             return ent
         }
@@ -84,7 +84,7 @@ def private get_or_insert_entry(var map : HashMap?; var key : uint8?; keylen : i
     {
         var i : int = 0
         while (i < map.capacity) {
-            var ent : HashEntry? = addr(map.buckets[(hash + uint64(i)) % uint64(map.capacity)])
+            var ent : HashEntry? = map.buckets + (hash + uint64(i)) % uint64(map.capacity)
             if (_c_match(ent, key, keylen)) {
                 return ent
             }

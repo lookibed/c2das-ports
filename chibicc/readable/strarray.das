@@ -31,9 +31,10 @@ def strarray_push(var arr : StringArray?; var s : uint8?) {
             }
         }
     }
+    var _t1 = arr.data
     let _t0 = arr.len
     arr.len++
-    arr.data[_t0] = s
+    _t1[_t0] = s
 }
 
 // Takes a printf-style format string and returns a formatted string.

@@ -300,8 +300,9 @@ def private parse_args(argc : int; var argv : uint8 ??) {
                         i++
                         opt_MT = quote_makefile(argv[i])
                     } else {
+                        var _t0 = opt_MT
                         i++
-                        opt_MT = format`va(cstr("%s %s"), (opt_MT, quote_makefile(argv[i])))
+                        opt_MT = format`va(cstr("%s %s"), (_t0, quote_makefile(argv[i])))
                     }
                     continue
                 }
@@ -330,9 +331,9 @@ def private parse_args(argc : int; var argv : uint8 ??) {
                     continue
                 }
                 if (crt::strcmp(argv[i], cstr("-idirafter")) == 0) {
-                    let _t0 = i
+                    let _t1 = i
                     i++
-                    strarray_push(addr(idirafter), argv[_t0])
+                    strarray_push(addr(idirafter), argv[_t1])
                     continue
                 }
                 if (crt::strcmp(argv[i], cstr("-static")) == 0) {

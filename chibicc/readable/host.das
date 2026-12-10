@@ -57,7 +57,8 @@ def host_basename(var path : uint8?) : uint8? {
     }
     var slash : uint8? = crt::strrchr(path, '/')
     if (slash != null && slash[1] != 0) {
-        return slash + 1
+        var _t1 = slash + 1
+        return _t1
     }
     return path
 }
