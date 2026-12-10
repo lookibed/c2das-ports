@@ -2135,7 +2135,7 @@ def FindAndLinkFunction(var io_module : M3Module?; var i_moduleName : uint8?; va
         {
             var i : uint = 0u
             while (i < io_module.numFunctions) {
-                var f : M3Function? = addr(io_module.functions[i])
+                var f : M3Function? = io_module.functions + i
                 if (f.import.moduleUtf8 != null && f.import.fieldUtf8 != null) {
                     if (crt::strcmp(f.import.fieldUtf8, i_functionName) == 0 && (wildcardModule || crt::strcmp(f.import.moduleUtf8, i_moduleName) == 0)) {
                         if (i_signature != null) {
@@ -2216,17 +2216,19 @@ def NumFreeLines(var i_page : M3CodePage?) : uint {
 
 [c_function]
 def EmitWord_impl(var i_page : M3CodePage?; var i_word : void?) {
+    var _t1 = addr(i_page.code[0])
     let _t0 = i_page.info.lineIndex
     i_page.info.lineIndex++
-    addr(i_page.code[0])[_t0] = i_word
+    _t1[_t0] = i_word
 }
 
 [c_function]
 def EmitWord32(var i_page : M3CodePage?; i_word_in : uint) {
     var i_word = i_word_in
+    var _t1 = addr(i_page.code[0])
     let _t0 = i_page.info.lineIndex
     i_page.info.lineIndex++
-    crt::memcpy(reinterpret<void?>(addr(addr(i_page.code[0])[_t0])), reinterpret<void?>(addr(i_word)), uint64(typeinfo sizeof(type<uint>)))
+    crt::memcpy(reinterpret<void?>(addr(_t1[_t0])), reinterpret<void?>(addr(i_word)), uint64(typeinfo sizeof(type<uint>)))
 }
 
 [c_function]
@@ -10536,7 +10538,7 @@ def private all_host__Compile_GetSetGlobal(var o : M3Compilation?; i_opcode : ui
     }
     if (globalIndex < o._c_module.numGlobals) {
         if (o._c_module.globals != null) {
-            var global : M3Global? = addr(o._c_module.globals[globalIndex])
+            var global : M3Global? = o._c_module.globals + globalIndex
             // Spec: a constant expression may only read an imported immutable
             // global. The module's own globals are counted before their
             // initializer is walked, so a bare index check would let one
@@ -11589,7 +11591,7 @@ def private all_host__ReadDataSegment(var o : M3Compilation?; var o_segment : M3
         result = m3Err_wasmMalformed
         goto label 1
     }
-    *o_segment = addr(o._c_module.dataSegments[index])
+    *o_segment = o._c_module.dataSegments + index
     label 1:  // _catch
     return result
 }
@@ -11786,7 +11788,7 @@ def Compile_Ref_Func(var o : M3Compilation?; i_opcode : uint16) : uint8? {
     // A reference denotes the function that actually runs, so a ref.func naming
     // an import linked to another module is the same reference that module's
     // own ref.func would produce - and carries the defining module with it.
-    reference = all_host__Function_Implementation(addr(o._c_module.functions[funcIndex]))
+    reference = all_host__Function_Implementation(o._c_module.functions + funcIndex)
     result = all_host__PushConst(o, uint64(intptr(reference)), refType)
     if (result != null) {
         goto label 1
@@ -11908,7 +11910,7 @@ def Compile_Table_Init(var o : M3Compilation?; i_opcode : uint16) : uint8? {
         goto label 1
     }
     all_host__EmitPointer(o, reinterpret<void?>(_c_table))
-    all_host__EmitPointer(o, reinterpret<void?>(addr(o._c_module.elementSegments[elemIndex])))
+    all_host__EmitPointer(o, reinterpret<void?>(o._c_module.elementSegments + elemIndex))
     for (i in urange(3u)) {
         result = all_host__EmitSlotNumOfStackTopAndPop(o)
         if (result != null) {
@@ -11935,7 +11937,7 @@ def Compile_Elem_Drop(var o : M3Compilation?; i_opcode : uint16) : uint8? {
     if (result != null) {
         goto label 1
     }
-    all_host__EmitPointer(o, reinterpret<void?>(addr(o._c_module.elementSegments[elemIndex])))
+    all_host__EmitPointer(o, reinterpret<void?>(o._c_module.elementSegments + elemIndex))
     label 1:  // _catch
     return result
 }
@@ -12194,7 +12196,7 @@ def private all_host__EmitCatchStubs(var o : M3Compilation?) : uint8? {
         o.tryClauses = null
         o.numTryClauses = 0u
         for (i in urange(numClauses)) {
-            var clause : M3CatchClause? = addr(clauses[i])
+            var clause : M3CatchClause? = clauses + i
             var scope : M3CompilationScope?
             result = all_host__GetBlockScope(o, addr(scope), clause.labelDepth + 1u)
             if (result != null) {
@@ -12364,7 +12366,7 @@ def private all_host__Compile_TryTable(var o : M3Compilation?; i_opcode : uint16
                     result = m3Err_unknownTag
                     goto label 1
                 }
-                clauses[i].tag = addr(o._c_module.tags[tagIndex])
+                clauses[i].tag = o._c_module.tags + tagIndex
             }
             result = ReadLEB_u32(addr(clauses[i].labelDepth), addr(o.wasm), o.wasmEnd)
             if (result != null) {
@@ -12413,7 +12415,7 @@ def private all_host__Compile_Throw(var o : M3Compilation?; i_opcode : uint16) :
             result = m3Err_unknownTag
             goto label 1
         }
-        var tag : M3Tag? = addr(o._c_module.tags[tagIndex])
+        var tag : M3Tag? = o._c_module.tags + tagIndex
         let numArgs : uint16 = GetFuncTypeNumParams(tag._c_type)
         // the payload is read out of slots, so nothing may still be in a register
         result = all_host__PreserveRegisters(o)
@@ -14646,7 +14648,7 @@ def private all_host__LimitsSatisfy(i_exportedSize : uint64; i_exportedHasMax : 
 [c_function]
 def private all_host__Module_FindExportedFunction(var i_module : M3Module?; var i_name : uint8?) : M3Function? {
     for (i in urange(i_module.numFunctions)) {
-        var f : M3Function? = addr(i_module.functions[i])
+        var f : M3Function? = i_module.functions + i
         if (f.export_name != null && crt::strcmp(f.export_name, i_name) == 0) {
             // A module that re-exports an import names the placeholder here.
             // Resolve to the function that actually runs, or a host-side call
@@ -14682,7 +14684,7 @@ def private all_host__Module_FindExportedTable(var i_module : M3Module?; var i_n
 [c_function]
 def private all_host__Module_FindExportedGlobal(var i_module : M3Module?; var i_name : uint8?) : M3Global? {
     for (i in urange(i_module.numGlobals)) {
-        var g : M3Global? = addr(i_module.globals[i])
+        var g : M3Global? = i_module.globals + i
         if (g.name != null && crt::strcmp(g.name, i_name) == 0) {
             return g
         }
@@ -14697,7 +14699,7 @@ def private all_host__Module_FindExportedGlobal(var i_module : M3Module?; var i_
 [c_function]
 def private all_host__Module_HasExport(var i_module : M3Module?; var i_name : uint8?) : bool {
     for (i in urange(i_module.numFunctions)) {
-        var f : M3Function? = addr(i_module.functions[i])
+        var f : M3Function? = i_module.functions + i
         if (f.export_name != null && crt::strcmp(f.export_name, i_name) == 0) {
             return 1 != 0
         }
@@ -14715,13 +14717,13 @@ def private all_host__Module_HasExport(var i_module : M3Module?; var i_name : ui
         }
     }
     for (i in urange(i_module.numGlobals)) {
-        var g : M3Global? = addr(i_module.globals[i])
+        var g : M3Global? = i_module.globals + i
         if (g.name != null && crt::strcmp(g.name, i_name) == 0) {
             return 1 != 0
         }
     }
     for (i in urange(i_module.numTags)) {
-        var tag : M3Tag? = addr(i_module.tags[i])
+        var tag : M3Tag? = i_module.tags + i
         if (tag.name != null && crt::strcmp(tag.name, i_name) == 0) {
             return 1 != 0
         }
@@ -14747,7 +14749,7 @@ def private all_host__LinkImports(var io_runtime : M3Runtime?; var io_module : M
             if (!(i < io_module.numFunctions)) {
                 break
             }
-            var f : M3Function? = addr(io_module.functions[i])
+            var f : M3Function? = io_module.functions + i
             if (f.wasm != null || !(f.import.moduleUtf8 != null && f.import.fieldUtf8 != null)) {
                 continue
             }
@@ -14900,7 +14902,7 @@ def private all_host__LinkImports(var io_runtime : M3Runtime?; var io_module : M
             if (!(i < io_module.numGlobals)) {
                 break
             }
-            var g : M3Global? = addr(io_module.globals[i])
+            var g : M3Global? = io_module.globals + i
             if (!g.imported || !(g.import.moduleUtf8 != null && g.import.fieldUtf8 != null)) {
                 continue
             }
@@ -15078,7 +15080,7 @@ def InitGlobals(var io_module : M3Module?) : uint8? {
         {
             var i : uint = 0u
             while (i < io_module.numGlobals) {
-                var g : M3Global? = addr(io_module.globals[i])
+                var g : M3Global? = io_module.globals + i
                 if (g.initExpr != null) {
                     var start : uint8? = g.initExpr
                     result = EvaluateExpression(io_module, reinterpret<void?>(addr(g._anon2.i64Value)), g._c_type, addr(start), g.initExpr + g.initExprSize)
@@ -15111,7 +15113,7 @@ def InitDataSegments(var io_module : M3Module?) : uint8? {
             if (!(i < io_module.numDataSegments)) {
                 break
             }
-            var segment : M3DataSegment? = addr(io_module.dataSegments[i])
+            var segment : M3DataSegment? = io_module.dataSegments + i
             // A passive segment stays available for memory.init until data.drop.
             // An active one is copied here and then counts as dropped.
             if (segment.isPassive) {
@@ -15188,7 +15190,7 @@ def private all_host__ResolveElements(var io_module : M3Module?; var i_segment :
                         result = cstr("function index out of range")
                         goto label 1
                     }
-                    ref = reinterpret<void?>(all_host__Function_Implementation(addr(io_module.functions[funcIndex])))
+                    ref = reinterpret<void?>(all_host__Function_Implementation(io_module.functions + funcIndex))
                 } elif (int(opcode) == int(anon_318.c_waOp_refNull)) {
                     var waType : int8
                     var nullType : uint8
@@ -15217,7 +15219,7 @@ def private all_host__ResolveElements(var io_module : M3Module?; var i_segment :
                         result = m3Err_globaIndexOutOfBounds
                         goto label 1
                     }
-                    var global : M3Global? = addr(io_module.globals[globalIndex])
+                    var global : M3Global? = io_module.globals + globalIndex
                     if (!global.imported) {
                         result = m3Err_globaIndexOutOfBounds
                         goto label 1
@@ -15256,7 +15258,7 @@ def private all_host__ResolveElements(var io_module : M3Module?; var i_segment :
                     result = cstr("function index out of range")
                     goto label 1
                 }
-                ref = reinterpret<void?>(all_host__Function_Implementation(addr(io_module.functions[funcIndex])))
+                ref = reinterpret<void?>(all_host__Function_Implementation(io_module.functions + funcIndex))
             }
             o_elements[e] = ref
             e++
@@ -15323,7 +15325,7 @@ def InitTableAndElements(var io_module : M3Module?) : uint8? {
             if (!(i < io_module.numElementSegments)) {
                 break
             }
-            var segment : M3ElementSegment? = addr(io_module.elementSegments[i])
+            var segment : M3ElementSegment? = io_module.elementSegments + i
             // Declarative segments only make their functions referenceable, and
             // passive ones wait for table.init, so neither is written out here.
             if (int(segment.mode) == int(M3ElementMode.c_m3Elem_declarative)) {
@@ -15383,7 +15385,7 @@ def m3_CompileModule(var io_module : M3Module?) : uint8? {
     {
         var i : uint = 0u
         while (i < io_module.numFunctions) {
-            var f : M3Function? = addr(io_module.functions[i])
+            var f : M3Function? = io_module.functions + i
             if (f.wasm != null && f.compiled == null) {
                 result = CompileFunction(f)
                 if (result != null) {
@@ -15482,7 +15484,7 @@ def m3_RunStart(var io_module : M3Module?) : uint8? {
     var result : uint8? = m3Err_none
     var startFunctionTmp : int = -1
     if (io_module != null && io_module.startFunction >= 0) {
-        var _c_function : M3Function? = addr(io_module.functions[io_module.startFunction])
+        var _c_function : M3Function? = io_module.functions + io_module.startFunction
         if (_c_function.compiled == null) {
             result = CompileFunction(_c_function)
             if (result != null) {
@@ -15567,7 +15569,7 @@ def m3_LoadModule(var io_runtime : M3Runtime?; var io_module : M3Module?) : uint
 def m3_FindGlobal(var io_module : M3Module?; var i_globalName : uint8?) : M3Global? {
     // Search exports
     for (i in urange(io_module.numGlobals)) {
-        var g : M3Global? = addr(io_module.globals[i])
+        var g : M3Global? = io_module.globals + i
         if (g.name != null && crt::strcmp(g.name, i_globalName) == 0) {
             // a re-exported global is the one that was imported, so reads and
             // writes have to reach the cell that actually holds the value
@@ -15576,7 +15578,7 @@ def m3_FindGlobal(var io_module : M3Module?; var i_globalName : uint8?) : M3Glob
     }
     // Search imports
     for (i in urange(io_module.numGlobals)) {
-        var g : M3Global? = addr(io_module.globals[i])
+        var g : M3Global? = io_module.globals + i
         if (g.import.moduleUtf8 != null && g.import.fieldUtf8 != null) {
             if (crt::strcmp(g.import.fieldUtf8, i_globalName) == 0) {
                 return g.resolved != null ? g.resolved : g
@@ -15642,7 +15644,7 @@ def v_FindFunction(var i_module : M3Module?; var i_info : void?) : void? {
     var i_name : uint8? = reinterpret<uint8?>(i_info)
     // Prefer exported functions
     for (i in urange(i_module.numFunctions)) {
-        var f : M3Function? = addr(i_module.functions[i])
+        var f : M3Function? = i_module.functions + i
         if (f.export_name != null && crt::strcmp(f.export_name, i_name) == 0) {
             // A module that re-exports an import names the placeholder here.
             // Resolve to the function that actually runs, or a host-side call
@@ -15652,7 +15654,7 @@ def v_FindFunction(var i_module : M3Module?; var i_info : void?) : void? {
     }
     // Search internal functions
     for (i in urange(i_module.numFunctions)) {
-        var f : M3Function? = addr(i_module.functions[i])
+        var f : M3Function? = i_module.functions + i
         let isImported : bool = f.import.moduleUtf8 != null || f.import.fieldUtf8 != null
         if (isImported) {
             continue
@@ -16273,7 +16275,7 @@ def m3_FindExportedMemory(var i_module : M3Module?; var i_name : uint8?; var o_m
 [c_function]
 def Module_HasLinkedHostImport(var i_module : M3Module?; var i_importModule : uint8?) : bool {
     for (i in urange(i_module.numFunctions)) {
-        var f : M3Function? = addr(i_module.functions[i])
+        var f : M3Function? = i_module.functions + i
         // hostMemory is set when a host function is bound to the import, so it
         // is also the mark of one - see CompileRawFunction
         if (f.hostMemory == null || f.wasm != null || f.resolved != null) {
@@ -16302,7 +16304,7 @@ def m3_BindImportMemory(var io_module : M3Module?; var i_importModule : uint8?; 
         var i : uint = 0u
         while (i < io_module.numFunctions) {
             {
-                var f : M3Function? = addr(io_module.functions[i])
+                var f : M3Function? = io_module.functions + i
                 // only an import that a host function was bound to has a memory to
                 // pin: one with a body of its own reads memory through the interpreter,
                 // and one resolved to another module's export runs that module's code
@@ -16498,7 +16500,7 @@ def Module_FreeFunctions(var i_module : M3Module?) {
     {
         var i : uint = 0u
         while (i < i_module.numFunctions) {
-            var func : M3Function? = addr(i_module.functions[i])
+            var func : M3Function? = i_module.functions + i
             Function_Release(func)
             i++
         }
@@ -16647,7 +16649,7 @@ def m3_LinkGlobal(var io_module : M3Module?; var i_moduleName : uint8?; var i_gl
             if (!(i < io_module.numGlobals)) {
                 break
             }
-            var g : M3Global? = addr(io_module.globals[i])
+            var g : M3Global? = io_module.globals + i
             if (!(g.import.moduleUtf8 != null && g.import.fieldUtf8 != null)) {
                 continue
             }
@@ -16797,7 +16799,7 @@ def Module_AddTag(var io_module : M3Module?; var o_tag : M3Tag ??; var i_type : 
             result = m3Err_mallocFailed
             goto label 1
         }
-        var tag : M3Tag? = addr(io_module.tags[index])
+        var tag : M3Tag? = io_module.tags + index
         tag._c_type = i_type
         tag.imported = i_isImported
         if (o_tag != null) {
@@ -16821,7 +16823,7 @@ def Module_AddGlobal(var io_module : M3Module?; var o_global : M3Global ??; i_ty
             result = m3Err_mallocFailed
             goto label 1
         }
-        var global : M3Global? = addr(io_module.globals[index])
+        var global : M3Global? = io_module.globals + index
         global._c_type = i_type
         global.imported = i_isImported
         global.isMutable = i_mutable
@@ -16884,7 +16886,7 @@ def Module_AddFunction(var io_module : M3Module?; i_typeIndex : uint; var i_impo
 def Module_GetFunction(var i_module : M3Module?; i_functionIndex : uint) : M3Function? {
     var func : M3Function? = null
     if (i_functionIndex < i_module.numFunctions) {
-        func = addr(i_module.functions[i_functionIndex])
+        func = i_module.functions + i_functionIndex
     }
     // func->module = i_module;
     return func
@@ -17666,7 +17668,7 @@ def ParseSection_Export(var io_module : M3Module?; var i_bytes_in : uint8?; var 
                 result = m3Err_wasmMalformed
                 goto label 1
             }
-            var func : M3Function? = addr(io_module.functions[index])
+            var func : M3Function? = io_module.functions + index
             if (int(func.numNames) < d_m3MaxDuplicateFunctionImpl) {
                 let _t0 = func.numNames
                 func.numNames = uint16(uint(func.numNames) + 1)
@@ -17684,7 +17686,7 @@ def ParseSection_Export(var io_module : M3Module?; var i_bytes_in : uint8?; var 
                 result = m3Err_wasmMalformed
                 goto label 1
             }
-            var global : M3Global? = addr(io_module.globals[index])
+            var global : M3Global? = io_module.globals + index
             while (true) {
                 m3_Free_Impl(reinterpret<void?>(global.name))
                 global.name = null
@@ -17726,7 +17728,7 @@ def ParseSection_Export(var io_module : M3Module?; var i_bytes_in : uint8?; var 
                 result = m3Err_wasmMalformed
                 goto label 1
             }
-            var tag : M3Tag? = addr(io_module.tags[index])
+            var tag : M3Tag? = io_module.tags + index
             while (true) {
                 m3_Free_Impl(reinterpret<void?>(tag.name))
                 tag.name = null
@@ -17768,7 +17770,7 @@ def ParseSection_Start(var io_module : M3Module?; var i_bytes_in : uint8?; var i
     }
     if (startFuncIndex < io_module.numFunctions) {
         // Spec: start function type must be [] -> []
-        var func : M3Function? = addr(io_module.functions[startFuncIndex])
+        var func : M3Function? = io_module.functions + startFuncIndex
         if (func.funcType != null) {
             if (func.funcType.numArgs != 0 || func.funcType.numRets != 0) {
                 result = m3Err_wasmMalformed
@@ -17833,7 +17835,7 @@ def ParseSection_Element(var io_module : M3Module?; var i_bytes_in : uint8?; var
     // in InitTableAndElements.
     pos = i_bytes
     for (i in urange(numSegments)) {
-        var segment : M3ElementSegment? = addr(io_module.elementSegments[i])
+        var segment : M3ElementSegment? = io_module.elementSegments + i
         var flags : uint
         result = ReadLEB_u32(addr(flags), addr(pos), i_end)
         if (result != null) {
@@ -18020,7 +18022,7 @@ def ParseSection_Data(var io_module : M3Module?; var i_bytes_in : uint8?; var i_
     }
     io_module.numDataSegments = numDataSegments
     for (i in urange(numDataSegments)) {
-        var segment : M3DataSegment? = addr(io_module.dataSegments[i])
+        var segment : M3DataSegment? = io_module.dataSegments + i
         // 0: active in memory 0, 1: passive, 2: active with an explicit memory index
         var flags : uint
         result = ReadLEB_u32(addr(flags), addr(i_bytes), i_end)
@@ -18225,7 +18227,7 @@ def ParseSection_Name(var io_module : M3Module?; var i_bytes_in : uint8?; var i_
                     goto label 1
                 }
                 if (index < io_module.numFunctions) {
-                    var func : M3Function? = addr(io_module.functions[index])
+                    var func : M3Function? = io_module.functions + index
                     if (func.numNames == 0) {
                         func.names[0] = name
                         func.numNames = uint16(1)
@@ -18390,7 +18392,7 @@ def m3_ParseModule(var i_environment : M3Environment?; var o_module : M3Module ?
         // matching count (and vice versa). ParseSection_Code checks the other
         // direction; this covers the case where the code section is missing entirely.
         if (_c_module.numFunctions > _c_module.numFuncImports) {
-            var firstNonImport : M3Function? = addr(_c_module.functions[_c_module.numFuncImports])
+            var firstNonImport : M3Function? = _c_module.functions + _c_module.numFuncImports
             if (firstNonImport.wasm == null) {
                 result = m3Err_wasmMalformed
                 goto label 1
