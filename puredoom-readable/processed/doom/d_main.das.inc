@@ -561,13 +561,13 @@ def FindResponseFile {
             var moreargs : uint8? [20]
             var firstargv : uint8?
             // READ THE RESPONSE FILE INTO MEMORY
-            handle = invoke(doom_open, addr(myargv[i][1]), cstr("rb"))
+            handle = invoke(doom_open, myargv[i] + 1, cstr("rb"))
             if (handle == null) {
                 invoke(doom_print, cstr("\nNo such response file!"))
                 invoke(doom_exit, 1)
             }
             invoke(doom_print, cstr("Found response file %s!\n"))
-            invoke(doom_print, addr(myargv[i][1]))
+            invoke(doom_print, myargv[i] + 1)
             invoke(doom_print, cstr("!\n"))
             invoke(doom_seek, handle, 0, doom_seek_t.DOOM_SEEK_END)
             size = invoke(doom_tell, handle)

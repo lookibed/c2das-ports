@@ -235,7 +235,7 @@ def S_UpdateSounds(var listener_p : void?) {
     cnum = 0
     while (cnum < numChannels) {
         {
-            c = addr(channels_s_sound[cnum])
+            c = channels_s_sound + cnum
             sfx = c.sfxinfo
             if (c.sfxinfo != null) {
                 if (I_SoundIsPlaying(c.handle) != 0) {
@@ -359,7 +359,7 @@ def S_StopMusic {
 
 [c_function]
 def S_StopChannel(cnum : int) {
-    var c : channel_t? = addr(channels_s_sound[cnum])
+    var c : channel_t? = channels_s_sound + cnum
     if (c.sfxinfo != null) {
         // stop the sound playing
         if (I_SoundIsPlaying(c.handle) != 0) {
@@ -458,7 +458,7 @@ def S_getChannel(var origin : void?; var sfxinfo : sfxinfo_struct?) : int {
             S_StopChannel(cnum)
         }
     }
-    c = addr(channels_s_sound[cnum])
+    c = channels_s_sound + cnum
     // channel is decided to be cnum.
     c.sfxinfo = sfxinfo
     c.origin = origin
