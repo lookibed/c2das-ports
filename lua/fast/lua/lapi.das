@@ -126,7 +126,7 @@ def private setivalue(var obj; x) {
 
 // lapi.c:662: #define getGtable(L) (&hvalue(&G(L)->l_registry)->array[LUA_RIDX_GLOBALS - 1])
 [c_macro, c_function]
-def private getGtable(var L) : TValue? => addr(hvalue(addr(G(L).l_registry))._c_array[LUA_RIDX_GLOBALS - 1])
+def private getGtable(var L) : TValue? => hvalue(addr(G(L).l_registry))._c_array + (LUA_RIDX_GLOBALS - 1)
 
 // ltable.h:23: #define invalidateTMcache(t) ((t)->flags &= ~maskflags)
 [c_macro]
@@ -235,7 +235,8 @@ def private index2stack(var L : lua_State?; idx : int) : StackValue? {
         return o
     } else {
         // non-positive index
-        return L.top.p + idx
+        var _t0 = L.top.p + idx
+        return _t0
     }
 }
 
@@ -636,8 +637,9 @@ def lua_tocfunction(var L : lua_State?; idx : int) : function<(var a0 : lua_Stat
 def private touserdata(var o : TValue?) : void? {
     c_switch(novariant(o.tt_)) {
         case(7) {
-            return reinterpret<void?>(reinterpret<uint8?>(uvalue(o)) + (uvalue(o).nuvalue == 0 ? uint64(typeinfo offsetof < bindata > (type<Udata0>)) :
+            var _t0 = reinterpret<void?>(reinterpret<uint8?>(uvalue(o)) + (uvalue(o).nuvalue == 0 ? uint64(typeinfo offsetof < bindata > (type<Udata0>)) :
                     uint64(typeinfo offsetof < uv > (type<Udata>)) + uint64(typeinfo sizeof(type<UValue>)) * uint64(uvalue(o).nuvalue)))
+            return _t0
         }
         case(2) {
             return pvalue(o)
@@ -903,7 +905,7 @@ def lua_geti(var L : lua_State?; idx : int; n : int64) : int {
         slot = null
         _t0 = 0
     } else {
-        slot = uint64(n) - uint64(1u) < uint64(hvalue(t).alimit) ? reinterpret<TValue?>(addr(hvalue(t)._c_array[n - 1l])) : luaH_getint(hvalue(t), n)
+        slot = uint64(n) - uint64(1u) < uint64(hvalue(t).alimit) ? reinterpret<TValue?>(hvalue(t)._c_array + (n - 1l)) : luaH_getint(hvalue(t), n)
         _t0 = int_of(!ttisnil(slot))
     }
     if (_t0 != 0) {
@@ -1140,7 +1142,7 @@ def lua_seti(var L : lua_State?; idx : int; n : int64) {
         slot = null
         _t0 = 0
     } else {
-        slot = uint64(n) - uint64(1u) < uint64(hvalue(t).alimit) ? reinterpret<TValue?>(addr(hvalue(t)._c_array[n - 1l])) : luaH_getint(hvalue(t), n)
+        slot = uint64(n) - uint64(1u) < uint64(hvalue(t).alimit) ? reinterpret<TValue?>(hvalue(t)._c_array + (n - 1l)) : luaH_getint(hvalue(t), n)
         _t0 = int_of(!ttisnil(slot))
     }
     if (_t0 != 0) {
@@ -1616,8 +1618,9 @@ def lua_newuserdatauv(var L : lua_State?; size : uint64; nuvalue : int) : void? 
     }
     api_incr_top(L)
     luaC_checkGC(L)
-    return reinterpret<void?>(reinterpret<uint8?>(u) + (u.nuvalue == 0 ? uint64(typeinfo offsetof < bindata > (type<Udata0>)) :
+    var _t0 = reinterpret<void?>(reinterpret<uint8?>(u) + (u.nuvalue == 0 ? uint64(typeinfo offsetof < bindata > (type<Udata0>)) :
             uint64(typeinfo offsetof < uv > (type<Udata>)) + uint64(typeinfo sizeof(type<UValue>)) * uint64(u.nuvalue)))
+    return _t0
 }
 
 [c_function]

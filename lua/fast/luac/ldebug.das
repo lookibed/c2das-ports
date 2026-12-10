@@ -625,7 +625,7 @@ def private findsetreg(var p : Proto?; var lastpc : int; reg : int) : int {
 // Find a "name" for the constant 'c'.
 [c_function]
 def private kname(var p : Proto?; index : int; var name : uint8 ??) : uint8? {
-    var kvalue : TValue? = addr(p.k[index])
+    var kvalue : TValue? = p.k + index
     if (ttisstring(kvalue)) {
         *name = addr(tsvalue(kvalue).contents[0])
         return cstr("constant")

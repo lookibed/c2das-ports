@@ -92,7 +92,7 @@ def private dumpConstants(var D : DumpState?; var f : Proto?) {
     let n : int = f.sizek
     dumpInt(D, n)
     for (i in range(n)) {
-        var o : TValue? = addr(f.k[i])
+        var o : TValue? = f.k + i
         let tt : int = withvariant(o.tt_)
         dumpByte(D, tt)
         c_switch(tt) {

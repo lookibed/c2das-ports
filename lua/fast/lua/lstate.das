@@ -274,14 +274,14 @@ def private init_registry(var L : lua_State?; var g : global_State?) {
     luaH_resize(L, registry, uint(LUA_RIDX_LAST), 0u)
     {
         // registry[LUA_RIDX_MAINTHREAD] = L
-        var io : TValue? = addr(registry._c_array[LUA_RIDX_MAINTHREAD - 1])
+        var io : TValue? = registry._c_array + (LUA_RIDX_MAINTHREAD - 1)
         var x_ : lua_State? = L
         io.value_.gc = addr(reinterpret<GCUnion?>(x_).gc)
         io.tt_ = uint8((LUA_TTHREAD | (0 << 4)) | BIT_ISCOLLECTABLE)
     }
     {
         // registry[LUA_RIDX_GLOBALS] = new table (table of globals)
-        var io : TValue? = addr(registry._c_array[LUA_RIDX_GLOBALS - 1])
+        var io : TValue? = registry._c_array + (LUA_RIDX_GLOBALS - 1)
         var x_ : Table? = luaH_new(L)
         io.value_.gc = addr(reinterpret<GCUnion?>(x_).gc)
         io.tt_ = uint8((LUA_TTABLE | (0 << 4)) | BIT_ISCOLLECTABLE)

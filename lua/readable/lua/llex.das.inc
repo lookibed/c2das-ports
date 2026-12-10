@@ -16,9 +16,10 @@ def private save(var ls : LexState?; c : int) {
         newsize = luaZ_sizebuffer(b) * 2ul
         luaZ_resizebuffer(ls.L, b, newsize)
     }
+    var _t1 = b.buffer
     let _t0 = b.n
     b.n++
-    b.buffer[_t0] = uint8(c)
+    _t1[_t0] = uint8(c)
 }
 
 def luaX_init(var L : lua_State?) {

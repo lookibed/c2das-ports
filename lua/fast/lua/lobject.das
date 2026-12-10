@@ -624,7 +624,8 @@ def private getbuff(var buff : BuffFS?; sz : int) : uint8? {
     if (sz > BUFVFS - buff.blen) {
         clearbuff(buff)
     }
-    return addr(buff.space[0]) + buff.blen
+    var _t0 = addr(buff.space[0]) + buff.blen
+    return _t0
 }
 
 // Add 'str' to the buffer. If string is larger than the buffer space,

@@ -502,7 +502,7 @@ def private changeage(var o; f; t) {
 
 // ltable.h:13: #define gnode(t,i) (&(t)->node[i])
 [c_macro, c_function]
-def private gnode(var t; i) : Node? => addr(t.node[i])
+def private gnode(var t; i) : Node? => t.node + i
 
 // lgc.c:122: #define gnodelast(h) gnode(h, cast_sizet(sizenode(h)))
 [c_macro]

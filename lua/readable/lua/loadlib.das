@@ -72,9 +72,10 @@ def private lua_insert(var L; idx) {
 [c_macro, c_function]
 def private luaL_addchar(var B; c) {
     let _t0 = B.n < B.size || luaL_prepbuffsize(B, 1ul) != null
+    var _t2 = B.b
     let _t1 = B.n
     B.n++
-    B.b[_t1] = uint8(c)
+    _t2[_t1] = uint8(c)
 }
 
 // lua.h:398: #define lua_tostring(L,i) lua_tolstring(L, (i), NULL)
@@ -168,18 +169,20 @@ def private setpath(var L : lua_State?; var fieldname : uint8?; var envname : ui
                 // add it
                 luaL_addlstring(addr(b), path, uint64(int64(dftmark - path)))
                 let _t0 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
+                var _t2 = addr(b).b
                 let _t1 = addr(b).n
                 addr(b).n++
-                addr(b).b[_t1] = *cstr(";")
+                _t2[_t1] = *cstr(";")
             }
             // add default
             luaL_addstring(addr(b), dft)
             // is there a suffix after ';;'?
             if (reinterpret<uint64>(dftmark) < reinterpret<uint64>(path + len + -(2))) {
-                let _t2 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
-                let _t3 = addr(b).n
+                let _t3 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
+                var _t5 = addr(b).b
+                let _t4 = addr(b).n
                 addr(b).n++
-                addr(b).b[_t3] = *cstr(";")
+                _t5[_t4] = *cstr(";")
                 luaL_addlstring(addr(b), dftmark + 2, uint64(int64((path + len + -(2)) - dftmark)))
             }
             luaL_pushresult(addr(b))

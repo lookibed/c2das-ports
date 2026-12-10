@@ -568,9 +568,10 @@ def private read_line(var L : lua_State?; var f : _IO_FILE?; chop : int) : int {
     if (chop == 0 && c == '\n') {
         // add ending newline to result
         let _t2 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
+        var _t4 = addr(b).b
         let _t3 = addr(b).n
         addr(b).n++
-        addr(b).b[_t3] = uint8(c)
+        _t4[_t3] = uint8(c)
     }
     // close buffer
     luaL_pushresult(addr(b))

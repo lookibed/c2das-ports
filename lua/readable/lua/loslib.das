@@ -224,7 +224,8 @@ def private checkoption(var L : lua_State?; var conv : uint8?; convlen : int64; 
             crt::memcpy(reinterpret<void?>(buff), reinterpret<void?>(conv), uint64(oplen))
             buff[oplen] = uint8('\0')
             // return next item
-            return conv + oplen
+            var _t0 = conv + oplen
+            return _t0
         }
         option += oplen
     }
@@ -276,11 +277,12 @@ def private os_date(var L : lua_State?) : int {
             // not a conversion specifier?
             if (*s != '%') {
                 let _t2 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
+                var _t4 = addr(b).b
                 let _t3 = addr(b).n
                 addr(b).n++
-                var _t4 = s
+                var _t5 = s
                 s++
-                addr(b).b[_t3] = *_t4
+                _t4[_t3] = *_t5
             } else {
                 var reslen : uint64
                 var buff : uint8? = luaL_prepbuffsize(addr(b), uint64(SIZETIMEFMT))

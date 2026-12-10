@@ -145,9 +145,10 @@ def private new_localvar(var ls : LexState?; var name : TString?) : int {
             typeinfo sizeof(type<Vardesc>),
             int(32767ul <= MAX_SIZET / uint64(typeinfo sizeof(type<Vardesc>)) ? 32767u : uint(MAX_SIZET / uint64(typeinfo sizeof(type<Vardesc>)))),
             cstr("local variables")))
-    let _t0 = dyd.actvar.n
+    var _t0 = dyd.actvar.arr
+    let _t1 = dyd.actvar.n
     dyd.actvar.n++
-    _c_var = addr(dyd.actvar.arr[_t0])
+    _c_var = _t0 + _t1
     // default
     _c_var.vd.kind = uint8(VDKREG)
     _c_var.vd.name = name
@@ -159,7 +160,8 @@ def private new_localvar(var ls : LexState?; var name : TString?) : int {
 // compiler indices.)
 [c_function]
 def private getlocalvardesc(var fs : FuncState?; vidx : int) : Vardesc? {
-    return addr(fs.ls.dyd.actvar.arr[fs.firstlocal + vidx])
+    var _t0 = fs.ls.dyd.actvar.arr + (fs.firstlocal + vidx)
+    return _t0
 }
 
 // Convert 'nvar', a compiler index level, to its corresponding
@@ -198,7 +200,8 @@ def private localdebuginfo(var fs : FuncState?; vidx : int) : LocVar? {
         return null
     } else {
         let idx : int = int(vd.vd.pidx)
-        return addr(fs.f.locvars[idx])
+        var _t0 = fs.f.locvars + idx
+        return _t0
     }
 }
 
@@ -234,7 +237,7 @@ def private check_readonly(var ls : LexState?; var e : expdesc?) {
         }
         case(expkind.VUPVAL) {
             {
-                var up : Upvaldesc? = addr(fs.f.upvalues[e.u.info])
+                var up : Upvaldesc? = fs.f.upvalues + e.u.info
                 if (int(up.kind) != VDKREG) {
                     varname = up.name
                 }
@@ -312,9 +315,11 @@ def private allocupvalue(var fs : FuncState?) : Upvaldesc? {
         oldsize++
         f.upvalues[_t0].name = null
     }
-    let _t1 = fs.nups
+    var _t1 = f.upvalues
+    let _t2 = fs.nups
     fs.nups = uint8(uint(fs.nups) + 1)
-    return addr(f.upvalues[int(_t1)])
+    var _t3 = _t1 + int(_t2)
+    return _t3
 }
 
 [c_function]
@@ -501,7 +506,7 @@ def private solvegoto(var ls : LexState?; g : int; var _c_label : Labeldesc?) {
     // list of gotos
     var gl : Labellist? = addr(ls.dyd.gt)
     // goto to be resolved
-    var gt : Labeldesc? = addr(gl.arr[g])
+    var gt : Labeldesc? = gl.arr + g
     // enter some scope?
     if (int(gt.nactvar) < int(_c_label.nactvar)) {
         jumpscopeerror(ls, gt)
@@ -522,7 +527,7 @@ def private findlabel(var ls : LexState?; var name : TString?) : Labeldesc? {
     var dyd : Dyndata? = ls.dyd
     // check labels in current function for a match
     for (i in range(ls.fs.firstlabel, dyd._c_label.n)) {
-        var lb : Labeldesc? = addr(dyd._c_label.arr[i])
+        var lb : Labeldesc? = dyd._c_label.arr + i
         // correct label?
         if (eqstr(lb.name, name)) {
             return lb
@@ -589,7 +594,7 @@ def private createlabel(var ls : LexState?; var name : TString?; line : int; las
         ll.arr[l].nactvar = fs.bl.nactvar
     }
     // need close?
-    if (solvegotos(ls, addr(ll.arr[l])) != 0) {
+    if (solvegotos(ls, ll.arr + l) != 0) {
         luaK_codeABCk(fs, OpCode.OP_CLOSE, luaY_nvarstack(fs), 0, 0, 0)
         return 1
     }
@@ -605,7 +610,7 @@ def private movegotosout(var fs : FuncState?; var bl : BlockCnt?) {
     // for each pending goto
     i = bl.firstgoto
     while (i < gl.n) {
-        var gt : Labeldesc? = addr(gl.arr[i])
+        var gt : Labeldesc? = gl.arr + i
         // leaving a variable scope?
         if (reglevel(fs, int(gt.nactvar)) > reglevel(fs, int(bl.nactvar))) {
             // jump may need a close
@@ -675,7 +680,7 @@ def private leaveblock(var fs : FuncState?) {
         // still pending gotos?
         if (bl.firstgoto < ls.dyd.gt.n) {
             // error
-            undefgoto(ls, addr(ls.dyd.gt.arr[bl.firstgoto]))
+            undefgoto(ls, ls.dyd.gt.arr + bl.firstgoto)
         }
     }
 }
@@ -700,10 +705,11 @@ def private addprototype(var ls : LexState?) : Proto? {
             f.p[_t0] = null
         }
     }
+    var _t2 = f.p
     let _t1 = fs.np
     fs.np++
     clp = luaF_newproto(L)
-    f.p[_t1] = clp
+    _t2[_t1] = clp
     luaC_objbarrier(L, f, clp)
     return clp
 }
@@ -1591,7 +1597,7 @@ def private exp1(var ls : LexState?) {
 // a back jump.
 [c_function]
 def private fixforjump(var fs : FuncState?; pc : int; dest : int; back : int) {
-    var jmp : uint? = addr(fs.f.code[pc])
+    var jmp : uint? = fs.f.code + pc
     var offset : int = dest - (pc + 1)
     if (back != 0) {
         offset = -offset
@@ -1936,7 +1942,7 @@ def private exprstat(var ls : LexState?) {
         if (!(v.v.k == expkind.VCALL)) {
             luaX_syntaxerror(ls, cstr("syntax error"))
         }
-        inst = addr(fs.f.code[addr(v.v).u.info])
+        inst = fs.f.code + addr(v.v).u.info
         // call statement uses no results
         *inst = (*inst & ~(~(~0u << uint(SIZE_C)) << uint(POS_C))) | ((1u << uint(POS_C)) & (~(~0u << uint(SIZE_C)) << uint(POS_C)))
     }

@@ -1315,7 +1315,7 @@ def luaV_execute(var L : lua_State?; var ci : CallInfo?) {
                             slot = null
                             _t4 = 0
                         } else {
-                            slot = n - uint64(1u) < uint64(hvalue(rb).alimit) ? reinterpret<TValue?>(addr(hvalue(rb)._c_array[n - 1ul])) : luaH_getint(hvalue(rb),
+                            slot = n - uint64(1u) < uint64(hvalue(rb).alimit) ? reinterpret<TValue?>(hvalue(rb)._c_array + (n - 1ul)) : luaH_getint(hvalue(rb),
                                     int64(n))
                             _t4 = int_of(!isempty(slot))
                         }
@@ -1358,7 +1358,8 @@ def luaV_execute(var L : lua_State?; var ci : CallInfo?) {
                         slot = null
                         _t7 = 0
                     } else {
-                        slot = uint64(c) - uint64(1u) < uint64(hvalue(rb).alimit) ? reinterpret<TValue?>(addr(hvalue(rb)._c_array[c - 1])) : luaH_getint(hvalue(rb),
+                        slot = uint64(c) - uint64(1u) < uint64(hvalue(rb).alimit) ? reinterpret<TValue?>(hvalue(rb)._c_array + (c -
+                                    1)) : luaH_getint(hvalue(rb),
                                 int64(c))
                         _t7 = int_of(!isempty(slot))
                     }
@@ -1468,7 +1469,8 @@ def luaV_execute(var L : lua_State?; var ci : CallInfo?) {
                             slot = null
                             _t10 = 0
                         } else {
-                            slot = n - uint64(1u) < uint64(hvalue(s2v(ra)).alimit) ? reinterpret<TValue?>(addr(hvalue(s2v(ra))._c_array[n - 1ul])) : luaH_getint(hvalue(s2v(ra)),
+                            slot = n - uint64(1u) < uint64(hvalue(s2v(ra)).alimit) ? reinterpret<TValue?>(hvalue(s2v(ra))._c_array + (n -
+                                        1ul)) : luaH_getint(hvalue(s2v(ra)),
                                     int64(n))
                             _t10 = int_of(!isempty(slot))
                         }
@@ -1517,7 +1519,8 @@ def luaV_execute(var L : lua_State?; var ci : CallInfo?) {
                         slot = null
                         _t13 = 0
                     } else {
-                        slot = uint64(c) - uint64(1u) < uint64(hvalue(s2v(ra)).alimit) ? reinterpret<TValue?>(addr(hvalue(s2v(ra))._c_array[c - 1])) : luaH_getint(hvalue(s2v(ra)),
+                        slot = uint64(c) - uint64(1u) < uint64(hvalue(s2v(ra)).alimit) ? reinterpret<TValue?>(hvalue(s2v(ra))._c_array + (c -
+                                    1)) : luaH_getint(hvalue(s2v(ra)),
                                 int64(c))
                         _t13 = int_of(!isempty(slot))
                     }
@@ -3605,7 +3608,7 @@ def luaV_execute(var L : lua_State?; var ci : CallInfo?) {
                     while (n > 0) {
                         var val : TValue? = s2v(ra + n)
                         {
-                            var io1 : TValue? = addr(h._c_array[last - 1u])
+                            var io1 : TValue? = h._c_array + (last - 1u)
                             var io2 : TValue? = val
                             io1.value_ = io2.value_
                             io1.tt_ = io2.tt_

@@ -48,7 +48,7 @@ let private LUA_VSHRSTR = LUA_TSTRING | (0 << 4)
 
 // ltable.h:13: #define gnode(t,i) (&(t)->node[i])
 [c_macro, c_function]
-def private gnode(var t; i) : Node? => addr(t.node[i])
+def private gnode(var t; i) : Node? => t.node + i
 
 // ltable.c:81: #define hashmod(t,n) (gnode(t, ((n) % ((sizenode(t)-1)|1))))
 [c_macro]
@@ -131,9 +131,11 @@ def private ispow2(x) => (x & x - 1u) == 0u
 def private hashint(var t : Table?; i : int64) : Node? {
     let ui : uint64 = uint64(i)
     if (ui <= uint64(2147483647u)) {
-        return hashmod(t, int(ui))
+        var _t0 = hashmod(t, int(ui))
+        return _t0
     } else {
-        return hashmod(t, ui)
+        var _t1 = hashmod(t, ui)
+        return _t1
     }
 }
 
@@ -171,43 +173,53 @@ def private mainpositionTV(var t : Table?; var key : TValue?) : Node? {
         case(19) {
             {
                 let n : double = fltvalue(key)
-                return addr(t.node[l_hashfloat(n) % (sizenode(t) - 1 | 1)])
+                var _t0 = t.node
+                var _t1 = _t0 + l_hashfloat(n) % (sizenode(t) - 1 | 1)
+                return _t1
             }
         }
         case(4) {
             {
                 var ts : TString? = gco2ts(key.value_.gc)
-                return hashstr(t, ts)
+                var _t2 = hashstr(t, ts)
+                return _t2
             }
         }
         case(20) {
             {
                 var ts : TString? = gco2ts(key.value_.gc)
-                return addr(t.node[int(luaS_hashlongstr(ts) & uint(sizenode(t) - 1))])
+                var _t3 = t.node
+                var _t4 = _t3 + int(luaS_hashlongstr(ts) & uint(sizenode(t) - 1))
+                return _t4
             }
         }
         case(1) {
-            return hashboolean(t, 0)
+            var _t5 = hashboolean(t, 0)
+            return _t5
         }
         case(17) {
-            return hashboolean(t, 1)
+            var _t6 = hashboolean(t, 1)
+            return _t6
         }
         case(2) {
             {
                 var p : void? = pvalue(key)
-                return addr(t.node[uint(uint64(intptr(p)) & uint64(2147483647u * 2u + 1u)) % uint((1 << int(t.lsizenode)) - 1 | 1)])
+                var _t7 = t.node + uint(uint64(intptr(p)) & uint64(2147483647u * 2u + 1u)) % uint((1 << int(t.lsizenode)) - 1 | 1)
+                return _t7
             }
         }
         case(22) {
             {
                 var f : function<(var a0 : lua_State?) : int> = fvalue(key)
-                return addr(t.node[uint(uint64(intptr(f)) & uint64(2147483647u * 2u + 1u)) % uint((1 << int(t.lsizenode)) - 1 | 1)])
+                var _t8 = t.node + uint(uint64(intptr(f)) & uint64(2147483647u * 2u + 1u)) % uint((1 << int(t.lsizenode)) - 1 | 1)
+                return _t8
             }
         }
         case(_) {
             {
                 var o : GCObject? = gcvalue(key)
-                return addr(t.node[uint(uint64(intptr(o)) & uint64(2147483647u * 2u + 1u)) % uint((1 << int(t.lsizenode)) - 1 | 1)])
+                var _t9 = t.node + uint(uint64(intptr(o)) & uint64(2147483647u * 2u + 1u)) % uint((1 << int(t.lsizenode)) - 1 | 1)
+                return _t9
             }
         }
     }
@@ -381,7 +393,7 @@ def luaH_next(var L : lua_State?; var t : Table?; var key : StackValue?) : int {
     // try first array part
     while (i < asize) {
         // a non-empty entry?
-        if (!isempty(addr(t._c_array[i]))) {
+        if (!isempty(t._c_array + i)) {
             {
                 var io : TValue? = s2v(key)
                 io.value_.i = int64(i + 1u)
@@ -389,7 +401,7 @@ def luaH_next(var L : lua_State?; var t : Table?; var key : StackValue?) : int {
             }
             {
                 var io1 : TValue? = s2v(key + 1)
-                var io2 : TValue? = addr(t._c_array[i])
+                var io2 : TValue? = t._c_array + i
                 io1.value_ = io2.value_
                 settt_(io1, io2.tt_)
             }
@@ -511,7 +523,7 @@ def private numusearray(var t : Table?; var nums : uint?) : uint {
         }
         // count elements in range (2^(lg - 1), 2^lg]
         while (i <= lim) {
-            if (!isempty(addr(t._c_array[i - 1u]))) {
+            if (!isempty(t._c_array + (i - 1u))) {
                 lc++
             }
             i++
@@ -537,7 +549,7 @@ def private numusehash(var t : Table?; var nums : uint?; var pna : uint?) : int 
         if (_t0 == 0) {
             break
         }
-        var n : Node? = addr(t.node[i])
+        var n : Node? = t.node + i
         if (!ttisnil(gval(n))) {
             if (keyisinteger(n)) {
                 ause += countint(keyival(n), nums)
@@ -646,8 +658,8 @@ def luaH_resize(var L : lua_State?; var t : Table?; newasize : uint; nhsize : ui
         exchangehashpart(t, addr(newt))
         // re-insert into the new hash the elements from vanishing slice
         for (i in urange(newasize, oldasize)) {
-            if (!isempty(addr(t._c_array[i]))) {
-                luaH_setint(L, t, int64(i + 1u), addr(t._c_array[i]))
+            if (!isempty(t._c_array + i)) {
+                luaH_setint(L, t, int64(i + 1u), t._c_array + i)
             }
         }
         // restore current size...
@@ -673,7 +685,7 @@ def luaH_resize(var L : lua_State?; var t : Table?; newasize : uint; nhsize : ui
     t.alimit = newasize
     // clear new slice of the array
     for (i in urange(oldasize, newasize)) {
-        addr(t._c_array[i]).tt_ = uint8(LUA_TNIL | (1 << 4))
+        (t._c_array + i).tt_ = uint8(LUA_TNIL | (1 << 4))
     }
     // re-insert elements from old hash part into new parts
     // 'newt' now has the old hash
@@ -869,12 +881,14 @@ def luaH_getint(var t : Table?; key : int64) : TValue? {
     let alimit : uint64 = uint64(t.alimit)
     // 'key' in [1, t->alimit]?
     if (uint64(key) - uint64(1u) < alimit) {
-        return addr(t._c_array[key - 1l])
+        var _t0 = t._c_array + (key - 1l)
+        return _t0
     } elif ((int(t.flags) & BITRAS) != 0 && (((uint64(key) - uint64(1u)) & ~(alimit - uint64(1u))) < alimit)) {
         // key still may be in the array part?
         // probably '#t' is here now
         t.alimit = uint(key)
-        return addr(t._c_array[key - 1l])
+        var _t1 = t._c_array + (key - 1l)
+        return _t1
     } else {
         // key is not in the array part; check the hash
         var n : Node? = hashint(t, key)
@@ -1057,7 +1071,7 @@ def private binsearch(var _c_array : TValue?; var i : uint; var j : uint) : uint
     // binary search
     while (j - i > 1u) {
         let m : uint = (i + j) / 2u
-        if (ttisnil(addr(_c_array[m - 1u]))) {
+        if (ttisnil(_c_array + (m - 1u))) {
             j = m
         } else {
             i = m
@@ -1097,9 +1111,9 @@ def private binsearch(var _c_array : TValue?; var i : uint; var j : uint) : uint
 def luaH_getn(var t : Table?) : uint64 {
     var limit : uint = t.alimit
     // (1)?
-    if (limit > 0u && isempty(addr(t._c_array[limit - 1u]))) {
+    if (limit > 0u && isempty(t._c_array + (limit - 1u))) {
         // there must be a boundary before 'limit'
-        if (limit >= 2u && !isempty(addr(t._c_array[limit - 2u]))) {
+        if (limit >= 2u && !isempty(t._c_array + (limit - 2u))) {
             // 'limit - 1' is a boundary; can it be a new limit?
             if (ispow2realasize(t) != 0 && !ispow2(limit - 1u)) {
                 t.alimit = limit - 1u
@@ -1124,14 +1138,14 @@ def luaH_getn(var t : Table?) : uint64 {
     if (!limitequalsasize(t)) {
         // 'limit' > 0 and array has more elements after 'limit'
         // 'limit + 1' is empty?
-        if (isempty(addr(t._c_array[limit]))) {
+        if (isempty(t._c_array + limit)) {
             // this is the boundary
             return uint64(limit)
         }
         // else, try last element in the array
         limit = luaH_realasize(t)
         // empty?
-        if (isempty(addr(t._c_array[limit - 1u]))) {
+        if (isempty(t._c_array + (limit - 1u))) {
             // there must be a boundary in the array after old limit,
             // and it must be a valid new limit
             let boundary : uint = binsearch(t._c_array, t.alimit, limit)

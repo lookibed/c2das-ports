@@ -209,10 +209,10 @@ def private loadConstants(var S : LoadState?; var f : Proto?) {
     f.k = reinterpret<TValue?>(luaM_malloc_(S.L, uint64(n) * uint64(typeinfo sizeof(type<TValue>)), 0))
     f.sizek = n
     for (i in range(n)) {
-        setnilvalue(addr(f.k[i]))
+        setnilvalue(f.k + i)
     }
     for (i in range(n)) {
-        var o : TValue? = addr(f.k[i])
+        var o : TValue? = f.k + i
         let t : int = int(loadByte(S))
         c_switch(t) {
             case(0) {

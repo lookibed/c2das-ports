@@ -146,7 +146,7 @@ def private changeage(var o; f; t) {
 
 // ltable.h:13: #define gnode(t,i) (&(t)->node[i])
 [c_macro, c_function]
-def private gnode(var t; i) : Node? => addr(t.node[i])
+def private gnode(var t; i) : Node? => t.node + i
 
 // lgc.c:122: #define gnodelast(h) gnode(h, cast_sizet(sizenode(h)))
 [c_macro]
@@ -680,15 +680,15 @@ def private traverseephemeron(var g : global_State?; var h : Table?; inv : int) 
     let nsize : uint = uint(sizenode(h))
     // traverse array part
     for (i in urange(asize)) {
-        if (iscollectable(addr(h._c_array[i])) != 0 && testbits(gcvalue(addr(h._c_array[i])).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
+        if (iscollectable(h._c_array + i) != 0 && testbits(gcvalue(h._c_array + i).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
             marked = 1
-            reallymarkobject(g, gcvalue(addr(h._c_array[i])))
+            reallymarkobject(g, gcvalue(h._c_array + i))
         }
     }
     // traverse hash part; if 'inv', traverse descending
     // (see 'convergeephemerons')
     for (i in urange(nsize)) {
-        var n : Node? = inv != 0 ? addr(h.node[nsize - 1u - i]) : gnode(h, i)
+        var n : Node? = inv != 0 ? h.node + (nsize - 1u - i) : gnode(h, i)
         // entry is empty?
         if (ttisnil(gval(n))) {
             // clear its key
@@ -736,8 +736,8 @@ def private traversestrongtable(var g : global_State?; var h : Table?) {
     // traverse array part
     for (i in urange(asize)) {
         let _t0 = g.mainthread
-        if (iscollectable(addr(h._c_array[i])) != 0 && testbits(gcvalue(addr(h._c_array[i])).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
-            reallymarkobject(g, gcvalue(addr(h._c_array[i])))
+        if (iscollectable(h._c_array + i) != 0 && testbits(gcvalue(h._c_array + i).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
+            reallymarkobject(g, gcvalue(h._c_array + i))
         }
     }
     // traverse hash part
@@ -837,8 +837,8 @@ def private traverseproto(var g : global_State?; var f : Proto?) : int {
     i = 0
     while (i < f.sizek) {
         let _t0 = g.mainthread
-        if (iscollectable(addr(f.k[i])) != 0 && testbits(gcvalue(addr(f.k[i])).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
-            reallymarkobject(g, gcvalue(addr(f.k[i])))
+        if (iscollectable(f.k + i) != 0 && testbits(gcvalue(f.k + i).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
+            reallymarkobject(g, gcvalue(f.k + i))
         }
         i++
     }
@@ -1086,7 +1086,7 @@ def private clearbyvalues(var g : global_State?; var l : GCObject?; var f : GCOb
         var limit : Node? = gnodelast(h)
         let asize : uint = luaH_realasize(h)
         for (i in urange(asize)) {
-            var o : TValue? = addr(h._c_array[i])
+            var o : TValue? = h._c_array + i
             // value was collected?
             if (iscleared(g, gcvalueN(o)) != 0) {
                 // remove entry
