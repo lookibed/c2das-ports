@@ -25,16 +25,17 @@ Each variant converts the same program under its own knobs (c2das-re's `ports/va
 | `strict_aliasing`     |     `false` |      `false` |
 | `forms_off`           |        `[]` |         `[]` |
 | Criteria total, %     |    88.8 (1) |      not yet |
-| x native, interpreter |      151.67 |        85.13 |
-| x native, JIT         |        1.81 |         1.38 |
-| x native, exe         |        1.56 |         1.35 |
-| x native, AOT         |        1.52 |         1.21 |
+| x native, interpreter |      146.89 |        84.39 |
+| x native, JIT         |        1.82 |         1.37 |
+| x native, exe         |        1.55 |         1.33 |
+| x native, AOT         |        1.50 |         1.21 |
 | das lines             |       30586 |        31750 |
 | `luaV_execute` lines  |        2572 |            6 |
 
-- `readable/` speed: bench-ab record `ports-2026-12-pia-db6cc23f`, the work time each run measured inside its process over the native build's (arm `lua-native`), median of 5 runs (interp 3), geometric mean over the workloads lua-fib, lua-nbody, lua-spectral-norm and lua-binary-trees, at c2das-re `99b37717e3d3` (2026-12-10) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12-pia -- bench-ab run --heavy-label ab-ports-2026-12-pia ports-2026-12-pia-db6cc23f/plan.json`, an exclusive run on a quiet machine; output may have changed since (the tree is converted at `8b6ce278843e`). In the same run the native build against itself measured 1.002 x native.
-- `fast/` speed: bench-ab record `ports-2026-12-pia-db6cc23f`, the work time each run measured inside its process over the native build's (arm `lua-native`), median of 5 runs (interp 3), geometric mean over the workloads lua-fib, lua-nbody, lua-spectral-norm and lua-binary-trees, at c2das-re `99b37717e3d3` (2026-12-10) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12-pia -- bench-ab run --heavy-label ab-ports-2026-12-pia ports-2026-12-pia-db6cc23f/plan.json`, an exclusive run on a quiet machine; output may have changed since (the tree is converted at `8b6ce278843e`). In the same run the native build against itself measured 1.002 x native. AOT: the same compiled code, relinked with only the placement of its code changed, ran at 1.11 and 1.13 x native in the same run.
+- `readable/` speed: bench-ab record `ports-2026-12-clang22-4bcdf27c`, the work time each run measured inside its process over the native build's (arm `lua-native`), median of 5 runs (interp 3), geometric mean over the workloads lua-fib, lua-nbody, lua-spectral-norm and lua-binary-trees, at c2das-re `8b6ce278843e` (2026-12-11) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12-clang22 -- bench-ab run --heavy-label ab-ports-2026-12-clang22 ports-2026-12-clang22-4bcdf27c/plan.json`, an exclusive run on a quiet machine; output may have changed since (the tree is converted at `fd668f09d52d`). In the same run the native build against itself measured 0.993 x native.
+- `fast/` speed: bench-ab record `ports-2026-12-clang22-4bcdf27c`, the work time each run measured inside its process over the native build's (arm `lua-native`), median of 5 runs (interp 3), geometric mean over the workloads lua-fib, lua-nbody, lua-spectral-norm and lua-binary-trees, at c2das-re `8b6ce278843e` (2026-12-11) on PC, `HEAVY_EXCL_REASON=deliverable:bench-ab heavy --exclusive --label ab-ports-2026-12-clang22 -- bench-ab run --heavy-label ab-ports-2026-12-clang22 ports-2026-12-clang22-4bcdf27c/plan.json`, an exclusive run on a quiet machine; output may have changed since (the tree is converted at `fd668f09d52d`). In the same run the native build against itself measured 0.993 x native. AOT: the same compiled code, relinked with only the placement of its code changed, ran at 1.11 and 1.13 x native in the same run.
 - `fast/`: Knob search of 2026-11-22 (batch 5), not this table's run: the set over readable on the same tier: interp 0.548, jit 0.792, exe 0.843, aot 0.824 (batch 5); a knob stays iff the set with it beats the set without it by more than the tier's band on at least one tier and the tiers where it is faster beyond the band outnumber those where it is slower beyond it (the lead's ruling of 2026-11-22, after batch 5's data), the band the largest per-workload spread (max-min over median) of the readable arm in the same batch, the rule for every program; jit_whole_program stays on (off measured 2.372 on the JIT); the test suite, the error checks and luac -o pass under interp and JIT
+- native reference: clang 22.1.8 (pinned), checked in the build log, since 2026-12-11. Earlier cells (bench-ab record `ports-2026-12-pia-db6cc23f`) used clang 18.1.8 - not comparable.
 - (1) not from a search of the variant: the row `lua/lua` of c2das-re's `metrics/criteria_linux.json`, the converter's default flags
 
 ## Files
@@ -54,7 +55,7 @@ Each variant converts the same program under its own knobs (c2das-re's `ports/va
 - Upstream: Lua 5.4.8
   - https://www.lua.org/ftp/lua-5.4.8.tar.gz (sha256 `4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae`)
   - https://www.lua.org/tests/lua-5.4.8-tests.tar.gz (sha256 `9581d5a7c39ffbf29b8ccde2709083c380f7bbddbd968dcb15712d2f2e33f4e5`)
-- Generated by c2das-re `v0.5.0-2041-g8b6ce278` (`8b6ce278843e9b34994a01a8109b19c6f2d80184`, committed 2026-12-11)
+- Generated by c2das-re `v0.5.0-2060-gfd668f09` (`fd668f09d52d0f30b852ee991c52d364a93682d4`, committed 2026-12-11)
 
 ## Running
 
