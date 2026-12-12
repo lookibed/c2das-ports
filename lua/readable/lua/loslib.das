@@ -277,12 +277,13 @@ def private os_date(var L : lua_State?) : int {
             // not a conversion specifier?
             if (*s != '%') {
                 let _t2 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
-                var _t4 = addr(b).b
-                let _t3 = addr(b).n
-                addr(b).n++
-                var _t5 = s
+                var _t3 = s
                 s++
-                _t4[_t3] = *_t5
+                let _t4 = *_t3
+                var _t6 = addr(b).b
+                let _t5 = addr(b).n
+                addr(b).n++
+                _t6[_t5] = _t4
             } else {
                 var reslen : uint64
                 var buff : uint8? = luaL_prepbuffsize(addr(b), uint64(SIZETIMEFMT))

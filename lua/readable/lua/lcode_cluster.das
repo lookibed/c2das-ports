@@ -385,7 +385,8 @@ def private luaM_reallocvchar(var L; var b; on;
 // lzio.h:39: #define luaZ_resizebuffer(L, buff, size) ((buff)->buffer = luaM_reallocvchar(L, (buff)->buffer, (buff)->buffsize, size), (buff)->buffsize = size)
 [c_macro, c_function]
 def private luaZ_resizebuffer(var L : lua_State?; var buff : Mbuffer?; size : int) {
-    buff.buffer = luaM_reallocvchar(L, buff.buffer, buff.buffsize, size)
+    var _t0 = luaM_reallocvchar(L, buff.buffer, buff.buffsize, size)
+    buff.buffer = _t0
     buff.buffsize = uint64(size)
 }
 

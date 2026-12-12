@@ -271,7 +271,8 @@ def private loadProtos(var S : LoadState?; var f : Proto?) {
         f.p[i] = null
     }
     for (i in range(n)) {
-        f.p[i] = luaF_newproto(S.L)
+        var _t0 = luaF_newproto(S.L)
+        f.p[i] = _t0
         if (isblack(f) != 0 && iswhite(f.p[i]) != 0) {
             luaC_barrier_(S.L, obj2gco(f), obj2gco(f.p[i]))
         }
@@ -298,9 +299,12 @@ def private loadUpvalues(var S : LoadState?; var f : Proto?) {
     }
     // following calls can raise errors
     for (i in range(n)) {
-        f.upvalues[i].instack = loadByte(S)
-        f.upvalues[i].idx = loadByte(S)
-        f.upvalues[i].kind = loadByte(S)
+        let _t0 = loadByte(S)
+        f.upvalues[i].instack = _t0
+        let _t1 = loadByte(S)
+        f.upvalues[i].idx = _t1
+        let _t2 = loadByte(S)
+        f.upvalues[i].kind = _t2
     }
 }
 
@@ -322,8 +326,10 @@ def private loadDebug(var S : LoadState?; var f : Proto?) {
     f.abslineinfo = reinterpret<AbsLineInfo?>(luaM_malloc_(S.L, uint64(n) * uint64(typeinfo sizeof(type<AbsLineInfo>)), 0))
     f.sizeabslineinfo = n
     for (i in range(n)) {
-        f.abslineinfo[i].pc = loadInt(S)
-        f.abslineinfo[i].line = loadInt(S)
+        let _t0 = loadInt(S)
+        f.abslineinfo[i].pc = _t0
+        let _t1 = loadInt(S)
+        f.abslineinfo[i].line = _t1
     }
     n = loadInt(S)
     if (uint64(typeinfo sizeof(type<int>)) >= uint64(typeinfo sizeof(type<uint64>)) && uint64(n) + 1ul > MAX_SIZET / uint64(typeinfo sizeof(type<LocVar>))) {
@@ -335,9 +341,12 @@ def private loadDebug(var S : LoadState?; var f : Proto?) {
         f.locvars[i].varname = null
     }
     for (i in range(n)) {
-        f.locvars[i].varname = loadStringN(S, f)
-        f.locvars[i].startpc = loadInt(S)
-        f.locvars[i].endpc = loadInt(S)
+        var _t2 = loadStringN(S, f)
+        f.locvars[i].varname = _t2
+        let _t3 = loadInt(S)
+        f.locvars[i].startpc = _t3
+        let _t4 = loadInt(S)
+        f.locvars[i].endpc = _t4
     }
     n = loadInt(S)
     // does it have debug information?
@@ -346,7 +355,8 @@ def private loadDebug(var S : LoadState?; var f : Proto?) {
         n = f.sizeupvalues
     }
     for (i in range(n)) {
-        f.upvalues[i].name = loadStringN(S, f)
+        var _t5 = loadStringN(S, f)
+        f.upvalues[i].name = _t5
     }
 }
 

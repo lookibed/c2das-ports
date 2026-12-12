@@ -1296,12 +1296,13 @@ def private str_gsub(var L : lua_State?) : int {
         } elif (reinterpret<uint64>(src) < reinterpret<uint64>(ms.src_end)) {
             // otherwise, skip one character
             let _t1 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
-            var _t3 = addr(b).b
-            let _t2 = addr(b).n
-            addr(b).n++
-            var _t4 = src
+            var _t2 = src
             src++
-            _t3[_t2] = *_t4
+            let _t3 = *_t2
+            var _t5 = addr(b).b
+            let _t4 = addr(b).n
+            addr(b).n++
+            _t5[_t4] = _t3
         } else {
             // end of subject
             break
@@ -1535,23 +1536,25 @@ def private str_format(var L : lua_State?) : int {
     while (reinterpret<uint64>(strfrmt) < reinterpret<uint64>(strfrmt_end)) {
         if (int(*strfrmt) != L_ESC) {
             let _t0 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
-            var _t2 = addr(b).b
-            let _t1 = addr(b).n
-            addr(b).n++
-            var _t3 = strfrmt
+            var _t1 = strfrmt
             strfrmt++
-            _t2[_t1] = *_t3
+            let _t2 = *_t1
+            var _t4 = addr(b).b
+            let _t3 = addr(b).n
+            addr(b).n++
+            _t4[_t3] = _t2
         } else {
             strfrmt++
             if (int(*strfrmt) == L_ESC) {
                 // %%
-                let _t4 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
-                var _t6 = addr(b).b
-                let _t5 = addr(b).n
-                addr(b).n++
-                var _t7 = strfrmt
+                let _t5 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
+                var _t6 = strfrmt
                 strfrmt++
-                _t6[_t5] = *_t7
+                let _t7 = *_t6
+                var _t9 = addr(b).b
+                let _t8 = addr(b).n
+                addr(b).n++
+                _t9[_t8] = _t7
             } else {
                 // format item
                 // to store the format ('%...')
@@ -1567,9 +1570,9 @@ def private str_format(var L : lua_State?) : int {
                     return luaL_argerror(L, arg, cstr("no value"))
                 }
                 strfrmt = getformat(L, strfrmt, addr(form[0]))
-                var _t8 = strfrmt
+                var _t10 = strfrmt
                 strfrmt++
-                var _cond = int(*_t8)
+                var _cond = int(*_t10)
                 var _goto = 0
                 while (true) {
                     label 2:  // re-dispatch
@@ -1666,7 +1669,7 @@ def private str_format(var L : lua_State?) : int {
                                 // keep entire string
                                 luaL_addvalue(addr(b))
                             } else {
-                                let _t9 = l == crt::strlen(s) || luaL_argerror(L, arg, cstr("string contains zeros")) != 0
+                                let _t11 = l == crt::strlen(s) || luaL_argerror(L, arg, cstr("string contains zeros")) != 0
                                 checkformat(L, addr(form[0]), cstr("-"), 1)
                                 if (crt::strchr(addr(form[0]), '.') == null && l >= 100ul) {
                                     // no precision and string is too long to be formatted

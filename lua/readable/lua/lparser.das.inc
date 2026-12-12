@@ -705,11 +705,12 @@ def private addprototype(var ls : LexState?) : Proto? {
             f.p[_t0] = null
         }
     }
-    var _t2 = f.p
-    let _t1 = fs.np
-    fs.np++
     clp = luaF_newproto(L)
-    _t2[_t1] = clp
+    var _t1 = clp
+    var _t3 = f.p
+    let _t2 = fs.np
+    fs.np++
+    _t3[_t2] = _t1
     luaC_objbarrier(L, f, clp)
     return clp
 }
@@ -2077,7 +2078,8 @@ def private statement(var ls : LexState?) {
         }
     }
     // free registers
-    ls.fs.freereg = uint8(luaY_nvarstack(ls.fs))
+    let _t0 = uint8(luaY_nvarstack(ls.fs))
+    ls.fs.freereg = _t0
     leavelevel(ls)
 }
 
@@ -2137,7 +2139,8 @@ def luaY_parser(var L : lua_State?; var z : Zio?; var buff : Mbuffer?; var dyd :
         luaC_barrier_(L, obj2gco(cl), obj2gco(cl.p))
     }
     // create and anchor TString
-    funcstate.f.source = luaS_new(L, name)
+    var _t0 = luaS_new(L, name)
+    funcstate.f.source = _t0
     if (isblack(funcstate.f) != 0 && iswhite(funcstate.f.source) != 0) {
         luaC_barrier_(L, obj2gco(funcstate.f), obj2gco(funcstate.f.source))
     }
