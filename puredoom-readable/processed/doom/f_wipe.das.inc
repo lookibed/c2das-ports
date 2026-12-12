@@ -77,7 +77,8 @@ def wipe_initMelt(width : int; height : int; ticks : int) : int {
     // setup initial column positions
     // (y<0 => not ready to scroll yet)
     y = reinterpret<int?>(Z_Malloc(int(uint64(width) * uint64(typeinfo sizeof(type<int>))), PU_STATIC, null))
-    y[0] = -(M_Random() % 16)
+    let _t0 = -(M_Random() % 16)
+    y[0] = _t0
     for (i in range(1, width)) {
         r = (M_Random() % 3) - 1
         y[i] = y[i - 1] + r
