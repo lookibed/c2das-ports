@@ -13811,7 +13811,8 @@ def CompileFunction(var io_function : M3Function?) : uint8? {
             }
         }
         o.slotFirstDynamicIndex = numRetSlots
-        o._c_function.numRetSlots = o.slotFirstDynamicIndex
+        let _t0 = o.slotFirstDynamicIndex
+        o._c_function.numRetSlots = _t0
         let numArgs : uint16 = GetFunctionNumArgs(o._c_function)
         // push the arg types to the type stack
         {
@@ -13828,7 +13829,8 @@ def CompileFunction(var io_function : M3Function?) : uint8? {
             }
         }
         o.slotFirstLocalIndex = o.slotFirstDynamicIndex
-        o._c_function.numRetAndArgSlots = o.slotFirstLocalIndex
+        let _t1 = o.slotFirstLocalIndex
+        o._c_function.numRetAndArgSlots = _t1
         o.slotMaxAllocatedIndexPlusOne = o._c_function.numRetAndArgSlots
         result = all_host__CompileLocals(o)
         if (result != null) {
@@ -16002,17 +16004,20 @@ def m3_CallVL(var i_function : M3Function?; var i_args : CVaCursor) : uint8? {
         while (i < uint(ftype.numArgs)) {
             c_switch(int(d_FuncArgType(ftype, i))) {
                 case(1) {
-                    *reinterpret<int?>(s) = int(va_i(i_args))
+                    let _t0 = int(va_i(i_args))
+                    *reinterpret<int?>(s) = _t0
                     s += 8
                     break
                 }
                 case(2) {
-                    *reinterpret<int64?>(s) = va_i(i_args)
+                    let _t1 = va_i(i_args)
+                    *reinterpret<int64?>(s) = _t1
                     s += 8
                     break
                 }
                 case(6, 7, 8) {
-                    *reinterpret<uint64?>(s) = uint64(va_i(i_args))
+                    let _t2 = uint64(va_i(i_args))
+                    *reinterpret<uint64?>(s) = _t2
                     s += 8
                     break
                 }
@@ -18671,9 +18676,10 @@ def private all_host__v_push_ctrl(var v : ValCtx?; op : uint16; var _c_type : M3
     if (int(v.ctrlTop) >= d_m3ValCtrlDepth) {
         return m3Err_functionStackOverflow
     }
-    let _t0 = v.ctrlTop
+    var _t0 = addr(v.ctrl[0])
+    let _t1 = v.ctrlTop
     v.ctrlTop = uint16(uint(v.ctrlTop) + 1)
-    var f : ValCtrlFrame? = addr(v.ctrl[0]) + end_index(int(_t0), 2000)
+    var f : ValCtrlFrame? = _t0 + end_index(int(_t1), 2000)
     f.opcode = op
     f._c_type = _c_type
     f.param_count = uint16(_c_type != null ? int(_c_type.numArgs) : 0)
@@ -20504,9 +20510,10 @@ def ValidateFunction(var i_function : M3Function?) : uint8? {
     {
         var i : uint16 = uint16(0)
         while (int(i) < int(numParams)) {
-            let _t0 = v.numLocals
+            let _t0 = all_host__BaseTypeOf(reinterpret<uint8?>(reinterpret<uint8?>(funcType) + 14)[int(funcType.numRets) + int(i)])
+            let _t1 = v.numLocals
             v.numLocals = uint16(uint(v.numLocals) + 1)
-            v.localTypes[int(_t0)] = all_host__BaseTypeOf(reinterpret<uint8?>(reinterpret<uint8?>(funcType) + 14)[int(funcType.numRets) + int(i)])
+            v.localTypes[int(_t1)] = _t0
             i = uint16(uint(i) + 1)
         }
     }
@@ -20527,9 +20534,9 @@ def ValidateFunction(var i_function : M3Function?) : uint8? {
             return m3Err_functionStackOverflow
         }
         for (c in urange(count)) {
-            let _t1 = v.numLocals
+            let _t2 = v.numLocals
             v.numLocals = uint16(uint(v.numLocals) + 1)
-            v.localTypes[int(_t1)] = normalized
+            v.localTypes[int(_t2)] = normalized
         }
     }
     // Push the function-level control frame
