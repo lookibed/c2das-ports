@@ -194,7 +194,8 @@ def private new_initializer(var ty : Type?; is_flexible : bool) : Initializer? {
         {
             var i : int = 0
             while (i < ty.array_len) {
-                init.children[i] = new_initializer(ty.base, 0 != 0)
+                var _t0 = new_initializer(ty.base, 0 != 0)
+                init.children[i] = _t0
                 i++
             }
         }
@@ -220,7 +221,8 @@ def private new_initializer(var ty : Type?; is_flexible : bool) : Initializer? {
                     child.is_flexible = 1 != 0
                     init.children[mem.idx] = child
                 } else {
-                    init.children[mem.idx] = new_initializer(mem.ty, 0 != 0)
+                    var _t1 = new_initializer(mem.ty, 0 != 0)
+                    init.children[mem.idx] = _t1
                 }
                 mem = mem.next
             }
@@ -843,7 +845,8 @@ def private string_initializer(var rest : Token ??; var tok : Token?; var init :
             {
                 var str : uint8? = tok.str
                 for (i in range(len)) {
-                    init.children[i].expr = new_num(int64(str[i]), tok)
+                    var _t0 = new_num(int64(str[i]), tok)
+                    init.children[i].expr = _t0
                 }
                 break
             }
@@ -852,7 +855,8 @@ def private string_initializer(var rest : Token ??; var tok : Token?; var init :
             {
                 var str : uint16? = reinterpret<uint16?>(tok.str)
                 for (i in range(len)) {
-                    init.children[i].expr = new_num(int64(str[i]), tok)
+                    var _t1 = new_num(int64(str[i]), tok)
+                    init.children[i].expr = _t1
                 }
                 break
             }
@@ -861,7 +865,8 @@ def private string_initializer(var rest : Token ??; var tok : Token?; var init :
             {
                 var str : uint? = reinterpret<uint?>(tok.str)
                 for (i in range(len)) {
-                    init.children[i].expr = new_num(int64(str[i]), tok)
+                    var _t2 = new_num(int64(str[i]), tok)
+                    init.children[i].expr = _t2
                 }
                 break
             }
@@ -2044,7 +2049,8 @@ def private to_assign(var binary : Node?) : Node? {
         var body : Node? = new_binary(NodeKind.ND_ASSIGN, new_var_node(_c_new, tok),
                 new_binary(binary.kind, new_var_node(old, tok), new_var_node(val, tok), tok), tok)
         loop.then = new_node(NodeKind.ND_BLOCK, tok)
-        loop.then.body = new_unary(NodeKind.ND_EXPR_STMT, body, tok)
+        var _t0 = new_unary(NodeKind.ND_EXPR_STMT, body, tok)
+        loop.then.body = _t0
         var cas : Node? = new_node(NodeKind.ND_CAS, tok)
         cas.cas_addr = new_var_node(_c_addr, tok)
         cas.cas_old = new_unary(NodeKind.ND_ADDR, new_var_node(old, tok), tok)
@@ -3160,9 +3166,11 @@ def private _c_function(var tok_in : Token?; var basety : Type?; var attr : VarA
     // [https://www.sigbus.info/n1570#6.4.2.2p1] "__func__" is
     // automatically defined as a local variable containing the
     // current function name.
-    push_scope(cstr("__func__"))._c_var = new_string_literal(fn.name, array_of(ty_char, int(crt::strlen(fn.name) + 1ul)))
+    var _t0 = new_string_literal(fn.name, array_of(ty_char, int(crt::strlen(fn.name) + 1ul)))
+    push_scope(cstr("__func__"))._c_var = _t0
     // [GNU] __FUNCTION__ is yet another name of __func__.
-    push_scope(cstr("__FUNCTION__"))._c_var = new_string_literal(fn.name, array_of(ty_char, int(crt::strlen(fn.name) + 1ul)))
+    var _t1 = new_string_literal(fn.name, array_of(ty_char, int(crt::strlen(fn.name) + 1ul)))
+    push_scope(cstr("__FUNCTION__"))._c_var = _t1
     fn.body = compound_stmt(addr(tok), tok)
     fn.locals = locals
     leave_scope()
