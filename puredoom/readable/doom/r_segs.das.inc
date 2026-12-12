@@ -282,17 +282,21 @@ def R_StoreWallRange(start : int; stop : int) {
     sineval = finesine[distangle >> uint(ANGLETOFINESHIFT)]
     rw_distance = FixedMul(hyp, sineval)
     rw_x = start
-    ds_p.x1 = rw_x
+    let _t0 = rw_x
+    ds_p.x1 = _t0
     ds_p.x2 = stop
     ds_p.curline = curline
     rw_stopx = stop + 1
     // calculate scale at both ends and step
     rw_scale = R_ScaleFromGlobalAngle(viewangle + xtoviewangle[start])
-    ds_p.scale1 = rw_scale
+    let _t1 = rw_scale
+    ds_p.scale1 = _t1
     if (stop > start) {
-        ds_p.scale2 = R_ScaleFromGlobalAngle(viewangle + xtoviewangle[stop])
+        let _t2 = R_ScaleFromGlobalAngle(viewangle + xtoviewangle[stop])
+        ds_p.scale2 = _t2
         rw_scalestep = (ds_p.scale2 - rw_scale) / (stop - start)
-        ds_p.scalestep = rw_scalestep
+        let _t3 = rw_scalestep
+        ds_p.scalestep = _t3
     } else {
         // UNUSED: try to fix the stretched line bug
         ds_p.scale2 = ds_p.scale1
@@ -329,7 +333,8 @@ def R_StoreWallRange(start : int; stop : int) {
     } else {
         // two sided line
         ds_p.sprbottomclip = null
-        ds_p.sprtopclip = ds_p.sprbottomclip
+        var _t4 = ds_p.sprbottomclip
+        ds_p.sprtopclip = _t4
         ds_p.silhouette = 0
         if (frontsector.floorheight > backsector.floorheight) {
             ds_p.silhouette = SIL_BOTTOM
@@ -411,7 +416,8 @@ def R_StoreWallRange(start : int; stop : int) {
             // masked midtexture
             maskedtexture = doom_boolean._c_true
             maskedtexturecol = lastopening - rw_x
-            ds_p.maskedtexturecol = maskedtexturecol
+            var _t5 = maskedtexturecol
+            ds_p.maskedtexturecol = _t5
             lastopening += rw_stopx - rw_x
         }
     }

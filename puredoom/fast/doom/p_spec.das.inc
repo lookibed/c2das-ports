@@ -54,14 +54,18 @@ def P_InitPicAnims {
                 if (R_CheckTextureNumForName(addr(animdefs[i].startname[0])) == -1) {
                     continue
                 }
-                lastanim.picnum = R_TextureNumForName(addr(animdefs[i].endname[0]))
-                lastanim.basepic = R_TextureNumForName(addr(animdefs[i].startname[0]))
+                let _t0 = R_TextureNumForName(addr(animdefs[i].endname[0]))
+                lastanim.picnum = _t0
+                let _t1 = R_TextureNumForName(addr(animdefs[i].startname[0]))
+                lastanim.basepic = _t1
             } else {
                 if (W_CheckNumForName(addr(animdefs[i].startname[0])) == -1) {
                     continue
                 }
-                lastanim.picnum = R_FlatNumForName(addr(animdefs[i].endname[0]))
-                lastanim.basepic = R_FlatNumForName(addr(animdefs[i].startname[0]))
+                let _t2 = R_FlatNumForName(addr(animdefs[i].endname[0]))
+                lastanim.picnum = _t2
+                let _t3 = R_FlatNumForName(addr(animdefs[i].startname[0]))
+                lastanim.basepic = _t3
             }
             lastanim.istexture = animdefs[i].istexture
             lastanim.numpics = lastanim.picnum - lastanim.basepic + 1

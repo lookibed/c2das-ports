@@ -205,8 +205,8 @@ def R_InitSpriteDefs(var namelist : uint8 ??) {
             }
             // allocate space for the frames present and copy sprtemp to it
             sprites[i].numframes = maxframe
-            sprites[i].spriteframes = reinterpret<spriteframe_t?>(Z_Malloc(int(uint64(maxframe) * uint64(typeinfo sizeof(type<spriteframe_t>))), PU_STATIC,
-                    null))
+            var _t0 = reinterpret<spriteframe_t?>(Z_Malloc(int(uint64(maxframe) * uint64(typeinfo sizeof(type<spriteframe_t>))), PU_STATIC, null))
+            sprites[i].spriteframes = _t0
             doom_memcpy(reinterpret<void?>(sprites[i].spriteframes), reinterpret<void?>(addr(sprtemp[0])),
                     int(uint64(maxframe) * uint64(typeinfo sizeof(type<spriteframe_t>))))
         } finally {

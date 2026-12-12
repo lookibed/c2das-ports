@@ -191,8 +191,10 @@ def PIT_CheckThing(var thing : mobj_s?) : doom_boolean {
         P_DamageMobj(thing, tmthing, tmthing, damage)
         tmthing.flags &= ~int(mobjflag_t.MF_SKULLFLY)
         tmthing.momz = 0
-        tmthing.momy = tmthing.momz
-        tmthing.momx = tmthing.momy
+        let _t0 = tmthing.momz
+        tmthing.momy = _t0
+        let _t1 = tmthing.momy
+        tmthing.momx = _t1
         P_SetMobjState(tmthing, enum_from_int(type<statenum_t>, tmthing.info.spawnstate))
         // stop moving
         return doom_boolean._c_false

@@ -649,11 +649,13 @@ def G_PlayerReborn(player : int) {
     players[player].secretcount = secretcount
     // don't do anything immediately
     p.attackdown = int(doom_boolean._c_true)
-    p.usedown = p.attackdown
+    let _t0 = p.attackdown
+    p.usedown = _t0
     p.playerstate = playerstate_t.PST_LIVE
     p.health = MAXHEALTH
     p.pendingweapon = weapontype_t.wp_pistol
-    p.readyweapon = p.pendingweapon
+    let _t1 = p.pendingweapon
+    p.readyweapon = _t1
     p.weaponowned[int(weapontype_t.wp_fist)] = doom_boolean._c_true
     p.weaponowned[int(weapontype_t.wp_pistol)] = doom_boolean._c_true
     p.ammo[int(ammotype_t.am_clip)] = 50

@@ -859,7 +859,8 @@ def PIT_VileCheck(var thing : mobj_s?) : doom_boolean {
     }
     corpsehit = thing
     corpsehit.momy = 0
-    corpsehit.momx = corpsehit.momy
+    let _t0 = corpsehit.momy
+    corpsehit.momx = _t0
     corpsehit.height <<= 2
     check = P_CheckPosition(corpsehit, corpsehit.x, corpsehit.y)
     corpsehit.height >>= 2

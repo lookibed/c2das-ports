@@ -527,9 +527,10 @@ def R_InitTextures {
             I_Error(cstr("Error: R_InitTextures: bad texture directory"))
         }
         mtexture = reinterpret<uint8?>(reinterpret<uint8?>(maptex) + offset)
-        textures[i] = reinterpret<texture_t?>(Z_Malloc(int(uint64(typeinfo sizeof(type<texture_t>)) + uint64(typeinfo sizeof(type<texpatch_t>)) *
+        var _t0 = reinterpret<texture_t?>(Z_Malloc(int(uint64(typeinfo sizeof(type<texture_t>)) + uint64(typeinfo sizeof(type<texpatch_t>)) *
                     uint64(int(read_maptexture_t_patchcount(mtexture, 0)) - 1)),
                 PU_STATIC, null))
+        textures[i] = _t0
         texture = textures[i]
         texture.width = read_maptexture_t_width(mtexture, 0)
         texture.height = read_maptexture_t_height(mtexture, 0)
@@ -553,8 +554,10 @@ def R_InitTextures {
             mpatch += 10
             patch++
         }
-        texturecolumnlump[i] = reinterpret<int16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<int16>))), PU_STATIC, null))
-        texturecolumnofs[i] = reinterpret<uint16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<uint16>))), PU_STATIC, null))
+        var _t1 = reinterpret<int16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<int16>))), PU_STATIC, null))
+        texturecolumnlump[i] = _t1
+        var _t2 = reinterpret<uint16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<uint16>))), PU_STATIC, null))
+        texturecolumnofs[i] = _t2
         j = 1
         while (j * 2 <= int(texture.width)) {
             j <<= 1

@@ -241,8 +241,10 @@ def R_InitTranslationTables {
         } else {
             // Keep all other colors as is.
             translationtables[i + 512] = uint8(i)
-            translationtables[i + 256] = translationtables[i + 512]
-            translationtables[i] = translationtables[i + 256]
+            let _t0 = translationtables[i + 512]
+            translationtables[i + 256] = _t0
+            let _t1 = translationtables[i + 256]
+            translationtables[i] = _t1
         }
     }
 }

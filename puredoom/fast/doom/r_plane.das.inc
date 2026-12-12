@@ -55,11 +55,14 @@ def R_MapPlane(y : int; x1 : int; x2 : int) {
     }
     if (planeheight != cachedheight[y]) {
         cachedheight[y] = planeheight
-        cacheddistance[y] = FixedMul(planeheight, yslope[y])
+        let _t0 = FixedMul(planeheight, yslope[y])
+        cacheddistance[y] = _t0
         distance = cacheddistance[y]
-        cachedxstep[y] = FixedMul(distance, basexscale)
+        let _t1 = FixedMul(distance, basexscale)
+        cachedxstep[y] = _t1
         ds_xstep = cachedxstep[y]
-        cachedystep[y] = FixedMul(distance, baseyscale)
+        let _t2 = FixedMul(distance, baseyscale)
+        cachedystep[y] = _t2
         ds_ystep = cachedystep[y]
     } else {
         distance = cacheddistance[y]

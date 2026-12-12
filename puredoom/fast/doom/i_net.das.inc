@@ -73,7 +73,8 @@ def I_InitNetwork {
         netgame = doom_boolean._c_false
         doomcom.id = DOOMCOM_ID
         doomcom.numnodes = int16(1)
-        doomcom.numplayers = doomcom.numnodes
+        let _t0 = doomcom.numnodes
+        doomcom.numplayers = _t0
         doomcom.deathmatch = int16(doom_boolean._c_false)
         doomcom.consoleplayer = int16(0)
         return

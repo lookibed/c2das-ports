@@ -6,8 +6,10 @@ var onground : doom_boolean
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def P_Thrust(var player : player_s?; var angle : uint; move : int) {
     angle >>= uint(ANGLETOFINESHIFT)
-    player.mo.momx += FixedMul(move, finecosine[angle])
-    player.mo.momy += FixedMul(move, finesine[angle])
+    let _t0 = FixedMul(move, finecosine[angle])
+    player.mo.momx += _t0
+    let _t1 = FixedMul(move, finesine[angle])
+    player.mo.momy += _t1
 }
 
 // P_CalcHeight

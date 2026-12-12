@@ -995,7 +995,8 @@ def WI_loadData {
                 doom_concat(addr(name[0]), cstr("0"))
             }
             doom_concat(addr(name[0]), doom_itoa(i, 10))
-            lnames[i] = reinterpret<uint8?>(W_CacheLumpName(addr(name[0]), PU_STATIC))
+            var _t0 = reinterpret<uint8?>(W_CacheLumpName(addr(name[0]), PU_STATIC))
+            lnames[i] = _t0
             i++
         }
     } else {
@@ -1005,7 +1006,8 @@ def WI_loadData {
             doom_strcpy(addr(name[0]), cstr("WILV"))
             doom_concat(addr(name[0]), doom_itoa(wbs.epsd, 10))
             doom_concat(addr(name[0]), doom_itoa(i1, 10))
-            lnames[i1] = reinterpret<uint8?>(W_CacheLumpName(addr(name[0]), PU_STATIC))
+            var _t1 = reinterpret<uint8?>(W_CacheLumpName(addr(name[0]), PU_STATIC))
+            lnames[i1] = _t1
         }
         // you are here
         yah[0] = reinterpret<uint8?>(W_CacheLumpName(cstr("WIURH0"), PU_STATIC))

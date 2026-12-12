@@ -894,7 +894,8 @@ def AM_drawWalls {
 def AM_rotate(var x : int?; var y : int?; a : uint) {
     var tmpx : int
     tmpx = FixedMul(*x, finecosine[a >> uint(ANGLETOFINESHIFT)]) - FixedMul(*y, finesine[a >> uint(ANGLETOFINESHIFT)])
-    *y = FixedMul(*x, finesine[a >> uint(ANGLETOFINESHIFT)]) + FixedMul(*y, finecosine[a >> uint(ANGLETOFINESHIFT)])
+    let _t0 = FixedMul(*x, finesine[a >> uint(ANGLETOFINESHIFT)]) + FixedMul(*y, finecosine[a >> uint(ANGLETOFINESHIFT)])
+    *y = _t0
     *x = tmpx
 }
 

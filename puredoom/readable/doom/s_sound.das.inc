@@ -186,7 +186,8 @@ def S_StartSoundAtVolume(var origin_p : void?; sfx_id : int; volume_in : int) {
     }
     // Assigns the handle to one of the channels in the
     // mix/output buffer.
-    channels_s_sound[cnum].handle = I_StartSound(sfx_id, volume, sep, pitch, priority)
+    let _t1 = I_StartSound(sfx_id, volume, sep, pitch, priority)
+    channels_s_sound[cnum].handle = _t1
 }
 
 def S_StartSound(var origin : void?; sfx_id : int) {
