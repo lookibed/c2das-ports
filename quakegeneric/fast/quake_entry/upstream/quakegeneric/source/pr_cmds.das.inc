@@ -661,7 +661,8 @@ def PF_localcmd {
 def PF_cvar {
     var str : uint8?
     str = G_STRING(OFS_PARM0)
-    pr_globals[OFS_RETURN] = Cvar_VariableValue(str)
+    let _t0 = Cvar_VariableValue(str)
+    pr_globals[OFS_RETURN] = _t0
 }
 
 // =================
@@ -746,7 +747,8 @@ def PF_ftos {
 def PF_fabs {
     var v : float
     v = G_FLOAT(OFS_PARM0)
-    pr_globals[OFS_RETURN] = float(math::abs(double(v)))
+    let _t0 = float(math::abs(double(v)))
+    pr_globals[OFS_RETURN] = _t0
 }
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
@@ -914,7 +916,8 @@ def PF_walkmove {
     // save program state, because SV_movestep may call other progs
     oldf = pr_xfunction
     oldself = pr_global_struct.self
-    pr_globals[OFS_RETURN] = float(uint(SV_movestep(ent, addr(move[0]), qboolean._c_true)))
+    let _t0 = float(uint(SV_movestep(ent, addr(move[0]), qboolean._c_true)))
+    pr_globals[OFS_RETURN] = _t0
     // restore program state
     pr_xfunction = oldf
     pr_global_struct.self = oldself
@@ -992,12 +995,14 @@ def PF_rint {
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def PF_floor {
-    pr_globals[OFS_RETURN] = float(math::floor(double(G_FLOAT(OFS_PARM0))))
+    let _t0 = float(math::floor(double(G_FLOAT(OFS_PARM0))))
+    pr_globals[OFS_RETURN] = _t0
 }
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def PF_ceil {
-    pr_globals[OFS_RETURN] = float(math::ceil(double(G_FLOAT(OFS_PARM0))))
+    let _t0 = float(math::ceil(double(G_FLOAT(OFS_PARM0))))
+    pr_globals[OFS_RETURN] = _t0
 }
 
 // =============
@@ -1007,7 +1012,8 @@ def PF_ceil {
 def PF_checkbottom {
     var ent : edict_s?
     ent = G_EDICT(OFS_PARM0)
-    pr_globals[OFS_RETURN] = float(uint(SV_CheckBottom(ent)))
+    let _t0 = float(uint(SV_CheckBottom(ent)))
+    pr_globals[OFS_RETURN] = _t0
 }
 
 // =============
@@ -1017,7 +1023,8 @@ def PF_checkbottom {
 def PF_pointcontents {
     var v : float?
     v = G_VECTOR(OFS_PARM0)
-    pr_globals[OFS_RETURN] = float(SV_PointContents(v))
+    let _t0 = float(SV_PointContents(v))
+    pr_globals[OFS_RETURN] = _t0
 }
 
 // =============

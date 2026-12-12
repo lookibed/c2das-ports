@@ -152,7 +152,8 @@ def SV_CreateAreaNode(depth : int; var mins : float?; var maxs : float?) : arean
     VectorCopy(maxs, maxs1)
     VectorCopy(maxs, maxs2)
     mins2[anode.axis] = anode.dist
-    maxs1[anode.axis] = mins2[anode.axis]
+    let _t0 = mins2[anode.axis]
+    maxs1[anode.axis] = _t0
     anode.children[0] = SV_CreateAreaNode(depth + 1, addr(mins2[0]), addr(maxs2[0]))
     anode.children[1] = SV_CreateAreaNode(depth + 1, addr(mins1[0]), addr(maxs1[0]))
     return anode

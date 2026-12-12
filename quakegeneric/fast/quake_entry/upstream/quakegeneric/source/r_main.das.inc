@@ -117,7 +117,8 @@ def R_InitTextures {
                 uint64(2 * 2)),
             cstr("notexture")))
     r_notexture_mip.height = 16u
-    r_notexture_mip.width = r_notexture_mip.height
+    let _t0 = r_notexture_mip.height
+    r_notexture_mip.width = _t0
     r_notexture_mip.offsets[0] = uint(uint64(typeinfo sizeof(type<texture_s>)))
     r_notexture_mip.offsets[1] = r_notexture_mip.offsets[0] + uint(16 * 16)
     r_notexture_mip.offsets[2] = r_notexture_mip.offsets[1] + uint(8 * 8)
@@ -129,13 +130,13 @@ def R_InitTextures {
             x = 0
             while (x < (16 >> m)) {
                 if ((int_of(y < (8 >> m)) ^ int_of(x < (8 >> m))) != 0) {
-                    var _t0 = dest
-                    dest++
-                    *_t0 = 0u8
-                } else {
                     var _t1 = dest
                     dest++
-                    *_t1 = 255u8
+                    *_t1 = 0u8
+                } else {
+                    var _t2 = dest
+                    dest++
+                    *_t2 = 255u8
                 }
                 x++
             }

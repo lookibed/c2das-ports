@@ -387,16 +387,24 @@ def CL_BaseMove(var cmd : usercmd_t?) {
     CL_AdjustAngles()
     Q_memset(reinterpret<void?>(cmd), 0, typeinfo sizeof(type<usercmd_t>))
     if ((in_strafe.state & 1) != 0) {
-        cmd.sidemove += cl_sidespeed.value * CL_KeyState(addr(in_right))
-        cmd.sidemove -= cl_sidespeed.value * CL_KeyState(addr(in_left))
+        let _t0 = cl_sidespeed.value * CL_KeyState(addr(in_right))
+        cmd.sidemove += _t0
+        let _t1 = cl_sidespeed.value * CL_KeyState(addr(in_left))
+        cmd.sidemove -= _t1
     }
-    cmd.sidemove += cl_sidespeed.value * CL_KeyState(addr(in_moveright))
-    cmd.sidemove -= cl_sidespeed.value * CL_KeyState(addr(in_moveleft))
-    cmd.upmove += cl_upspeed.value * CL_KeyState(addr(in_up))
-    cmd.upmove -= cl_upspeed.value * CL_KeyState(addr(in_down))
+    let _t2 = cl_sidespeed.value * CL_KeyState(addr(in_moveright))
+    cmd.sidemove += _t2
+    let _t3 = cl_sidespeed.value * CL_KeyState(addr(in_moveleft))
+    cmd.sidemove -= _t3
+    let _t4 = cl_upspeed.value * CL_KeyState(addr(in_up))
+    cmd.upmove += _t4
+    let _t5 = cl_upspeed.value * CL_KeyState(addr(in_down))
+    cmd.upmove -= _t5
     if ((in_klook.state & 1) == 0) {
-        cmd.forwardmove += cl_forwardspeed.value * CL_KeyState(addr(in_forward))
-        cmd.forwardmove -= cl_backspeed.value * CL_KeyState(addr(in_back))
+        let _t6 = cl_forwardspeed.value * CL_KeyState(addr(in_forward))
+        cmd.forwardmove += _t6
+        let _t7 = cl_backspeed.value * CL_KeyState(addr(in_back))
+        cmd.forwardmove -= _t7
     }
     // adjust for speed key
     if ((in_speed.state & 1) != 0) {

@@ -445,7 +445,8 @@ def R_GenerateSpans {
     r_bmodelactive = 0
     // clear active surfaces to just the background surface
     surfaces[1].prev = surfaces + 1
-    surfaces[1].next = surfaces[1].prev
+    var _t0 = surfaces[1].prev
+    surfaces[1].next = _t0
     surfaces[1].last_u = edge_head_u_shift20
     // generate spans
     edge = edge_head.next
@@ -476,7 +477,8 @@ def R_GenerateSpansBackward {
     r_bmodelactive = 0
     // clear active surfaces to just the background surface
     surfaces[1].prev = surfaces + 1
-    surfaces[1].next = surfaces[1].prev
+    var _t0 = surfaces[1].prev
+    surfaces[1].next = _t0
     surfaces[1].last_u = edge_head_u_shift20
     // generate spans
     edge = edge_head.next

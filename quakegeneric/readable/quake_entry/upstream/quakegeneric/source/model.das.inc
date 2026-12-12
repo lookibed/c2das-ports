@@ -276,7 +276,8 @@ def Mod_LoadTextures(var l : lump_t?) {
     m = reinterpret<dmiptexlump_t?>(mod_base + l.fileofs)
     m.nummiptex = invoke(LittleLong, m.nummiptex)
     loadmodel.numtextures = m.nummiptex
-    loadmodel.textures = reinterpret<texture_s ??>(Hunk_AllocName(int(uint64(m.nummiptex) * uint64(typeinfo sizeof(type<texture_s?>))), addr(loadname[0])))
+    var _t0 = reinterpret<texture_s ??>(Hunk_AllocName(int(uint64(m.nummiptex) * uint64(typeinfo sizeof(type<texture_s?>))), addr(loadname[0])))
+    loadmodel.textures = _t0
     i = 0
     while (i < m.nummiptex) {
         {
@@ -423,7 +424,8 @@ def Mod_LoadLighting(var l : lump_t?) {
         loadmodel.lightdata = null
         return
     }
-    loadmodel.lightdata = reinterpret<uint8?>(Hunk_AllocName(l.filelen, addr(loadname[0])))
+    var _t0 = reinterpret<uint8?>(Hunk_AllocName(l.filelen, addr(loadname[0])))
+    loadmodel.lightdata = _t0
     crt::memcpy(reinterpret<void?>(loadmodel.lightdata), reinterpret<void?>(mod_base + l.fileofs), uint64(l.filelen))
 }
 
@@ -436,7 +438,8 @@ def Mod_LoadVisibility(var l : lump_t?) {
         loadmodel.visdata = null
         return
     }
-    loadmodel.visdata = reinterpret<uint8?>(Hunk_AllocName(l.filelen, addr(loadname[0])))
+    var _t0 = reinterpret<uint8?>(Hunk_AllocName(l.filelen, addr(loadname[0])))
+    loadmodel.visdata = _t0
     crt::memcpy(reinterpret<void?>(loadmodel.visdata), reinterpret<void?>(mod_base + l.fileofs), uint64(l.filelen))
 }
 
@@ -449,7 +452,8 @@ def Mod_LoadEntities(var l : lump_t?) {
         loadmodel.entities = null
         return
     }
-    loadmodel.entities = reinterpret<uint8?>(Hunk_AllocName(l.filelen, addr(loadname[0])))
+    var _t0 = reinterpret<uint8?>(Hunk_AllocName(l.filelen, addr(loadname[0])))
+    loadmodel.entities = _t0
     crt::memcpy(reinterpret<void?>(loadmodel.entities), reinterpret<void?>(mod_base + l.fileofs), uint64(l.filelen))
 }
 
@@ -1248,32 +1252,43 @@ def Mod_LoadAliasModel(var mod : model_s?; var buffer : void?) {
     // mod->cache.data = pheader;
     mod.flags = invoke(LittleLong, pinmodel.flags)
     // endian-adjust and copy the data, starting with the alias model header
-    pmodel.boundingradius = invoke(LittleFloat, pinmodel.boundingradius)
-    pmodel.numskins = invoke(LittleLong, pinmodel.numskins)
-    pmodel.skinwidth = invoke(LittleLong, pinmodel.skinwidth)
-    pmodel.skinheight = invoke(LittleLong, pinmodel.skinheight)
+    let _t1 = invoke(LittleFloat, pinmodel.boundingradius)
+    pmodel.boundingradius = _t1
+    let _t2 = invoke(LittleLong, pinmodel.numskins)
+    pmodel.numskins = _t2
+    let _t3 = invoke(LittleLong, pinmodel.skinwidth)
+    pmodel.skinwidth = _t3
+    let _t4 = invoke(LittleLong, pinmodel.skinheight)
+    pmodel.skinheight = _t4
     if (pmodel.skinheight > MAX_LBM_HEIGHT) {
         Sys_Error`va(cstr("model %s has a skin taller than %d"), (addr(mod.name[0]), MAX_LBM_HEIGHT))
     }
-    pmodel.numverts = invoke(LittleLong, pinmodel.numverts)
+    let _t5 = invoke(LittleLong, pinmodel.numverts)
+    pmodel.numverts = _t5
     if (pmodel.numverts <= 0) {
         Sys_Error`va(cstr("model %s has no vertices"), (addr(mod.name[0]),))
     }
     if (pmodel.numverts > MAXALIASVERTS) {
         Sys_Error`va(cstr("model %s has too many vertices"), (addr(mod.name[0]),))
     }
-    pmodel.numtris = invoke(LittleLong, pinmodel.numtris)
+    let _t6 = invoke(LittleLong, pinmodel.numtris)
+    pmodel.numtris = _t6
     if (pmodel.numtris <= 0) {
         Sys_Error`va(cstr("model %s has no triangles"), (addr(mod.name[0]),))
     }
-    pmodel.numframes = invoke(LittleLong, pinmodel.numframes)
-    pmodel.size = float(double(invoke(LittleFloat, pinmodel.size)) * ALIAS_BASE_SIZE_RATIO)
+    let _t7 = invoke(LittleLong, pinmodel.numframes)
+    pmodel.numframes = _t7
+    let _t8 = float(double(invoke(LittleFloat, pinmodel.size)) * ALIAS_BASE_SIZE_RATIO)
+    pmodel.size = _t8
     mod.synctype = enum_from_int(type<synctype_t>, invoke(LittleLong, int(pinmodel.synctype)))
     mod.numframes = pmodel.numframes
     for (i1 in range(3)) {
-        pmodel.scale[i1] = invoke(LittleFloat, pinmodel.scale[i1])
-        pmodel.scale_origin[i1] = invoke(LittleFloat, pinmodel.scale_origin[i1])
-        pmodel.eyeposition[i1] = invoke(LittleFloat, pinmodel.eyeposition[i1])
+        let _t9 = invoke(LittleFloat, pinmodel.scale[i1])
+        pmodel.scale[i1] = _t9
+        let _t10 = invoke(LittleFloat, pinmodel.scale_origin[i1])
+        pmodel.scale_origin[i1] = _t10
+        let _t11 = invoke(LittleFloat, pinmodel.eyeposition[i1])
+        pmodel.eyeposition[i1] = _t11
     }
     numskins = pmodel.numskins
     numframes = pmodel.numframes

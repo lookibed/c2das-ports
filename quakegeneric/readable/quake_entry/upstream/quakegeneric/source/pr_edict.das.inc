@@ -881,7 +881,8 @@ def PR_LoadProgs {
     // byte swap the header
     i = 0
     while (uint64(i) < uint64(typeinfo sizeof(type<dprograms_t>)) / 4ul) {
-        reinterpret<int?>(progs)[i] = invoke(LittleLong, reinterpret<int?>(progs)[i])
+        let _t0 = invoke(LittleLong, reinterpret<int?>(progs)[i])
+        reinterpret<int?>(progs)[i] = _t0
         i++
     }
     if (progs.version != PROG_VERSION) {
@@ -901,42 +902,59 @@ def PR_LoadProgs {
     // byte swap the lumps
     i = 0
     while (i < progs.numstatements) {
-        pr_statements[i].op = uint16(invoke(LittleShort, int16(pr_statements[i].op)))
-        pr_statements[i].a = invoke(LittleShort, pr_statements[i].a)
-        pr_statements[i].b = invoke(LittleShort, pr_statements[i].b)
-        pr_statements[i].c = invoke(LittleShort, pr_statements[i].c)
+        let _t1 = uint16(invoke(LittleShort, int16(pr_statements[i].op)))
+        pr_statements[i].op = _t1
+        let _t2 = invoke(LittleShort, pr_statements[i].a)
+        pr_statements[i].a = _t2
+        let _t3 = invoke(LittleShort, pr_statements[i].b)
+        pr_statements[i].b = _t3
+        let _t4 = invoke(LittleShort, pr_statements[i].c)
+        pr_statements[i].c = _t4
         i++
     }
     i = 0
     while (i < progs.numfunctions) {
-        pr_functions[i].first_statement = invoke(LittleLong, pr_functions[i].first_statement)
-        pr_functions[i].parm_start = invoke(LittleLong, pr_functions[i].parm_start)
-        pr_functions[i].s_name = invoke(LittleLong, pr_functions[i].s_name)
-        pr_functions[i].s_file = invoke(LittleLong, pr_functions[i].s_file)
-        pr_functions[i].numparms = invoke(LittleLong, pr_functions[i].numparms)
-        pr_functions[i].locals = invoke(LittleLong, pr_functions[i].locals)
+        let _t5 = invoke(LittleLong, pr_functions[i].first_statement)
+        pr_functions[i].first_statement = _t5
+        let _t6 = invoke(LittleLong, pr_functions[i].parm_start)
+        pr_functions[i].parm_start = _t6
+        let _t7 = invoke(LittleLong, pr_functions[i].s_name)
+        pr_functions[i].s_name = _t7
+        let _t8 = invoke(LittleLong, pr_functions[i].s_file)
+        pr_functions[i].s_file = _t8
+        let _t9 = invoke(LittleLong, pr_functions[i].numparms)
+        pr_functions[i].numparms = _t9
+        let _t10 = invoke(LittleLong, pr_functions[i].locals)
+        pr_functions[i].locals = _t10
         i++
     }
     i = 0
     while (i < progs.numglobaldefs) {
-        pr_globaldefs[i]._c_type = uint16(invoke(LittleShort, int16(pr_globaldefs[i]._c_type)))
-        pr_globaldefs[i].ofs = uint16(invoke(LittleShort, int16(pr_globaldefs[i].ofs)))
-        pr_globaldefs[i].s_name = invoke(LittleLong, pr_globaldefs[i].s_name)
+        let _t11 = uint16(invoke(LittleShort, int16(pr_globaldefs[i]._c_type)))
+        pr_globaldefs[i]._c_type = _t11
+        let _t12 = uint16(invoke(LittleShort, int16(pr_globaldefs[i].ofs)))
+        pr_globaldefs[i].ofs = _t12
+        let _t13 = invoke(LittleLong, pr_globaldefs[i].s_name)
+        pr_globaldefs[i].s_name = _t13
         i++
     }
     i = 0
     while (i < progs.numfielddefs) {
-        pr_fielddefs[i]._c_type = uint16(invoke(LittleShort, int16(pr_fielddefs[i]._c_type)))
+        let _t14 = uint16(invoke(LittleShort, int16(pr_fielddefs[i]._c_type)))
+        pr_fielddefs[i]._c_type = _t14
         if ((int(pr_fielddefs[i]._c_type) & DEF_SAVEGLOBAL) != 0) {
             Sys_Error`va(cstr("PR_LoadProgs: pr_fielddefs[i].type & DEF_SAVEGLOBAL"), VaNone())
         }
-        pr_fielddefs[i].ofs = uint16(invoke(LittleShort, int16(pr_fielddefs[i].ofs)))
-        pr_fielddefs[i].s_name = invoke(LittleLong, pr_fielddefs[i].s_name)
+        let _t15 = uint16(invoke(LittleShort, int16(pr_fielddefs[i].ofs)))
+        pr_fielddefs[i].ofs = _t15
+        let _t16 = invoke(LittleLong, pr_fielddefs[i].s_name)
+        pr_fielddefs[i].s_name = _t16
         i++
     }
     i = 0
     while (i < progs.numglobals) {
-        reinterpret<int?>(pr_globals)[i] = invoke(LittleLong, reinterpret<int?>(pr_globals)[i])
+        let _t17 = invoke(LittleLong, reinterpret<int?>(pr_globals)[i])
+        reinterpret<int?>(pr_globals)[i] = _t17
         i++
     }
 }
