@@ -4781,7 +4781,8 @@ def h264bsdDecode(var pStorage : storage?; var byteStrm : uint8?; len : uint; pi
                 return uint(anon_277.H264BSD_ERROR)
             }
             if (pStorage.validSliceInAccessUnit == 0) {
-                addr(pStorage.currImage[0]).data = h264bsdAllocateDpbImage(addr(pStorage.dpb[0]))
+                var _t0 = h264bsdAllocateDpbImage(addr(pStorage.dpb[0]))
+                addr(pStorage.currImage[0]).data = _t0
                 h264bsdInitRefPicList(addr(pStorage.dpb[0]))
                 tmp = h264bsdConceal(pStorage, addr(pStorage.currImage[0]), uint(anon_104.P_SLICE))
             } else {
@@ -4897,7 +4898,8 @@ def h264bsdDecode(var pStorage : storage?; var byteStrm : uint8?; len : uint; pi
                             return uint(anon_277.H264BSD_ERROR)
                         }
                     }
-                    addr(pStorage.currImage[0]).data = h264bsdAllocateDpbImage(addr(pStorage.dpb[0]))
+                    var _t1 = h264bsdAllocateDpbImage(addr(pStorage.dpb[0]))
+                    addr(pStorage.currImage[0]).data = _t1
                 }
                 // store slice header to storage if successfully decoded
                 pStorage.sliceHeader[0] = pStorage.sliceHeader[1]
@@ -5950,12 +5952,15 @@ def h264bsdInitDpb(var dpb : dpbStorage_t?; picSizeInMbs : uint; dpbSize : uint;
     memset1(reinterpret<void?>(dpb.buffer), 0, uint64(MAX_NUM_REF_IDX_L0_ACTIVE + 1) * uint64(typeinfo sizeof(type<dpbPicture_t>)))
     i = 0u
     while (i < dpb.dpbSize + 1u) {
-        // Allocate needed amount of memory, which is:
-        // image size + 32 + 15, where 32 cames from the fact that in ARM OpenMax
-        // DL implementation Functions may read beyond the end of an array,
-        // by a maximum of 32 bytes. And +15 cames for the need to align memory
-        // to 16-byte boundary
-        dpb.buffer[i].pAllocatedData = reinterpret<uint8?>(malloc1(uint64(picSizeInMbs * 384u + 32u + 15u) * uint64(typeinfo sizeof(type<uint8>))))
+        {
+            // Allocate needed amount of memory, which is:
+            // image size + 32 + 15, where 32 cames from the fact that in ARM OpenMax
+            // DL implementation Functions may read beyond the end of an array,
+            // by a maximum of 32 bytes. And +15 cames for the need to align memory
+            // to 16-byte boundary
+            var _t0 = reinterpret<uint8?>(malloc1(uint64(picSizeInMbs * 384u + 32u + 15u) * uint64(typeinfo sizeof(type<uint8>))))
+            dpb.buffer[i].pAllocatedData = _t0
+        }
         if (dpb.buffer[i].pAllocatedData == null) {
             return uint(MEMORY_ALLOCATION_ERROR)
         }
@@ -9336,7 +9341,8 @@ def h264bsdDecodePicParamSet(var pStrmData : strmData_t?; var pPicParamSet : pic
             tmp = h264_file_all__CeilLog2NumSliceGroups[pPicParamSet.numSliceGroups - 1u]
             i = 0u
             while (i < pPicParamSet.picSizeInMapUnits) {
-                pPicParamSet.sliceGroupId[i] = h264bsdGetBits(pStrmData, tmp)
+                let _t0 = h264bsdGetBits(pStrmData, tmp)
+                pPicParamSet.sliceGroupId[i] = _t0
                 if (pPicParamSet.sliceGroupId[i] >= pPicParamSet.numSliceGroups) {
                     return uint(HANTRO_NOK)
                 }
@@ -20051,15 +20057,18 @@ def MP4D_open(var mp4 : MP4D_demux_tag?; read_callback : function<(a0 : int64; v
                     i = 0u
                     while (i < tr.sample_count) {
                         if (box_name == uint(anon_644.BOX_stsz)) {
-                            tr.entry_size[i] = sample_size != 0 ? sample_size : h264_file_all__read_payload(mp4, 4u, addr(payload_bytes), addr(eof_flag))
+                            let _t1 = sample_size != 0 ? sample_size : h264_file_all__read_payload(mp4, 4u, addr(payload_bytes), addr(eof_flag))
+                            tr.entry_size[i] = _t1
                         } else {
                             c_switch(sample_size & 255u) {
                                 case(16u) {
-                                    tr.entry_size[i] = h264_file_all__read_payload(mp4, 2u, addr(payload_bytes), addr(eof_flag))
+                                    let _t2 = h264_file_all__read_payload(mp4, 2u, addr(payload_bytes), addr(eof_flag))
+                                    tr.entry_size[i] = _t2
                                     break
                                 }
                                 case(8u) {
-                                    tr.entry_size[i] = h264_file_all__read_payload(mp4, 1u, addr(payload_bytes), addr(eof_flag))
+                                    let _t3 = h264_file_all__read_payload(mp4, 1u, addr(payload_bytes), addr(eof_flag))
+                                    tr.entry_size[i] = _t3
                                     break
                                 }
                                 case(4u) {
@@ -20093,8 +20102,10 @@ def MP4D_open(var mp4 : MP4D_demux_tag?; read_callback : function<(a0 : int64; v
                 }
                 i = 0u
                 while (i < tr.sample_to_chunk_count) {
-                    tr.sample_to_chunk[i].first_chunk = h264_file_all__read_payload(mp4, 4u, addr(payload_bytes), addr(eof_flag))
-                    tr.sample_to_chunk[i].samples_per_chunk = h264_file_all__read_payload(mp4, 4u, addr(payload_bytes), addr(eof_flag))
+                    let _t4 = h264_file_all__read_payload(mp4, 4u, addr(payload_bytes), addr(eof_flag))
+                    tr.sample_to_chunk[i].first_chunk = _t4
+                    let _t5 = h264_file_all__read_payload(mp4, 4u, addr(payload_bytes), addr(eof_flag))
+                    tr.sample_to_chunk[i].samples_per_chunk = _t5
                     {
                         // sample_description_index
                         let t : uint64 = MINIMP4_MIN(payload_bytes, 4)
@@ -20143,9 +20154,9 @@ def MP4D_open(var mp4 : MP4D_demux_tag?; read_callback : function<(a0 : int64; v
                         j = 0u
                         while (j < sc) {
                             tr.duration[k] = uint(d)
-                            let _t1 = k
+                            let _t6 = k
                             k++
-                            tr.timestamp[_t1] = ts
+                            tr.timestamp[_t6] = ts
                             ts += uint(d)
                             j++
                         }
@@ -20180,7 +20191,8 @@ def MP4D_open(var mp4 : MP4D_demux_tag?; read_callback : function<(a0 : int64; v
                 }
                 i = 0u
                 while (i < tr.chunk_count) {
-                    tr.chunk_offset[i] = uint64(h264_file_all__read_payload(mp4, 4u, addr(payload_bytes), addr(eof_flag)))
+                    let _t7 = uint64(h264_file_all__read_payload(mp4, 4u, addr(payload_bytes), addr(eof_flag)))
+                    tr.chunk_offset[i] = _t7
                     if (box_name == uint(anon_644.BOX_co64)) {
                         if (tr.chunk_offset[i] != 0) {
                             if (depth == 0) {
@@ -20191,7 +20203,8 @@ def MP4D_open(var mp4 : MP4D_demux_tag?; read_callback : function<(a0 : int64; v
                             }
                         }
                         tr.chunk_offset[i] <<= 32ul
-                        tr.chunk_offset[i] |= uint64(h264_file_all__read_payload(mp4, 4u, addr(payload_bytes), addr(eof_flag)))
+                        let _t8 = uint64(h264_file_all__read_payload(mp4, 4u, addr(payload_bytes), addr(eof_flag)))
+                        tr.chunk_offset[i] |= _t8
                     }
                     i++
                 }
@@ -20402,24 +20415,24 @@ def MP4D_open(var mp4 : MP4D_demux_tag?; read_callback : function<(a0 : int64; v
                             // clears 3 msb for SPS
                             numOfSequenceParameterSets &= 31u
                         }
-                        var _t2 = p
+                        var _t9 = p
                         p++
-                        *_t2 = uint8(numOfSequenceParameterSets)
+                        *_t9 = uint8(numOfSequenceParameterSets)
                         i = 0u
                         while (i < numOfSequenceParameterSets) {
                             var k : uint
                             let sequenceParameterSetLength : uint = h264_file_all__read_payload(mp4, 2u, addr(payload_bytes), addr(eof_flag))
-                            var _t3 = p
+                            var _t10 = p
                             p++
-                            *_t3 = uint8(sequenceParameterSetLength >> 8u)
-                            var _t4 = p
+                            *_t10 = uint8(sequenceParameterSetLength >> 8u)
+                            var _t11 = p
                             p++
-                            *_t4 = uint8(sequenceParameterSetLength)
+                            *_t11 = uint8(sequenceParameterSetLength)
                             k = 0u
                             while (k < sequenceParameterSetLength) {
-                                var _t5 = p
+                                var _t12 = p
                                 p++
-                                *_t5 = uint8(h264_file_all__read_payload(mp4, 1u, addr(payload_bytes), addr(eof_flag)))
+                                *_t12 = uint8(h264_file_all__read_payload(mp4, 1u, addr(payload_bytes), addr(eof_flag)))
                                 k++
                             }
                             i++
@@ -20495,7 +20508,8 @@ def MP4D_open(var mp4 : MP4D_demux_tag?; read_callback : function<(a0 : int64; v
                     i = 0u
                     while (uint64(i) < payload_bytes) {
                         // These bytes available due to check above
-                        tr.dsi[i] = uint8(h264_file_all__minimp4_read(mp4, 1, addr(eof_flag)))
+                        let _t13 = uint8(h264_file_all__minimp4_read(mp4, 1, addr(eof_flag)))
+                        tr.dsi[i] = _t13
                         i++
                     }
                     tr.dsi_bytes = i
@@ -20524,7 +20538,8 @@ def MP4D_open(var mp4 : MP4D_demux_tag?; read_callback : function<(a0 : int64; v
             }
             i = 0u
             while (payload_bytes != 0ul) {
-                (*ptag)[i] = uint8(h264_file_all__read_payload(mp4, 1u, addr(payload_bytes), addr(eof_flag)))
+                let _t14 = uint8(h264_file_all__read_payload(mp4, 1u, addr(payload_bytes), addr(eof_flag)))
+                (*ptag)[i] = _t14
                 i++
             }
             // zero-terminated string
@@ -20547,10 +20562,10 @@ def MP4D_open(var mp4 : MP4D_demux_tag?; read_callback : function<(a0 : int64; v
                 }
             }
             mp4.track = reinterpret<MP4D_track_t?>(mem)
-            var _t6 = mp4.track
-            let _t7 = mp4.track_count
+            var _t15 = mp4.track
+            let _t16 = mp4.track_count
             mp4.track_count++
-            tr = _t6 + _t7
+            tr = _t15 + _t16
             memset1(reinterpret<void?>(tr), 0, uint64(typeinfo sizeof(type<MP4D_track_t>)))
         } elif (box_name == uint(anon_644.BOX_meta)) {
             // Avoid update of 'hdlr' box, which may contains in the 'meta' box
@@ -22243,7 +22258,8 @@ def h264mp4_probe_sample0_idr_stage(field : int) : int {
         return -90 - int(tmp)
     }
     if (h264bsdIsStartOfPicture(storage) != 0) {
-        addr(storage.currImage[0]).data = h264bsdAllocateDpbImage(addr(storage.dpb[0]))
+        var _t0 = h264bsdAllocateDpbImage(addr(storage.dpb[0]))
+        addr(storage.currImage[0]).data = _t0
     }
     tmp = h264bsdDecodeSliceData(addr(strm), storage, addr(storage.currImage[0]), addr(storage.sliceHeader[0]))
     if (field == 50) {
@@ -22537,18 +22553,21 @@ def h264mp4_frames_begin_bytes(var source : uint8?; length : int) : int {
         h264_file_all__frames = null
         return 0
     }
-    h264_file_all__frames.track_index = h264_file_all__find_avc_track(addr(h264_file_all__frames.mp4))
+    let _t0 = h264_file_all__find_avc_track(addr(h264_file_all__frames.mp4))
+    h264_file_all__frames.track_index = _t0
     if (h264_file_all__frames.track_index < 0) {
         h264_file_all__frames_release()
         return 0
     }
-    h264_file_all__frames.track_length_size = h264_file_all__detect_track_length_size(addr(h264_file_all__frames.mp4), h264_file_all__frames.track_index,
-            h264_file_all__frames.input.bytes, h264_file_all__frames.input.length)
+    let _t1 = h264_file_all__detect_track_length_size(addr(h264_file_all__frames.mp4), h264_file_all__frames.track_index, h264_file_all__frames.input.bytes,
+            h264_file_all__frames.input.length)
+    h264_file_all__frames.track_length_size = _t1
     if (h264_file_all__frames.track_length_size <= 0) {
         h264_file_all__frames_release()
         return 0
     }
-    h264_file_all__frames.prefix_bytes = h264_file_all__header_annexb_size(addr(h264_file_all__frames.mp4), h264_file_all__frames.track_index)
+    let _t2 = h264_file_all__header_annexb_size(addr(h264_file_all__frames.mp4), h264_file_all__frames.track_index)
+    h264_file_all__frames.prefix_bytes = _t2
     sample_index = 0
     while (sample_index < int(h264_file_all__frames.mp4.track[h264_file_all__frames.track_index].sample_count)) {
         var frame_bytes : uint = 0u
@@ -22569,12 +22588,14 @@ def h264mp4_frames_begin_bytes(var source : uint8?; length : int) : int {
         }
         sample_index++
     }
-    h264_file_all__frames.scratch = reinterpret<uint8?>(malloc1(uint64(h264_file_all__frames.max_sample_bytes)))
+    var _t3 = reinterpret<uint8?>(malloc1(uint64(h264_file_all__frames.max_sample_bytes)))
+    h264_file_all__frames.scratch = _t3
     if (h264_file_all__frames.scratch == null) {
         h264_file_all__frames_release()
         return 0
     }
-    h264_file_all__frames.state.storage = h264bsdAlloc()
+    var _t4 = h264bsdAlloc()
+    h264_file_all__frames.state.storage = _t4
     if (h264_file_all__frames.state.storage == null) {
         h264_file_all__frames_release()
         return 0
@@ -22615,7 +22636,8 @@ def h264mp4_frames_next : int {
         }
         if (picture_ready != 0) {
             let picture_bytes : int = (h264_file_all__frames.state.width * h264_file_all__frames.state.height * 3) / 2
-            h264_file_all__frames.hash = h264_file_all__fold_bytes(h264_file_all__frames.state.picture, picture_bytes)
+            let _t0 = h264_file_all__fold_bytes(h264_file_all__frames.state.picture, picture_bytes)
+            h264_file_all__frames.hash = _t0
             h264_file_all__frames.frame_index += 1
             return 1
         }
