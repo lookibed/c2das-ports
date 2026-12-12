@@ -4335,9 +4335,10 @@ def private binjgb_all__write_noise_period(var e : Emulator?) {
 def private binjgb_all__write_apu(var e : Emulator?; _c_addr : uint16; value : uint8) {
     if (uint(e.config.log_apu_writes) != 0 || int(e.state.apu.initialized) == 0) {
         if (e.apu_log.write_count < uint64(MAX_APU_LOG_FRAME_WRITES)) {
-            let _t0 = e.apu_log.write_count
+            var _t0 = addr(e.apu_log.writes[0])
+            let _t1 = e.apu_log.write_count
             e.apu_log.write_count++
-            var write : ApuWrite? = addr(e.apu_log.writes[0]) + end_index(_t0, 1024)
+            var write : ApuWrite? = _t0 + end_index(_t1, 1024)
             write._c_addr = uint8(_c_addr)
             write.value = value
         }
