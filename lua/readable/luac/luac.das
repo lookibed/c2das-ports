@@ -942,6 +942,7 @@ def private PrintFunction(var f : Proto?; full : int) {
 
 [export]
 def main : int {
+    crt::c_set_errno(0)
     c_runtime_init("luac")
     return c_main(c_argc(), c_argv())
 }
