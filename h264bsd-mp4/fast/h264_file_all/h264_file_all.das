@@ -22787,6 +22787,7 @@ def c_main(argc : int; var argv : uint8 ??) : int {
 
 [export]
 def main : int {
+    crt::c_set_errno(0)
     c_runtime_init("h264_file_all")
     return c_main(c_argc(), c_argv())
 }
