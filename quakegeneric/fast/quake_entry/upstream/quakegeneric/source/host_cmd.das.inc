@@ -570,7 +570,7 @@ def Host_Name_f {
 [unsafe_deref, hint(unsafe_range_check)]
 def Host_Version_f {
     Con_Printf`va(cstr("Version %4.2f\n"), (VERSION,))
-    Con_Printf`va(cstr("Exe: 11:13:04 Dec 14 2026\n"), VaNone())
+    Con_Printf`va(cstr("Exe: 09:18:35 Dec 15 2026\n"), VaNone())
 }
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]

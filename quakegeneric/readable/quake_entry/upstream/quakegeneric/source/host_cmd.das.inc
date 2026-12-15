@@ -563,7 +563,7 @@ def Host_Name_f {
 
 def Host_Version_f {
     Con_Printf`va(cstr("Version %4.2f\n"), (VERSION,))
-    Con_Printf`va(cstr("Exe: 11:11:30 Dec 14 2026\n"), VaNone())
+    Con_Printf`va(cstr("Exe: 09:17:12 Dec 15 2026\n"), VaNone())
 }
 
 [c_function]
