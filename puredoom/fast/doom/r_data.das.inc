@@ -286,7 +286,7 @@ def R_GenerateComposite(texnum : int) {
     var colofs : uint16?
     texture = textures[texnum]
     // [c2das] zeroed, with W_CacheLumpNum's 128 bytes of slack past the last column
-    _c_block = reinterpret<uint8?>(Z_Malloc(texturecompositesize[texnum] + 128, PU_STATIC, reinterpret<void?>(addr(texturecomposite[texnum]))))
+    _c_block = reinterpret<uint8?>(Z_Malloc(texturecompositesize[texnum] + 128, PU_STATIC, reinterpret<void?>(texturecomposite + texnum)))
     doom_memset(reinterpret<void?>(_c_block), 0, texturecompositesize[texnum] + 128)
     collump = texturecolumnlump[texnum]
     colofs = texturecolumnofs[texnum]
@@ -325,7 +325,7 @@ def R_GenerateComposite(texnum : int) {
     // it is purgable from zone memory.
     if (reinterpret<memblock_s?>(_c_block + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-ports-1114/doom/work/src/r_data.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at r_data.c:"))
         doom_concat(addr(buf[0]), doom_itoa(283, 10))
         I_Error(addr(buf[0]))
     }
@@ -421,12 +421,14 @@ def R_GetColumn(tex : int; var col : int) : uint8? {
     lump = int(texturecolumnlump[tex][col])
     ofs = int(texturecolumnofs[tex][col])
     if (lump > 0) {
-        return reinterpret<uint8?>(W_CacheLumpNum(lump, PU_CACHE)) + ofs
+        var _t0 = reinterpret<uint8?>(W_CacheLumpNum(lump, PU_CACHE)) + ofs
+        return _t0
     }
     if (texturecomposite[tex] == null) {
         R_GenerateComposite(tex)
     }
-    return texturecomposite[tex] + ofs
+    var _t1 = texturecomposite[tex] + ofs
+    return _t1
 }
 
 // R_InitTextures
@@ -525,9 +527,10 @@ def R_InitTextures {
             I_Error(cstr("Error: R_InitTextures: bad texture directory"))
         }
         mtexture = reinterpret<uint8?>(reinterpret<uint8?>(maptex) + offset)
-        textures[i] = reinterpret<texture_t?>(Z_Malloc(int(uint64(typeinfo sizeof(type<texture_t>)) + uint64(typeinfo sizeof(type<texpatch_t>)) *
+        var _t0 = reinterpret<texture_t?>(Z_Malloc(int(uint64(typeinfo sizeof(type<texture_t>)) + uint64(typeinfo sizeof(type<texpatch_t>)) *
                     uint64(int(read_maptexture_t_patchcount(mtexture, 0)) - 1)),
                 PU_STATIC, null))
+        textures[i] = _t0
         texture = textures[i]
         texture.width = read_maptexture_t_width(mtexture, 0)
         texture.height = read_maptexture_t_height(mtexture, 0)
@@ -551,8 +554,10 @@ def R_InitTextures {
             mpatch += 10
             patch++
         }
-        texturecolumnlump[i] = reinterpret<int16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<int16>))), PU_STATIC, null))
-        texturecolumnofs[i] = reinterpret<uint16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<uint16>))), PU_STATIC, null))
+        var _t1 = reinterpret<int16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<int16>))), PU_STATIC, null))
+        texturecolumnlump[i] = _t1
+        var _t2 = reinterpret<uint16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<uint16>))), PU_STATIC, null))
+        texturecolumnofs[i] = _t2
         j = 1
         while (j * 2 <= int(texture.width)) {
             j <<= 1
@@ -792,7 +797,7 @@ def R_PrecacheLevel {
             }
             j = 0
             while (j < sprites[i].numframes) {
-                sf = addr(sprites[i].spriteframes[j])
+                sf = sprites[i].spriteframes + j
                 k = 0
                 while (k < 8) {
                     lump = firstspritelump + int(sf.lump[k])

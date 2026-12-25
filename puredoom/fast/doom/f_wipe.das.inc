@@ -78,7 +78,8 @@ def wipe_initMelt(width : int; height : int; ticks : int) : int {
     // setup initial column positions
     // (y<0 => not ready to scroll yet)
     y = reinterpret<int?>(Z_Malloc(int(uint64(width) * uint64(typeinfo sizeof(type<int>))), PU_STATIC, null))
-    y[0] = -(M_Random() % 16)
+    let _t0 = -(M_Random() % 16)
+    y[0] = _t0
     for (i in range(1, width)) {
         r = (M_Random() % 3) - 1
         y[i] = y[i - 1] + r
@@ -115,8 +116,8 @@ def wipe_doMelt(var width : int; height : int; var ticks : int) : int {
                 if (y[i] + dy >= height) {
                     dy = height - y[i]
                 }
-                s = addr(reinterpret<int16?>(wipe_scr_end)[i * height + y[i]])
-                d = addr(reinterpret<int16?>(wipe_scr)[y[i] * width + i])
+                s = reinterpret<int16?>(wipe_scr_end) + (i * height + y[i])
+                d = reinterpret<int16?>(wipe_scr) + (y[i] * width + i)
                 idx = 0
                 j = dy
                 while (j != 0) {
@@ -127,8 +128,8 @@ def wipe_doMelt(var width : int; height : int; var ticks : int) : int {
                     j--
                 }
                 y[i] += dy
-                s = addr(reinterpret<int16?>(wipe_scr_start)[i * height])
-                d = addr(reinterpret<int16?>(wipe_scr)[y[i] * width + i])
+                s = reinterpret<int16?>(wipe_scr_start) + i * height
+                d = reinterpret<int16?>(wipe_scr) + (y[i] * width + i)
                 idx = 0
                 j = height - y[i]
                 while (j != 0) {

@@ -35,7 +35,8 @@ def Z_Init {
     // set the entire zone to one free block
     _c_block = reinterpret<memblock_s?>(reinterpret<uint8?>(mainzone) + uint64(typeinfo sizeof(type<memzone_t>)))
     mainzone.blocklist.prev = _c_block
-    mainzone.blocklist.next = mainzone.blocklist.prev
+    var _t0 = mainzone.blocklist.prev
+    mainzone.blocklist.next = _t0
     mainzone.blocklist.user = reinterpret<void ??>(reinterpret<void?>(mainzone))
     mainzone.blocklist.tag = PU_STATIC
     mainzone.rover = _c_block
@@ -169,7 +170,8 @@ def Z_Malloc(var size : int; tag : int; var user : void?) : void? {
     // next allocation will start looking here
     mainzone.rover = base.next
     base.id = ZONEID
-    return reinterpret<void?>(reinterpret<uint8?>(base) + uint64(typeinfo sizeof(type<memblock_s>)))
+    var _t0 = reinterpret<void?>(reinterpret<uint8?>(base) + uint64(typeinfo sizeof(type<memblock_s>)))
+    return _t0
 }
 
 // Z_FreeTags

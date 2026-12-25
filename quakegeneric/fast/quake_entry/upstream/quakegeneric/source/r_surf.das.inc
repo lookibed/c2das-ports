@@ -230,7 +230,7 @@ def R_DrawSurface {
     basetoffset = int(r_drawsurf.surf.texturemins[1])
     // << 16 components are to guarantee positive values for %
     soffset = ((soffset >> r_drawsurf.surfmip) + (smax << 16)) % smax
-    basetptr = addr(r_source[(((basetoffset >> r_drawsurf.surfmip) + (tmax << 16)) % tmax) * twidth])
+    basetptr = r_source + ((((basetoffset >> r_drawsurf.surfmip) + (tmax << 16)) % tmax) * twidth)
     pcolumndest = r_drawsurf.surfdat
     u = 0
     while (u < r_numhblocks) {

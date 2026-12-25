@@ -449,11 +449,11 @@ def private PROG_TO_EDICT(e) : edict_s? => reinterpret<edict_s?>(reinterpret<uin
 
 // progs.h:102: #define G_INT(o) (*(int *)&pr_globals[o])
 [c_macro, c_function]
-def private G_INT(o : uint16) => *reinterpret<int?>(addr(pr_globals[int(o)]))
+def private G_INT(o : uint16) => *reinterpret<int?>(pr_globals + int(o))
 
 // progs.h:102: #define G_INT(o) (*(int *)&pr_globals[o])
 [c_macro, c_function]
-def private G_INT(o : int) => *reinterpret<int?>(addr(pr_globals[o]))
+def private G_INT(o : int) => *reinterpret<int?>(pr_globals + o)
 
 // mathlib.h:44: #define VectorCopy(a,b) {b[0]=a[0];b[1]=a[1];b[2]=a[2];}
 [c_macro, c_function]
@@ -477,15 +477,15 @@ def private NEXT_EDICT(var e) : edict_s? => reinterpret<edict_s?>(reinterpret<ui
 
 // progs.h:103: #define G_EDICT(o) ((edict_t *)((byte *)sv.edicts+ *(int *)&pr_globals[o]))
 [c_macro, c_function]
-def private G_EDICT(o) : edict_s? => reinterpret<edict_s?>(reinterpret<uint8?>(sv.edicts) + *reinterpret<int?>(addr(pr_globals[o])))
+def private G_EDICT(o) : edict_s? => reinterpret<edict_s?>(reinterpret<uint8?>(sv.edicts) + *reinterpret<int?>(pr_globals + o))
 
 // progs.h:105: #define G_VECTOR(o) (&pr_globals[o])
 [c_macro, c_function]
-def private G_VECTOR(o) : float? => addr(pr_globals[o])
+def private G_VECTOR(o) : float? => pr_globals + o
 
 // progs.h:106: #define G_STRING(o) (pr_strings + *(string_t *)&pr_globals[o])
 [c_macro, c_function]
-def private G_STRING(o) : uint8? => pr_strings + *reinterpret<int?>(addr(pr_globals[o]))
+def private G_STRING(o) : uint8? => pr_strings + *reinterpret<int?>(pr_globals + o)
 
 // progs.h:104: #define G_EDICTNUM(o) NUM_FOR_EDICT(G_EDICT(o))
 [c_macro]
@@ -503,7 +503,7 @@ def private RETURN_EDICT(e) {
 
 // progs.h:112: #define E_STRING(e,o) (pr_strings + *(string_t *)&((float*)&e->v)[o])
 [c_macro, c_function]
-def private E_STRING(e; o) : uint8? => pr_strings + *reinterpret<int?>(addr(reinterpret<float?>(addr(e.v))[o]))
+def private E_STRING(e; o) : uint8? => pr_strings + *reinterpret<int?>(reinterpret<float?>(addr(e.v)) + o)
 
 include chase.das.inc
 include cl_demo.das.inc

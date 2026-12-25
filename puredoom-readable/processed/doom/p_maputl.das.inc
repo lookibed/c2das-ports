@@ -60,8 +60,8 @@ def P_BoxOnLineSide(var tmbox : int?; var ld : line_s?) : int {
     var p2 : int
     c_switch(ld.slopetype) {
         case(slopetype_t.ST_HORIZONTAL) {
-            p1 = int_of(tmbox[int(anon_787.BOXTOP)] > ld.v1.y)
-            p2 = int_of(tmbox[int(anon_787.BOXBOTTOM)] > ld.v1.y)
+            p1 = int_of(tmbox[int(anon_788.BOXTOP)] > ld.v1.y)
+            p2 = int_of(tmbox[int(anon_788.BOXBOTTOM)] > ld.v1.y)
             if (ld.dx < 0) {
                 p1 ^= 1
                 p2 ^= 1
@@ -69,8 +69,8 @@ def P_BoxOnLineSide(var tmbox : int?; var ld : line_s?) : int {
             break
         }
         case(slopetype_t.ST_VERTICAL) {
-            p1 = int_of(tmbox[int(anon_787.BOXRIGHT)] < ld.v1.x)
-            p2 = int_of(tmbox[int(anon_787.BOXLEFT)] < ld.v1.x)
+            p1 = int_of(tmbox[int(anon_788.BOXRIGHT)] < ld.v1.x)
+            p2 = int_of(tmbox[int(anon_788.BOXLEFT)] < ld.v1.x)
             if (ld.dy < 0) {
                 p1 ^= 1
                 p2 ^= 1
@@ -78,13 +78,13 @@ def P_BoxOnLineSide(var tmbox : int?; var ld : line_s?) : int {
             break
         }
         case(slopetype_t.ST_POSITIVE) {
-            p1 = P_PointOnLineSide(tmbox[int(anon_787.BOXLEFT)], tmbox[int(anon_787.BOXTOP)], ld)
-            p2 = P_PointOnLineSide(tmbox[int(anon_787.BOXRIGHT)], tmbox[int(anon_787.BOXBOTTOM)], ld)
+            p1 = P_PointOnLineSide(tmbox[int(anon_788.BOXLEFT)], tmbox[int(anon_788.BOXTOP)], ld)
+            p2 = P_PointOnLineSide(tmbox[int(anon_788.BOXRIGHT)], tmbox[int(anon_788.BOXBOTTOM)], ld)
             break
         }
         case(slopetype_t.ST_NEGATIVE) {
-            p1 = P_PointOnLineSide(tmbox[int(anon_787.BOXRIGHT)], tmbox[int(anon_787.BOXTOP)], ld)
-            p2 = P_PointOnLineSide(tmbox[int(anon_787.BOXLEFT)], tmbox[int(anon_787.BOXBOTTOM)], ld)
+            p1 = P_PointOnLineSide(tmbox[int(anon_788.BOXRIGHT)], tmbox[int(anon_788.BOXTOP)], ld)
+            p2 = P_PointOnLineSide(tmbox[int(anon_788.BOXLEFT)], tmbox[int(anon_788.BOXBOTTOM)], ld)
             break
         }
     }
@@ -258,7 +258,7 @@ def P_SetThingPosition(var thing : mobj_s?) {
         blockx = (thing.x - bmaporgx) >> MAPBLOCKSHIFT
         blocky = (thing.y - bmaporgy) >> MAPBLOCKSHIFT
         if (blockx >= 0 && blockx < bmapwidth && blocky >= 0 && blocky < bmapheight) {
-            link = addr(blocklinks[blocky * bmapwidth + blockx])
+            link = blocklinks + (blocky * bmapwidth + blockx)
             thing.bprev = null
             thing.bnext = *link
             if (*link != null) {
@@ -300,7 +300,7 @@ def P_BlockLinesIterator(x : int; y : int; func : function<(var a0 : line_s?) : 
             if (!(*list != -1)) {
                 break
             }
-            ld = addr(lines[int(*list)])
+            ld = lines + int(*list)
             if (ld.validcount == validcount) {
                 // line has already been checked
                 continue
@@ -445,7 +445,7 @@ def P_TraverseIntercepts(func : function<(var a0 : intercept_t?) : doom_boolean>
         }
         dist = DOOM_MAXINT
         scan = addr(intercepts[0])
-        while (intptr(scan) < intptr(intercept_p)) {
+        while (reinterpret<uint64>(scan) < reinterpret<uint64>(intercept_p)) {
             if (scan.frac < dist) {
                 dist = scan.frac
                 _c_in = scan

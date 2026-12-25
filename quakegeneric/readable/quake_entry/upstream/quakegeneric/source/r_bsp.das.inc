@@ -155,9 +155,10 @@ def R_RecursiveClipBPoly(var pedges : bedge_s?; var pnode : mnode_s?; var psurf 
             }
             // generate the clipped vertex
             frac = lastdist / (lastdist - dist)
-            let _t0 = numbverts
+            var _t0 = pbverts
+            let _t1 = numbverts
             numbverts++
-            ptvert = addr(pbverts[_t0])
+            ptvert = _t0 + _t1
             ptvert.position[0] = plastvert.position[0] + frac * (pvert.position[0] - plastvert.position[0])
             ptvert.position[1] = plastvert.position[1] + frac * (pvert.position[1] - plastvert.position[1])
             ptvert.position[2] = plastvert.position[2] + frac * (pvert.position[2] - plastvert.position[2])
@@ -168,12 +169,12 @@ def R_RecursiveClipBPoly(var pedges : bedge_s?; var pnode : mnode_s?; var psurf 
                 Con_Printf`va(cstr("Out of edges for bmodel\n"), VaNone())
                 return
             }
-            ptedge = addr(pbedges[numbedges])
+            ptedge = pbedges + numbedges
             ptedge.pnext = psideedges[lastside]
             psideedges[lastside] = ptedge
             ptedge.v[0] = plastvert
             ptedge.v[1] = ptvert
-            ptedge = addr(pbedges[numbedges + 1])
+            ptedge = pbedges + (numbedges + 1)
             ptedge.pnext = psideedges[side]
             psideedges[side] = ptedge
             ptedge.v[0] = ptvert
@@ -201,12 +202,12 @@ def R_RecursiveClipBPoly(var pedges : bedge_s?; var pnode : mnode_s?; var psurf 
             Con_Printf`va(cstr("Out of edges for bmodel\n"), VaNone())
             return
         }
-        ptedge = addr(pbedges[numbedges])
+        ptedge = pbedges + numbedges
         ptedge.pnext = psideedges[0]
         psideedges[0] = ptedge
         ptedge.v[0] = pfrontexit
         ptedge.v[1] = pfrontenter
-        ptedge = addr(pbedges[numbedges + 1])
+        ptedge = pbedges + (numbedges + 1)
         ptedge.pnext = psideedges[1]
         psideedges[1] = ptedge
         ptedge.v[0] = pfrontenter
@@ -252,7 +253,7 @@ def R_DrawSolidClippedSubmodelPolygons(var pmodel : model_s?) {
     var pedge : medge_t?
     var pedges : medge_t?
     // FIXME: use bounding-box-based frustum clipping info?
-    psurf = addr(pmodel.surfaces[pmodel.firstmodelsurface])
+    psurf = pmodel.surfaces + pmodel.firstmodelsurface
     numsurfaces = pmodel.nummodelsurfaces
     pedges = pmodel.edges
     i = 0
@@ -279,16 +280,16 @@ def R_DrawSolidClippedSubmodelPolygons(var pmodel : model_s?) {
                 while (j < psurf.numedges) {
                     lindex = pmodel.surfedges[psurf.firstedge + j]
                     if (lindex > 0) {
-                        pedge = addr(pedges[lindex])
-                        pbedge[j].v[0] = addr(r_pcurrentvertbase[int(pedge.v[0])])
-                        pbedge[j].v[1] = addr(r_pcurrentvertbase[int(pedge.v[1])])
+                        pedge = pedges + lindex
+                        pbedge[j].v[0] = r_pcurrentvertbase + int(pedge.v[0])
+                        pbedge[j].v[1] = r_pcurrentvertbase + int(pedge.v[1])
                     } else {
                         lindex = -lindex
-                        pedge = addr(pedges[lindex])
-                        pbedge[j].v[0] = addr(r_pcurrentvertbase[int(pedge.v[1])])
-                        pbedge[j].v[1] = addr(r_pcurrentvertbase[int(pedge.v[0])])
+                        pedge = pedges + lindex
+                        pbedge[j].v[0] = r_pcurrentvertbase + int(pedge.v[1])
+                        pbedge[j].v[1] = r_pcurrentvertbase + int(pedge.v[0])
                     }
-                    pbedge[j].pnext = addr(pbedge[j + 1])
+                    pbedge[j].pnext = pbedge + (j + 1)
                     j++
                 }
                 // mark end of edges
@@ -314,7 +315,7 @@ def R_DrawSubmodelPolygons(var pmodel : model_s?; clipflags : int) {
     var numsurfaces : int
     var pplane : mplane_s?
     // FIXME: use bounding-box-based frustum clipping info?
-    psurf = addr(pmodel.surfaces[pmodel.firstmodelsurface])
+    psurf = pmodel.surfaces + pmodel.firstmodelsurface
     numsurfaces = pmodel.nummodelsurfaces
     i = 0
     while (i < numsurfaces) {

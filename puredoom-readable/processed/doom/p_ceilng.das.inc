@@ -121,7 +121,7 @@ def EV_DoCeiling(var line : line_s?; _c_type : ceiling_e) : int {
         if (!(secnum >= 0)) {
             break
         }
-        sec = addr(sectors[secnum])
+        sec = sectors + secnum
         if (sec.specialdata != null) {
             continue
         }
@@ -183,7 +183,7 @@ def P_AddActiveCeiling(var c : ceiling_t?) {
 [c_function]
 def P_RemoveActiveCeiling(var c : ceiling_t?) {
     for (i in range(MAXCEILINGS)) {
-        if (intptr(activeceilings[i]) == intptr(c)) {
+        if (activeceilings[i] == c) {
             activeceilings[i].sector.specialdata = null
             P_RemoveThinker(addr(activeceilings[i].thinker))
             activeceilings[i] = null

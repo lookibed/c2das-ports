@@ -172,7 +172,7 @@ def EV_DoFloor(var line : line_s?; floortype : floor_e) : int {
         if (!(secnum >= 0)) {
             break
         }
-        sec = addr(sectors[secnum])
+        sec = sectors + secnum
         // ALREADY MOVING? IF SO, KEEP GOING...
         if (sec.specialdata != null) {
             continue
@@ -299,7 +299,8 @@ def EV_DoFloor(var line : line_s?; floortype : floor_e) : int {
                 i = 0
                 while (i < sec.linecount) {
                     if (twoSided(secnum, i) != 0) {
-                        if (int64(getSide(secnum, i, 0).sector - sectors) == int64(secnum)) {
+                        var _t0 = getSide(secnum, i, 0).sector
+                        if (int64(_t0 - sectors) == int64(secnum)) {
                             sec = getSector(secnum, i, 1)
                             if (sec.floorheight == floor.floordestheight) {
                                 floor.texture = sec.floorpic
@@ -348,7 +349,7 @@ def EV_BuildStairs(var line : line_s?; _c_type : stair_e) : int {
         if (!(secnum >= 0)) {
             break
         }
-        sec = addr(sectors[secnum])
+        sec = sectors + secnum
         // ALREADY MOVING? IF SO, KEEP GOING...
         if (sec.specialdata != null) {
             continue

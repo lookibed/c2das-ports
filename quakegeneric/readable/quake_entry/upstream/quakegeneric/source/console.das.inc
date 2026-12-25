@@ -153,7 +153,7 @@ def Con_Init {
 def Con_Linefeed {
     con_x = 0
     con_current++
-    Q_memset(reinterpret<void?>(addr(con_text[(con_current % con_totallines) * con_linewidth])), ' ', con_linewidth)
+    Q_memset(reinterpret<void?>(con_text + (con_current % con_totallines) * con_linewidth), ' ', con_linewidth)
 }
 
 // ================

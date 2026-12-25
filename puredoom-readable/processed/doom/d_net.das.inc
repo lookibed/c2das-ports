@@ -71,7 +71,8 @@ def ExpandTics(low : int) : int {
 // HSendPacket
 [c_function]
 def HSendPacket(node : int; flags : int) {
-    netbuffer.checksum = NetbufferChecksum() | uint(flags)
+    let _t0 = NetbufferChecksum() | uint(flags)
+    netbuffer.checksum = _t0
     if (node == 0) {
         reboundstore = *netbuffer
         reboundpacket = doom_boolean._c_true
@@ -85,7 +86,8 @@ def HSendPacket(node : int; flags : int) {
     }
     doomcom.command = int16(command_t.CMD_SEND)
     doomcom.remotenode = int16(node)
-    doomcom.datalength = int16(NetbufferSize())
+    let _t1 = int16(NetbufferSize())
+    doomcom.datalength = _t1
     if (debugfile != null) {
         var i : int
         var realretrans : int

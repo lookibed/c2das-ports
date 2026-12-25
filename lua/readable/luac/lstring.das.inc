@@ -151,7 +151,7 @@ def luaS_createlngstrobj(var L : lua_State?; l : uint64) : TString? {
 [c_function]
 def luaS_remove(var L : lua_State?; var ts : TString?) {
     var tb : stringtable? = addr(G(L).strt)
-    var p : TString ?? = addr(tb.hash[lmod(ts.hash, tb.size)])
+    var p : TString ?? = tb.hash + lmod(ts.hash, tb.size)
     // find previous element
     while (*p != ts) {
         p = addr((*p).u.hnext)
@@ -187,7 +187,7 @@ def private internshrstr(var L : lua_State?; var str : uint8?; l : uint64) : TSt
     var g : global_State? = G(L)
     var tb : stringtable? = addr(g.strt)
     let h : uint = luaS_hash(str, l, g.seed)
-    var list : TString ?? = addr(tb.hash[lmod(h, tb.size)])
+    var list : TString ?? = tb.hash + lmod(h, tb.size)
     // otherwise 'memcmp'/'memcpy' are undefined
     ts = *list
     while (ts != null) {
@@ -208,7 +208,7 @@ def private internshrstr(var L : lua_State?; var str : uint8?; l : uint64) : TSt
     if (tb.nuse >= tb.size) {
         growstrtab(L, tb)
         // rehash with new size
-        list = addr(tb.hash[lmod(h, tb.size)])
+        list = tb.hash + lmod(h, tb.size)
     }
     ts = createstrobj(L, l, LUA_VSHRSTR, h)
     ts.shrlen = uint8(l)

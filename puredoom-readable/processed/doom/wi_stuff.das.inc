@@ -184,7 +184,7 @@ def WI_initAnimatedBack {
     }
     i = 0
     while (i < NUMANIMS[wbs.epsd]) {
-        a = addr(anims_wi_stuff[wbs.epsd][i])
+        a = anims_wi_stuff[wbs.epsd] + i
         // init variables
         a.ctr = -1
         // specify the next time to draw it
@@ -211,7 +211,7 @@ def WI_updateAnimatedBack {
     }
     i = 0
     while (i < NUMANIMS[wbs.epsd]) {
-        a = addr(anims_wi_stuff[wbs.epsd][i])
+        a = anims_wi_stuff[wbs.epsd] + i
         if (bcnt == a.nexttic) {
             c_switch(a._c_type) {
                 case(animenum_t.ANIM_ALWAYS) {
@@ -261,7 +261,7 @@ def WI_drawAnimatedBack {
     }
     i = 0
     while (i < NUMANIMS[wbs.epsd]) {
-        a = addr(anims_wi_stuff[wbs.epsd][i])
+        a = anims_wi_stuff[wbs.epsd] + i
         if (a.ctr >= 0) {
             V_DrawPatch(a.loc.x, a.loc.y, FB, a.p[a.ctr])
         }
@@ -695,8 +695,9 @@ def WI_updateNetgameStats {
                 continue
             }
             cnt_frags[i] += 1
+            let _t0 = cnt_frags[i]
             fsum = WI_fragSum(i)
-            if (cnt_frags[i] >= fsum) {
+            if (_t0 >= fsum) {
                 cnt_frags[i] = fsum
             } else {
                 stillticking = doom_boolean._c_true
@@ -977,7 +978,8 @@ def WI_loadData {
                 doom_concat(addr(name[0]), cstr("0"))
             }
             doom_concat(addr(name[0]), doom_itoa(i, 10))
-            lnames[i] = reinterpret<uint8?>(W_CacheLumpName(addr(name[0]), PU_STATIC))
+            var _t0 = reinterpret<uint8?>(W_CacheLumpName(addr(name[0]), PU_STATIC))
+            lnames[i] = _t0
             i++
         }
     } else {
@@ -987,7 +989,8 @@ def WI_loadData {
             doom_strcpy(addr(name[0]), cstr("WILV"))
             doom_concat(addr(name[0]), doom_itoa(wbs.epsd, 10))
             doom_concat(addr(name[0]), doom_itoa(i1, 10))
-            lnames[i1] = reinterpret<uint8?>(W_CacheLumpName(addr(name[0]), PU_STATIC))
+            var _t1 = reinterpret<uint8?>(W_CacheLumpName(addr(name[0]), PU_STATIC))
+            lnames[i1] = _t1
         }
         // you are here
         yah[0] = reinterpret<uint8?>(W_CacheLumpName(cstr("WIURH0"), PU_STATIC))
@@ -998,7 +1001,7 @@ def WI_loadData {
         if (wbs.epsd < 3) {
             j = 0
             while (j < NUMANIMS[wbs.epsd]) {
-                a = addr(anims_wi_stuff[wbs.epsd][j])
+                a = anims_wi_stuff[wbs.epsd] + j
                 i = 0
                 while (i < a.nanims) {
                     // MONDO HACK!
@@ -1098,7 +1101,7 @@ def WI_unloadData {
     var j : int
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(wiminus) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1659, 10))
         I_Error(addr(buf[0]))
     }
@@ -1106,7 +1109,7 @@ def WI_unloadData {
     for (i1 in range(10)) {
         if (reinterpret<memblock_s?>(reinterpret<uint8?>(num[i1]) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
             var buf : uint8[260]
-            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
             doom_concat(addr(buf[0]), doom_itoa(1662, 10))
             I_Error(addr(buf[0]))
         }
@@ -1117,7 +1120,7 @@ def WI_unloadData {
         while (i < NUMCMAPS) {
             if (reinterpret<memblock_s?>(reinterpret<uint8?>(lnames[i]) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
                 var buf : uint8[260]
-                doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+                doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
                 doom_concat(addr(buf[0]), doom_itoa(1667, 10))
                 I_Error(addr(buf[0]))
             }
@@ -1127,21 +1130,21 @@ def WI_unloadData {
     } else {
         if (reinterpret<memblock_s?>(reinterpret<uint8?>(yah[0]) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
             var buf : uint8[260]
-            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
             doom_concat(addr(buf[0]), doom_itoa(1671, 10))
             I_Error(addr(buf[0]))
         }
         Z_ChangeTag2(reinterpret<void?>(yah[0]), PU_CACHE)
         if (reinterpret<memblock_s?>(reinterpret<uint8?>(yah[1]) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
             var buf : uint8[260]
-            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
             doom_concat(addr(buf[0]), doom_itoa(1672, 10))
             I_Error(addr(buf[0]))
         }
         Z_ChangeTag2(reinterpret<void?>(yah[1]), PU_CACHE)
         if (reinterpret<memblock_s?>(reinterpret<uint8?>(splat) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
             var buf : uint8[260]
-            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
             doom_concat(addr(buf[0]), doom_itoa(1674, 10))
             I_Error(addr(buf[0]))
         }
@@ -1149,7 +1152,7 @@ def WI_unloadData {
         for (i1 in range(NUMMAPS)) {
             if (reinterpret<memblock_s?>(reinterpret<uint8?>(lnames[i1]) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
                 var buf : uint8[260]
-                doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+                doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
                 doom_concat(addr(buf[0]), doom_itoa(1677, 10))
                 I_Error(addr(buf[0]))
             }
@@ -1164,7 +1167,7 @@ def WI_unloadData {
                         if (reinterpret<memblock_s?>(reinterpret<uint8?>(anims_wi_stuff[wbs.epsd][j].p[i]) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id !=
                                 1919505) {
                             var buf : uint8[260]
-                            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+                            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
                             doom_concat(addr(buf[0]), doom_itoa(1685, 10))
                             I_Error(addr(buf[0]))
                         }
@@ -1179,105 +1182,105 @@ def WI_unloadData {
     Z_Free(reinterpret<void?>(lnames))
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(percent) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1692, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(percent), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(colon) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1693, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(colon), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(finished) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1694, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(finished), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(entering) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1695, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(entering), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(kills) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1696, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(kills), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(secret) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1697, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(secret), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(sp_secret) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1698, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(sp_secret), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(items) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1699, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(items), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(frags) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1700, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(frags), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(time_patch) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1701, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(time_patch), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(sucks) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1702, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(sucks), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(par) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1703, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(par), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(victims) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1705, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(victims), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(killers) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1706, 10))
         I_Error(addr(buf[0]))
     }
     Z_ChangeTag2(reinterpret<void?>(killers), PU_CACHE)
     if (reinterpret<memblock_s?>(reinterpret<uint8?>(total) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
         var buf : uint8[260]
-        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+        doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
         doom_concat(addr(buf[0]), doom_itoa(1707, 10))
         I_Error(addr(buf[0]))
     }
@@ -1287,7 +1290,7 @@ def WI_unloadData {
     for (i1 in range(MAXPLAYERS)) {
         if (reinterpret<memblock_s?>(reinterpret<uint8?>(p[i1]) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
             var buf : uint8[260]
-            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
             doom_concat(addr(buf[0]), doom_itoa(1712, 10))
             I_Error(addr(buf[0]))
         }
@@ -1296,7 +1299,7 @@ def WI_unloadData {
     for (i1 in range(MAXPLAYERS)) {
         if (reinterpret<memblock_s?>(reinterpret<uint8?>(bp[i1]) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
             var buf : uint8[260]
-            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/wi_stuff.c:"))
+            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at wi_stuff.c:"))
             doom_concat(addr(buf[0]), doom_itoa(1715, 10))
             I_Error(addr(buf[0]))
         }

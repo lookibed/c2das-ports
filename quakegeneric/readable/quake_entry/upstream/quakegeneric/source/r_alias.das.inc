@@ -322,9 +322,9 @@ def R_AliasPreparePoints {
     i = 0
     while (i < pmdl.numtris) {
         {
-            pfv[0] = addr(pfinalverts[ptri.vertindex[0]])
-            pfv[1] = addr(pfinalverts[ptri.vertindex[1]])
-            pfv[2] = addr(pfinalverts[ptri.vertindex[2]])
+            pfv[0] = pfinalverts + ptri.vertindex[0]
+            pfv[1] = pfinalverts + ptri.vertindex[1]
+            pfv[2] = pfinalverts + ptri.vertindex[2]
             if ((pfv[0].flags & pfv[1].flags & pfv[2].flags & (ALIAS_XY_CLIP_MASK | ALIAS_Z_CLIP)) != 0) {
                 // completely clipped
                 continue

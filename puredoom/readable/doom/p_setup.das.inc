@@ -73,15 +73,15 @@ def P_LoadSegs(lump : int) {
     li = segs
     i = 0
     while (i < numsegs) {
-        li.v1 = addr(vertexes[int(read_mapseg_t_v1(ml, 0))])
-        li.v2 = addr(vertexes[int(read_mapseg_t_v2(ml, 0))])
+        li.v1 = vertexes + int(read_mapseg_t_v1(ml, 0))
+        li.v2 = vertexes + int(read_mapseg_t_v2(ml, 0))
         li.angle = uint(int(read_mapseg_t_angle(ml, 0)) << 16)
         li.offset = int(read_mapseg_t_offset(ml, 0)) << 16
         linedef = int(read_mapseg_t_linedef(ml, 0))
-        ldef = addr(lines[linedef])
+        ldef = lines + linedef
         li.linedef = ldef
         side = int(read_mapseg_t_side(ml, 0))
-        li.sidedef = addr(sides[int(ldef.sidenum[side])])
+        li.sidedef = sides + int(ldef.sidenum[side])
         li.frontsector = sides[int(ldef.sidenum[side])].sector
         if ((int(ldef.flags) & ML_TWOSIDED) != 0) {
             li.backsector = sides[int(ldef.sidenum[side ^ 1])].sector
@@ -250,9 +250,9 @@ def P_LoadLineDefs(lump : int) {
         ld.flags = read_maplinedef_t_flags(mld, 0)
         ld.special = read_maplinedef_t_special(mld, 0)
         ld.tag = read_maplinedef_t_tag(mld, 0)
-        ld.v1 = addr(vertexes[int(read_maplinedef_t_v1(mld, 0))])
+        ld.v1 = vertexes + int(read_maplinedef_t_v1(mld, 0))
         v1 = ld.v1
-        ld.v2 = addr(vertexes[int(read_maplinedef_t_v2(mld, 0))])
+        ld.v2 = vertexes + int(read_maplinedef_t_v2(mld, 0))
         v2 = ld.v2
         ld.dx = v2.x - v1.x
         ld.dy = v2.y - v1.y
@@ -268,18 +268,18 @@ def P_LoadLineDefs(lump : int) {
             }
         }
         if (v1.x < v2.x) {
-            ld.bbox[int(anon_787.BOXLEFT)] = v1.x
-            ld.bbox[int(anon_787.BOXRIGHT)] = v2.x
+            ld.bbox[int(anon_788.BOXLEFT)] = v1.x
+            ld.bbox[int(anon_788.BOXRIGHT)] = v2.x
         } else {
-            ld.bbox[int(anon_787.BOXLEFT)] = v2.x
-            ld.bbox[int(anon_787.BOXRIGHT)] = v1.x
+            ld.bbox[int(anon_788.BOXLEFT)] = v2.x
+            ld.bbox[int(anon_788.BOXRIGHT)] = v1.x
         }
         if (v1.y < v2.y) {
-            ld.bbox[int(anon_787.BOXBOTTOM)] = v1.y
-            ld.bbox[int(anon_787.BOXTOP)] = v2.y
+            ld.bbox[int(anon_788.BOXBOTTOM)] = v1.y
+            ld.bbox[int(anon_788.BOXTOP)] = v2.y
         } else {
-            ld.bbox[int(anon_787.BOXBOTTOM)] = v2.y
-            ld.bbox[int(anon_787.BOXTOP)] = v1.y
+            ld.bbox[int(anon_788.BOXBOTTOM)] = v2.y
+            ld.bbox[int(anon_788.BOXTOP)] = v1.y
         }
         ld.sidenum[0] = ptr_maplinedef_t_sidenum(mld, 0)[0]
         ld.sidenum[1] = ptr_maplinedef_t_sidenum(mld, 0)[1]
@@ -320,7 +320,7 @@ def P_LoadSideDefs(lump : int) {
         sd.toptexture = int16(R_TextureNumForName(ptr_mapsidedef_t_toptexture(msd, 0)))
         sd.bottomtexture = int16(R_TextureNumForName(ptr_mapsidedef_t_bottomtexture(msd, 0)))
         sd.midtexture = int16(R_TextureNumForName(ptr_mapsidedef_t_midtexture(msd, 0)))
-        sd.sector = addr(sectors[int(read_mapsidedef_t_sector(msd, 0))])
+        sd.sector = sectors + int(read_mapsidedef_t_sector(msd, 0))
         i++
         msd += 30
         sd++
@@ -367,7 +367,7 @@ def P_GroupLines {
     ss = subsectors
     i = 0
     while (i < numsubsectors) {
-        seg = addr(segs[int(ss.firstline)])
+        seg = segs + int(ss.firstline)
         ss.sector = seg.sidedef.sector
         i++
         ss++
@@ -410,21 +410,21 @@ def P_GroupLines {
             I_Error(cstr("Error: P_GroupLines: miscounted"))
         }
         // set the degenmobj_t to the middle of the bounding box
-        sector.soundorg.x = (bbox[int(anon_787.BOXRIGHT)] + bbox[int(anon_787.BOXLEFT)]) / 2
-        sector.soundorg.y = (bbox[int(anon_787.BOXTOP)] + bbox[int(anon_787.BOXBOTTOM)]) / 2
+        sector.soundorg.x = (bbox[int(anon_788.BOXRIGHT)] + bbox[int(anon_788.BOXLEFT)]) / 2
+        sector.soundorg.y = (bbox[int(anon_788.BOXTOP)] + bbox[int(anon_788.BOXBOTTOM)]) / 2
         // adjust bounding box to map blocks
-        _c_block = (bbox[int(anon_787.BOXTOP)] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT
+        _c_block = (bbox[int(anon_788.BOXTOP)] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT
         _c_block = _c_block >= bmapheight ? bmapheight - 1 : _c_block
-        sector.blockbox[int(anon_787.BOXTOP)] = _c_block
-        _c_block = (bbox[int(anon_787.BOXBOTTOM)] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT
+        sector.blockbox[int(anon_788.BOXTOP)] = _c_block
+        _c_block = (bbox[int(anon_788.BOXBOTTOM)] - bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT
         _c_block = _c_block < 0 ? 0 : _c_block
-        sector.blockbox[int(anon_787.BOXBOTTOM)] = _c_block
-        _c_block = (bbox[int(anon_787.BOXRIGHT)] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT
+        sector.blockbox[int(anon_788.BOXBOTTOM)] = _c_block
+        _c_block = (bbox[int(anon_788.BOXRIGHT)] - bmaporgx + 32 * FRACUNIT) >> MAPBLOCKSHIFT
         _c_block = _c_block >= bmapwidth ? bmapwidth - 1 : _c_block
-        sector.blockbox[int(anon_787.BOXRIGHT)] = _c_block
-        _c_block = (bbox[int(anon_787.BOXLEFT)] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT
+        sector.blockbox[int(anon_788.BOXRIGHT)] = _c_block
+        _c_block = (bbox[int(anon_788.BOXLEFT)] - bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT
         _c_block = _c_block < 0 ? 0 : _c_block
-        sector.blockbox[int(anon_787.BOXLEFT)] = _c_block
+        sector.blockbox[int(anon_788.BOXLEFT)] = _c_block
         i++
         sector++
     }

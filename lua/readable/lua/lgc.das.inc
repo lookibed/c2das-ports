@@ -58,7 +58,6 @@ def private clearkey(var n : Node?) {
 // tables. Strings behave as 'values', so are never removed too. for
 // other objects: if really collected, cannot keep them; for objects
 // being finalized, keep them in keys, but not in values
-[c_function]
 def private iscleared(var g : global_State?; var o : GCObject?) : int {
     // non-collectable value
     if (o == null) {
@@ -236,7 +235,6 @@ def private markmt(var g : global_State?) {
 }
 
 // mark all objects in list of being-finalized
-[c_function]
 def private markbeingfnz(var g : global_State?) : uint64 {
     var o : GCObject?
     var count : uint64 = 0ul
@@ -405,15 +403,15 @@ def private traverseephemeron(var g : global_State?; var h : Table?; inv : int) 
     let nsize : uint = uint(sizenode(h))
     // traverse array part
     for (i in urange(asize)) {
-        if (iscollectable(addr(h._c_array[i])) != 0 && testbits(gcvalue(addr(h._c_array[i])).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
+        if (iscollectable(h._c_array + i) != 0 && testbits(gcvalue(h._c_array + i).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
             marked = 1
-            reallymarkobject(g, gcvalue(addr(h._c_array[i])))
+            reallymarkobject(g, gcvalue(h._c_array + i))
         }
     }
     // traverse hash part; if 'inv', traverse descending
     // (see 'convergeephemerons')
     for (i in urange(nsize)) {
-        var n : Node? = inv != 0 ? addr(h.node[nsize - 1u - i]) : gnode(h, i)
+        var n : Node? = inv != 0 ? h.node + (nsize - 1u - i) : gnode(h, i)
         // entry is empty?
         if (isempty(gval(n))) {
             // clear its key
@@ -461,8 +459,8 @@ def private traversestrongtable(var g : global_State?; var h : Table?) {
     // traverse array part
     for (i in urange(asize)) {
         let _t0 = g.mainthread
-        if (iscollectable(addr(h._c_array[i])) != 0 && testbits(gcvalue(addr(h._c_array[i])).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
-            reallymarkobject(g, gcvalue(addr(h._c_array[i])))
+        if (iscollectable(h._c_array + i) != 0 && testbits(gcvalue(h._c_array + i).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
+            reallymarkobject(g, gcvalue(h._c_array + i))
         }
     }
     // traverse hash part
@@ -562,8 +560,8 @@ def private traverseproto(var g : global_State?; var f : Proto?) : int {
     i = 0
     while (i < f.sizek) {
         let _t0 = g.mainthread
-        if (iscollectable(addr(f.k[i])) != 0 && testbits(gcvalue(addr(f.k[i])).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
-            reallymarkobject(g, gcvalue(addr(f.k[i])))
+        if (iscollectable(f.k + i) != 0 && testbits(gcvalue(f.k + i).marked, (1 << WHITE0BIT) | (1 << WHITE1BIT)) != 0) {
+            reallymarkobject(g, gcvalue(f.k + i))
         }
         i++
     }
@@ -742,7 +740,6 @@ def private propagateall(var g : global_State?) : uint64 {
 // Repeat until it converges, that is, nothing new is marked. 'dir'
 // inverts the direction of the traversals, trying to speed up
 // convergence on chains in the same table.
-[c_function]
 def private convergeephemerons(var g : global_State?) {
     var changed : int
     var dir : int = 0
@@ -812,7 +809,7 @@ def private clearbyvalues(var g : global_State?; var l : GCObject?; var f : GCOb
         var limit : Node? = gnodelast(h)
         let asize : uint = luaH_realasize(h)
         for (i in urange(asize)) {
-            var o : TValue? = addr(h._c_array[i])
+            var o : TValue? = h._c_array + i
             // value was collected?
             if (iscleared(g, gcvalueN(o)) != 0) {
                 // remove entry
@@ -1293,7 +1290,6 @@ def private sweepgen(var L : lua_State?; var g : global_State?; var p : GCObject
 // Traverse a list making all its elements white and clearing their
 // age. In incremental mode, all objects are 'new' all the time,
 // except for fixed strings (which are always old).
-[c_function]
 def private whitelist(var g : global_State?; var p : GCObject?) {
     let white : int = int(luaC_white(g))
     while (p != null) {

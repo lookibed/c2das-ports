@@ -99,7 +99,8 @@ def luaK_exp2const(var fs : FuncState?; var e : expdesc?; var v : TValue?) : int
 def private previousinstruction(var fs : FuncState?) : uint? {
     if (fs.pc > fs.lasttarget) {
         // previous instruction
-        return addr(fs.f.code[fs.pc - 1])
+        var _t0 = fs.f.code + (fs.pc - 1)
+        return _t0
     } else {
         return addr(previousinstruction_invalidinstruction)
     }
@@ -158,7 +159,7 @@ def private getjump(var fs : FuncState?; pc : int) : int {
 // (Jump addresses are relative in Lua)
 [c_function]
 def private fixjump(var fs : FuncState?; pc : int; dest : int) {
-    var jmp : uint? = addr(fs.f.code[pc])
+    var jmp : uint? = fs.f.code + pc
     let offset : int = dest - (pc + 1)
     if (!(-OFFSET_sJ <= offset && offset <= MAXARG_sJ - OFFSET_sJ)) {
         luaX_syntaxerror(fs.ls, cstr("control structure too long"))
@@ -237,9 +238,10 @@ def luaK_getlabel(var fs : FuncState?) : int {
 // unconditional.
 [c_function]
 def private getjumpcontrol(var fs : FuncState?; pc : int) : uint? {
-    var pi : uint? = addr(fs.f.code[pc])
+    var pi : uint? = fs.f.code + pc
     if (pc >= 1 && testTMode(GET_OPCODE(*(pi - 1))) != 0) {
-        return pi - 1
+        var _t0 = pi - 1
+        return _t0
     } else {
         return pi
     }
@@ -328,9 +330,10 @@ def private savelineinfo(var fs : FuncState?; var f : Proto?; line : int) {
                     uint(MAX_SIZET / uint64(typeinfo sizeof(type<AbsLineInfo>)))),
                 cstr("lines")))
         f.abslineinfo[fs.nabslineinfo].pc = pc
+        var _t3 = f.abslineinfo
         let _t2 = fs.nabslineinfo
         fs.nabslineinfo++
-        f.abslineinfo[_t2].line = line
+        _t3[_t2].line = line
         // signal that there is absolute information
         linedif = ABSLINEINFO
         // restart counter
@@ -384,9 +387,10 @@ def luaK_code(var fs : FuncState?; i : uint) : int {
     f.code = reinterpret<uint?>(luaM_growaux_(fs.ls.L, reinterpret<void?>(f.code), fs.pc, addr(f.sizecode), typeinfo sizeof(type<uint>),
             int(2147483647ul <= MAX_SIZET / uint64(typeinfo sizeof(type<uint>)) ? 2147483647u : uint(MAX_SIZET / uint64(typeinfo sizeof(type<uint>)))),
             cstr("opcodes")))
+    var _t1 = f.code
     let _t0 = fs.pc
     fs.pc++
-    f.code[_t0] = i
+    _t1[_t0] = i
     savelineinfo(fs, f, fs.ls.lastline)
     // index of new instruction
     return fs.pc - 1
@@ -506,7 +510,7 @@ def private addk(var fs : FuncState?; var key : TValue?; var v : TValue?) : int 
     if (ttisinteger(idx)) {
         k = int(ivalue(idx))
         // correct value? (warning: must distinguish floats from integers!)
-        if (k < fs.nk && ttypetag(addr(f.k[k])) == ttypetag(v) && luaV_rawequalobj(addr(f.k[k]), v) != 0) {
+        if (k < fs.nk && ttypetag(f.k + k) == ttypetag(v) && luaV_rawequalobj(f.k + k, v) != 0) {
             // reuse index
             return k
         }
@@ -523,12 +527,13 @@ def private addk(var fs : FuncState?; var key : TValue?; var v : TValue?) : int 
                 uint(MAX_SIZET / uint64(typeinfo sizeof(type<TValue>)))),
             cstr("constants")))
     while (oldsize < f.sizek) {
-        let _t0 = oldsize
+        var _t0 = f.k
+        let _t1 = oldsize
         oldsize++
-        addr(f.k[_t0]).tt_ = uint8(LUA_TNIL | (0 << 4))
+        (_t0 + _t1).tt_ = uint8(LUA_TNIL | (0 << 4))
     }
     {
-        var io1 : TValue? = addr(f.k[k])
+        var io1 : TValue? = f.k + k
         var io2 : TValue? = v
         io1.value_ = io2.value_
         settt_(io1, io2.tt_)
@@ -697,7 +702,7 @@ def private const2exp(var v : TValue?; var e : expdesc?) {
 // 'e' must be a multi-ret expression (function call or vararg).
 [c_function]
 def luaK_setreturns(var fs : FuncState?; var e : expdesc?; nresults : int) {
-    var pc : uint? = addr(fs.f.code[e.u.info])
+    var pc : uint? = fs.f.code + e.u.info
     // expression is an open function call?
     if (e.k == expkind.VCALL) {
         *pc = (*pc & ~(~(~0u << uint(SIZE_C)) << uint(POS_C))) | ((uint(nresults + 1) << uint(POS_C)) & (~(~0u << uint(SIZE_C)) << uint(POS_C)))
@@ -834,7 +839,7 @@ def private discharge2reg(var fs : FuncState?; var e : expdesc?; reg : int) {
         }
         case(expkind.VRELOC) {
             {
-                var pc : uint? = addr(fs.f.code[e.u.info])
+                var pc : uint? = fs.f.code + e.u.info
                 // instruction will put result in 'reg'
                 *pc = (*pc & ~(~(~0u << uint(SIZE_A)) << uint(POS_A))) | ((uint(reg) << uint(POS_A)) & (~(~0u << uint(SIZE_A)) << uint(POS_A)))
                 break
@@ -1237,7 +1242,7 @@ def private codenot(var fs : FuncState?; var e : expdesc?) {
 // Check whether expression 'e' is a short literal string
 [c_function]
 def private isKstr(var fs : FuncState?; var e : expdesc?) : int {
-    return int_of(e.k == expkind.VK && !hasjumps(e) && e.u.info <= MAXARG_B && ttisshrstring(addr(fs.f.k[e.u.info])))
+    return int_of(e.k == expkind.VK && !hasjumps(e) && e.u.info <= MAXARG_B && ttisshrstring(fs.f.k + e.u.info))
 }
 
 // Check whether expression 'e' is a literal integer.
@@ -1798,7 +1803,7 @@ def luaK_fixline(var fs : FuncState?; line : int) {
 
 [c_function]
 def luaK_settablesize(var fs : FuncState?; pc : int; ra : int; asize : int; hsize : int) {
-    var inst : uint? = addr(fs.f.code[pc])
+    var inst : uint? = fs.f.code + pc
     // hash size
     let rb : int = (hsize != 0) ? luaO_ceillog2(uint(hsize)) + 1 : 0
     // higher bits of array size
@@ -1856,7 +1861,7 @@ def luaK_finish(var fs : FuncState?) {
     var p : Proto? = fs.f
     i = 0
     while (i < fs.pc) {
-        var pc : uint? = addr(p.code[i])
+        var pc : uint? = p.code + i
         c_switch(GET_OPCODE(*pc)) {
             case(OpCode.OP_RETURN0, OpCode.OP_RETURN1) {
                 if (!(fs.needclose != 0 || p.is_vararg != 0)) {

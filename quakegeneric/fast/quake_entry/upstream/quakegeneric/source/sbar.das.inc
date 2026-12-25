@@ -335,7 +335,7 @@ def Sbar_UpdateScoreboard {
     crt::memset(reinterpret<void?>(addr(scoreboardtext[0])), 0, uint64(typeinfo sizeof(type<uint8[16][20]>)))
     for (i in range(scoreboardlines)) {
         k = fragsort[i]
-        s = addr(cl.scores[k])
+        s = cl.scores + k
         sprintf(addr(scoreboardtext[i][1]), cstr("%3i %s"), s.frags, addr(s.name[0]))
         top = s.colors & 240
         bottom = (s.colors & 15) << 4
@@ -587,7 +587,7 @@ def Sbar_DrawFrags {
     y = int(vid.height - uint(SBAR_HEIGHT) - 23u)
     for (i in range(l)) {
         k = fragsort[i]
-        s = addr(cl.scores[k])
+        s = cl.scores + k
         if (s.name[0] == 0) {
             continue
         }
@@ -627,7 +627,7 @@ def Sbar_DrawFace {
         var xofs : int
         var num : uint8[12]
         var s : scoreboard_t?
-        s = addr(cl.scores[cl.viewentity - 1])
+        s = cl.scores + (cl.viewentity - 1)
         // draw background
         top = s.colors & 240
         bottom = (s.colors & 15) << 4
@@ -854,7 +854,7 @@ def Sbar_DeathmatchOverlay {
     y = 40
     for (i in range(l)) {
         k = fragsort[i]
-        s = addr(cl.scores[k])
+        s = cl.scores + k
         if (s.name[0] == 0) {
             continue
         }
@@ -937,7 +937,7 @@ def Sbar_MiniDeathmatchOverlay {
     while (i < scoreboardlines && uint(y) < vid.height - 8u) {
         {
             k = fragsort[i]
-            s = addr(cl.scores[k])
+            s = cl.scores + k
             if (s.name[0] == 0) {
                 continue
             }

@@ -88,10 +88,10 @@ def R_EntityParticles(var ent : entity_s?) {
 // ===============
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def R_ClearParticles {
-    free_particles = addr(particles[0])
+    free_particles = particles + 0
     active_particles = null
     for (i in range(r_numparticles)) {
-        particles[i].next = addr(particles[i + 1])
+        particles[i].next = particles + (i + 1)
     }
     particles[r_numparticles - 1].next = null
 }

@@ -9,7 +9,8 @@ var private luaT_init_luaT_eventname : uint8? [25] = fixed_array<uint8?>(cstr("_
 def luaT_init(var L : lua_State?) {
     // ORDER TM
     for (i in range(int(TMS.TM_N))) {
-        G(L).tmname[i] = luaS_new(L, luaT_init_luaT_eventname[i])
+        var _t0 = luaS_new(L, luaT_init_luaT_eventname[i])
+        G(L).tmname[i] = _t0
         // never collect these names
         luaC_fix(L, obj2gco(G(L).tmname[i]))
     }

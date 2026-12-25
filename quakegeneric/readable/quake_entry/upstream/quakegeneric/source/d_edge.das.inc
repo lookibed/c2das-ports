@@ -126,7 +126,7 @@ def D_DrawSurfaces {
     world_transformed_modelorg[2] = transformed_modelorg[2]
     // TODO: could preset a lot of this at mode set time
     if (r_drawflat.value != 0.0f) {
-        s = addr(surfaces[1])
+        s = surfaces + 1
         while (reinterpret<uint64>(s) < reinterpret<uint64>(surface_p)) {
             {
                 if (s.spans == null) {
@@ -142,7 +142,7 @@ def D_DrawSurfaces {
             }
         }
     } else {
-        s = addr(surfaces[1])
+        s = surfaces + 1
         while (reinterpret<uint64>(s) < reinterpret<uint64>(surface_p)) {
             {
                 if (s.spans == null) {

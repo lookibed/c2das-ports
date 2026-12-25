@@ -24,12 +24,8 @@ def private rehash(var map : HashMap?) {
     while ((nkeys * 100) / cap >= LOW_WATERMARK) {
         cap *= 2
     }
-    {
-        let _t0 = uint64(typeinfo sizeof(type<int>))
-        if (cap > 0) {
-        } else {
-            c_assert_fail(cstr("cap > 0"), cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/hashmap.c"), 38u, cstr("void rehash(HashMap *)"))
-        }
+    if (!(cap > 0)) {
+        c_assert_fail(cstr("cap > 0"), cstr("hashmap.c"), 38u, cstr("rehash"))
     }
     // Create a new hashmap and copy all key-values.
     var map2 : HashMap = HashMap()
@@ -38,19 +34,15 @@ def private rehash(var map : HashMap?) {
     {
         var i : int = 0
         while (i < map.capacity) {
-            var ent : HashEntry? = addr(map.buckets[i])
+            var ent : HashEntry? = map.buckets + i
             if (ent.key != null && ent.key != reinterpret<uint8?>(reinterpret<void?>(uint64(-1)))) {
                 hashmap_put2(addr(map2), ent.key, ent.keylen, ent.val)
             }
             i++
         }
     }
-    {
-        let _t1 = uint64(typeinfo sizeof(type<int>))
-        if (map2.used == nkeys) {
-        } else {
-            c_assert_fail(cstr("map2.used == nkeys"), cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/hashmap.c"), 51u, cstr("void rehash(HashMap *)"))
-        }
+    if (!(map2.used == nkeys)) {
+        c_assert_fail(cstr("map2.used == nkeys"), cstr("hashmap.c"), 51u, cstr("rehash"))
     }
     *map = map2
 }
@@ -68,7 +60,7 @@ def private get_entry(var map : HashMap?; var key : uint8?; keylen : int) : Hash
     }
     let hash : uint64 = fnv_hash(key, keylen)
     for (i in range(map.capacity)) {
-        var ent : HashEntry? = addr(map.buckets[(hash + uint64(i)) % uint64(map.capacity)])
+        var ent : HashEntry? = map.buckets + (hash + uint64(i)) % uint64(map.capacity)
         if (_c_match(ent, key, keylen)) {
             return ent
         }
@@ -76,7 +68,7 @@ def private get_entry(var map : HashMap?; var key : uint8?; keylen : int) : Hash
             return null
         }
     }
-    error`va(cstr("internal error at %s:%d"), (cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/hashmap.c"), 73))
+    error`va(cstr("internal error at %s:%d"), (cstr("hashmap.c"), 73))
     return null
 }
 
@@ -92,7 +84,7 @@ def private get_or_insert_entry(var map : HashMap?; var key : uint8?; keylen : i
     {
         var i : int = 0
         while (i < map.capacity) {
-            var ent : HashEntry? = addr(map.buckets[(hash + uint64(i)) % uint64(map.capacity)])
+            var ent : HashEntry? = map.buckets + (hash + uint64(i)) % uint64(map.capacity)
             if (_c_match(ent, key, keylen)) {
                 return ent
             }
@@ -110,7 +102,7 @@ def private get_or_insert_entry(var map : HashMap?; var key : uint8?; keylen : i
             i++
         }
     }
-    error`va(cstr("internal error at %s:%d"), (cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/hashmap.c"), 105))
+    error`va(cstr("internal error at %s:%d"), (cstr("hashmap.c"), 105))
     return null
 }
 
@@ -163,63 +155,40 @@ def hashmap_test {
         hashmap_put(map, format`va(cstr("key %d"), (i,)), reinterpret<void?>(uint64(uint64(i))))
     }
     for (i in range(1000)) {
-        let _t0 = uint64(typeinfo sizeof(type<int>))
-        if (uint64(intptr(hashmap_get(map, format`va(cstr("key %d"), (i,))))) == uint64(i)) {
-        } else {
-            c_assert_fail(cstr("(size_t)hashmap_get(map, format(\"key %d\", i)) == i"), cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/hashmap.c"), 149u,
-                    cstr("void hashmap_test(void)"))
+        if (!(uint64(intptr(hashmap_get(map, format`va(cstr("key %d"), (i,))))) == uint64(i))) {
+            c_assert_fail(cstr("(size_t)hashmap_get(map, format(\"key %d\", i)) == i"), cstr("hashmap.c"), 149u, cstr("hashmap_test"))
         }
     }
     for (i in range(1000, 1500)) {
-        let _t1 = uint64(typeinfo sizeof(type<int>))
-        if (hashmap_get(map, cstr("no such key")) == null) {
-        } else {
-            c_assert_fail(cstr("hashmap_get(map, \"no such key\") == NULL"), cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/hashmap.c"), 151u,
-                    cstr("void hashmap_test(void)"))
+        if (!(hashmap_get(map, cstr("no such key")) == null)) {
+            c_assert_fail(cstr("hashmap_get(map, \"no such key\") == NULL"), cstr("hashmap.c"), 151u, cstr("hashmap_test"))
         }
     }
     for (i in range(1500, 1600)) {
-        let _t2 = uint64(typeinfo sizeof(type<int>))
-        if (uint64(intptr(hashmap_get(map, format`va(cstr("key %d"), (i,))))) == uint64(i)) {
-        } else {
-            c_assert_fail(cstr("(size_t)hashmap_get(map, format(\"key %d\", i)) == i"), cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/hashmap.c"), 153u,
-                    cstr("void hashmap_test(void)"))
+        if (!(uint64(intptr(hashmap_get(map, format`va(cstr("key %d"), (i,))))) == uint64(i))) {
+            c_assert_fail(cstr("(size_t)hashmap_get(map, format(\"key %d\", i)) == i"), cstr("hashmap.c"), 153u, cstr("hashmap_test"))
         }
     }
     for (i in range(1600, 2000)) {
-        let _t3 = uint64(typeinfo sizeof(type<int>))
-        if (hashmap_get(map, cstr("no such key")) == null) {
-        } else {
-            c_assert_fail(cstr("hashmap_get(map, \"no such key\") == NULL"), cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/hashmap.c"), 155u,
-                    cstr("void hashmap_test(void)"))
+        if (!(hashmap_get(map, cstr("no such key")) == null)) {
+            c_assert_fail(cstr("hashmap_get(map, \"no such key\") == NULL"), cstr("hashmap.c"), 155u, cstr("hashmap_test"))
         }
     }
     for (i in range(2000, 5000)) {
-        let _t4 = uint64(typeinfo sizeof(type<int>))
-        if (uint64(intptr(hashmap_get(map, format`va(cstr("key %d"), (i,))))) == uint64(i)) {
-        } else {
-            c_assert_fail(cstr("(size_t)hashmap_get(map, format(\"key %d\", i)) == i"), cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/hashmap.c"), 157u,
-                    cstr("void hashmap_test(void)"))
+        if (!(uint64(intptr(hashmap_get(map, format`va(cstr("key %d"), (i,))))) == uint64(i))) {
+            c_assert_fail(cstr("(size_t)hashmap_get(map, format(\"key %d\", i)) == i"), cstr("hashmap.c"), 157u, cstr("hashmap_test"))
         }
     }
     for (i in range(5000, 6000)) {
-        let _t5 = uint64(typeinfo sizeof(type<int>))
-        if (hashmap_get(map, cstr("no such key")) == null) {
-        } else {
-            c_assert_fail(cstr("hashmap_get(map, \"no such key\") == NULL"), cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/hashmap.c"), 159u,
-                    cstr("void hashmap_test(void)"))
+        if (!(hashmap_get(map, cstr("no such key")) == null)) {
+            c_assert_fail(cstr("hashmap_get(map, \"no such key\") == NULL"), cstr("hashmap.c"), 159u, cstr("hashmap_test"))
         }
     }
     for (i in range(6000, 7000)) {
         hashmap_put(map, format`va(cstr("key %d"), (i,)), reinterpret<void?>(uint64(uint64(i))))
     }
-    {
-        let _t6 = uint64(typeinfo sizeof(type<int>))
-        if (hashmap_get(map, cstr("no such key")) == null) {
-        } else {
-            c_assert_fail(cstr("hashmap_get(map, \"no such key\") == NULL"), cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/hashmap.c"), 163u,
-                    cstr("void hashmap_test(void)"))
-        }
+    if (!(hashmap_get(map, cstr("no such key")) == null)) {
+        c_assert_fail(cstr("hashmap_get(map, \"no such key\") == NULL"), cstr("hashmap.c"), 163u, cstr("hashmap_test"))
     }
     printf(cstr("OK\n"))
 }

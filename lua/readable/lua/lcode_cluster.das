@@ -311,7 +311,7 @@ def private api_incr_top(var L) {
 }
 
 // ldebug.c:34: #define LuaClosure(f) ((f) != NULL && (f)->c.tt == LUA_VLCL)
-[c_macro, c_function]
+[c_macro]
 def private LuaClosure(f) => f != null && int(f.c.tt) == (LUA_TFUNCTION | (0 << 4))
 
 // lopcodes.h:388: #define testMMMode(m) (luaP_opmodes[m] & (1 << 7))
@@ -385,7 +385,8 @@ def private luaM_reallocvchar(var L; var b; on;
 // lzio.h:39: #define luaZ_resizebuffer(L, buff, size) ((buff)->buffer = luaM_reallocvchar(L, (buff)->buffer, (buff)->buffsize, size), (buff)->buffsize = size)
 [c_macro, c_function]
 def private luaZ_resizebuffer(var L : lua_State?; var buff : Mbuffer?; size : int) {
-    buff.buffer = luaM_reallocvchar(L, buff.buffer, buff.buffsize, size)
+    var _t0 = luaM_reallocvchar(L, buff.buffer, buff.buffsize, size)
+    buff.buffer = _t0
     buff.buffsize = uint64(size)
 }
 
@@ -503,7 +504,7 @@ def private changeage(var o; f; t) {
 
 // ltable.h:13: #define gnode(t,i) (&(t)->node[i])
 [c_macro, c_function]
-def private gnode(var t; i) : Node? => addr(t.node[i])
+def private gnode(var t; i) : Node? => t.node + i
 
 // lgc.c:122: #define gnodelast(h) gnode(h, cast_sizet(sizenode(h)))
 [c_macro]
@@ -522,7 +523,7 @@ def private markkey(var g; var n) {
 }
 
 // ltable.h:27: #define isdummy(t) ((t)->lastfree == NULL)
-[c_macro, c_function]
+[c_macro]
 def private isdummy(t) => t.lastfree == null
 
 // ltable.h:31: #define allocsizenode(t) (isdummy(t) ? 0 : sizenode(t))
@@ -592,7 +593,7 @@ def private notm(tm) => ttisnil(tm)
 def private tofinalize(x) => testbit(x.marked, FINALIZEDBIT)
 
 // ltm.h:64: #define gfasttm(g,et,e) ((et) == NULL ? NULL : ((et)->flags & (1u<<(e))) ? NULL : luaT_gettm(et, e, (g)->tmname[e]))
-[c_macro, c_function]
+[c_macro]
 def private gfasttm(var g; var et;
                     e) : TValue? => et == null ? default<TValue?> : ((uint(et.flags) & (1u << uint(TMS.TM_GC))) != 0 ? default<TValue?> :
             luaT_gettm(et, TMS.TM_GC, g.tmname[e]))

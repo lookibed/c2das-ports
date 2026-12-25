@@ -380,7 +380,8 @@ def Cmd_TokenizeString(var text : uint8?) {
             return
         }
         if (cmd_argc < MAX_ARGS) {
-            cmd_argv[cmd_argc] = reinterpret<uint8?>(Z_Malloc(Q_strlen(addr(com_token[0])) + 1))
+            var _t0 = reinterpret<uint8?>(Z_Malloc(Q_strlen(addr(com_token[0])) + 1))
+            cmd_argv[cmd_argc] = _t0
             Q_strcpy(cmd_argv[cmd_argc], addr(com_token[0]))
             cmd_argc++
         }

@@ -74,7 +74,7 @@ def private play(argc : int; var argv : uint8 ??; tic_cap : int) {
         exit_code = 2
     } recover {
         if (c_jmp_target != addr(leave_main)) {
-            panic("longjmp")
+            c_jmp_rethrow()
         }
         c_jmp_target = null
     }
@@ -97,6 +97,7 @@ def c_main(argc : int; var argv : uint8 ??) : int {
 
 [export]
 def main : int {
+    crt::c_set_errno(0)
     c_runtime_init("doom_main")
     return c_main(c_argc(), c_argv())
 }

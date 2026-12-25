@@ -347,7 +347,7 @@ def private PrintString(var ts : TString?) {
 
 [c_function]
 def private PrintType(var f : Proto?; i : int) {
-    var o : TValue? = addr(f.k[i])
+    var o : TValue? = f.k + i
     c_switch(withvariant(o.tt_)) {
         case(0) {
             printf(cstr("N"))
@@ -380,7 +380,7 @@ def private PrintType(var f : Proto?; i : int) {
 
 [c_function]
 def private PrintConstant(var f : Proto?; i : int) {
-    var o : TValue? = addr(f.k[i])
+    var o : TValue? = f.k + i
     c_switch(withvariant(o.tt_)) {
         case(0) {
             printf(cstr("nil"))
@@ -942,6 +942,7 @@ def private PrintFunction(var f : Proto?; full : int) {
 
 [export]
 def main : int {
+    crt::c_set_errno(0)
     c_runtime_init("luac")
     return c_main(c_argc(), c_argv())
 }

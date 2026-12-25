@@ -60,6 +60,64 @@ def c_signbit(x : double) : int => int(unsafe(reinterpret<uint64>(x)) >> 63ul)
 
 def c_signbit(x : float) : int => int(unsafe(reinterpret<uint>(x)) >> 31u)
 
+//! `__builtin_copysignf` and `__builtin_copysignl`: the magnitude of `x` with the sign bit of `y`,
+//! bit for bit, so a zero's and a NaN's sign and a NaN's payload are C's.
+def c_copysign(x, y : double) : double {
+    unsafe {
+        return reinterpret<double>((reinterpret<uint64>(x) & 0x7FFFFFFFFFFFFFFFul) | (reinterpret<uint64>(y) & 0x8000000000000000ul))
+    }
+}
+
+def c_copysign(x, y : float) : float {
+    unsafe {
+        return reinterpret<float>((reinterpret<uint>(x) & 0x7FFFFFFFu) | (reinterpret<uint>(y) & 0x80000000u))
+    }
+}
+
+//! `fabsf` and `__builtin_fabsf`: `x` with its sign bit clear, bit for bit, a zero's and a NaN's
+//! included.
+def c_fabs(x : float) : float => unsafe(reinterpret<float>(unsafe(reinterpret<uint>(x)) & 0x7FFFFFFFu))
+
+//! The classifications `__builtin_isinf`, `isfinite`, `isnan` and `isnormal` of a `double` or a
+//! `float` (a `long double` is a `double`): 1 or 0 by the exponent and fraction bits, the sign
+//! aside, so a negative infinity is infinite and a subnormal neither normal nor zero.
+def c_isinf(x : double) : int => (unsafe(reinterpret<uint64>(x)) & 0x7FFFFFFFFFFFFFFFul) == 0x7FF0000000000000ul ? 1 : 0
+
+def c_isinf(x : float) : int => (unsafe(reinterpret<uint>(x)) & 0x7FFFFFFFu) == 0x7F800000u ? 1 : 0
+
+def c_isfinite(x : double) : int => (unsafe(reinterpret<uint64>(x)) & 0x7FF0000000000000ul) != 0x7FF0000000000000ul ? 1 : 0
+
+def c_isfinite(x : float) : int => (unsafe(reinterpret<uint>(x)) & 0x7F800000u) != 0x7F800000u ? 1 : 0
+
+def c_isnan(x : double) : int => (unsafe(reinterpret<uint64>(x)) & 0x7FFFFFFFFFFFFFFFul) > 0x7FF0000000000000ul ? 1 : 0
+
+def c_isnan(x : float) : int => (unsafe(reinterpret<uint>(x)) & 0x7FFFFFFFu) > 0x7F800000u ? 1 : 0
+
+def c_isnormal(x : double) : int {
+    let e = unsafe(reinterpret<uint64>(x)) & 0x7FF0000000000000ul
+    return e != 0ul && e != 0x7FF0000000000000ul ? 1 : 0
+}
+
+def c_isnormal(x : float) : int {
+    let e = unsafe(reinterpret<uint>(x)) & 0x7F800000u
+    return e != 0u && e != 0x7F800000u ? 1 : 0
+}
+
+//! The quiet comparisons `__builtin_isgreater`, `isgreaterequal`, `isless`, `islessequal`,
+//! `islessgreater` and `isunordered` of two operands of one floating type (clang converts them
+//! to it): 1 or 0, a NaN operand false for the first five and true for `isunordered`.
+def c_isgreater(a, b : auto(TT)) : int => a > b ? 1 : 0
+
+def c_isgreaterequal(a, b : auto(TT)) : int => a >= b ? 1 : 0
+
+def c_isless(a, b : auto(TT)) : int => a < b ? 1 : 0
+
+def c_islessequal(a, b : auto(TT)) : int => a <= b ? 1 : 0
+
+def c_islessgreater(a, b : auto(TT)) : int => a < b || a > b ? 1 : 0
+
+def c_isunordered(a, b : auto(TT)) : int => a != a || b != b ? 1 : 0
+
 //! `__builtin_unreachable`: reaching it is undefined in C; the run ends as `abort` ends it.
 def c_unreachable {
     c_abort()
@@ -71,4 +129,51 @@ def c_unreachable {
 [sideeffects]
 def c_prefetch(_addr : auto; _rw : int = 0; _locality : int = 3) {
     pass
+}
+
+// an integer operand's low 64 bits in two's complement, and the 64 bits above them: its sign
+def private wide_low(x : int8 | int16 | int | int64) : uint64 => uint64(int64(x))
+
+def private wide_low(x : uint8 | uint16 | uint | uint64) : uint64 => uint64(x)
+
+def private wide_high(x : int8 | int16 | int | int64) : uint64 => int64(x) < 0l ? ~0ul : 0ul
+
+def private wide_high(x : uint8 | uint16 | uint | uint64) : uint64 => 0ul
+
+// the high 64 bits of the 128-bit product of `a` and `b`
+def private mul_high(a, b : uint64) : uint64 {
+    let a_lo = a & 0xFFFFFFFFul
+    let a_hi = a >> 32ul
+    let b_lo = b & 0xFFFFFFFFul
+    let b_hi = b >> 32ul
+    let cross = ((a_lo * b_lo) >> 32ul) + ((a_lo * b_hi) & 0xFFFFFFFFul) + ((a_hi * b_lo) & 0xFFFFFFFFul)
+    return a_hi * b_hi + ((a_lo * b_hi) >> 32ul) + ((a_hi * b_lo) >> 32ul) + (cross >> 32ul)
+}
+
+// the 128-bit value `high:low` stored in `res` cut to its type: true when the cut changed it,
+// which is GCC's overflow flag
+def private store_wide(low, high : uint64; var res : auto(TR)?) : bool {
+    *res = TR(low)
+    return wide_low(*res) != low || wide_high(*res) != high
+}
+
+//! `__builtin_add_overflow`, `__builtin_sub_overflow` and `__builtin_mul_overflow`, and their
+//! typed spellings (`__builtin_sadd_overflow`, `__builtin_umulll_overflow`): the sum, difference
+//! or product of `a` and `b` as integers of unbounded width, stored in `res` cut to its type,
+//! and whether the stored value differs from it. The three types are any of das's integers,
+//! each its own; the exact value is held in 128 bits of two's complement, which the product of
+//! two 64-bit operands of either sign fits closely enough to tell.
+def c_add_overflow(a : auto(TA); b : auto(TB); var res : auto(TR)?) : bool {
+    let low = wide_low(a) + wide_low(b)
+    return store_wide(low, wide_high(a) + wide_high(b) + (low < wide_low(a) ? 1ul : 0ul), res)
+}
+
+def c_sub_overflow(a : auto(TA); b : auto(TB); var res : auto(TR)?) : bool {
+    let low = wide_low(a) - wide_low(b)
+    return store_wide(low, wide_high(a) - wide_high(b) - (wide_low(a) < wide_low(b) ? 1ul : 0ul), res)
+}
+
+def c_mul_overflow(a : auto(TA); b : auto(TB); var res : auto(TR)?) : bool {
+    let low = wide_low(a) * wide_low(b)
+    return store_wide(low, mul_high(wide_low(a), wide_low(b)) + wide_high(a) * wide_low(b) + wide_low(a) * wide_high(b), res)
 }

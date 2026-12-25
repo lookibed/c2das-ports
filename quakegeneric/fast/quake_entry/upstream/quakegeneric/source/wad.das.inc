@@ -93,7 +93,8 @@ def W_GetLumpinfo(var name : uint8?) : lumpinfo_t? {
 def W_GetLumpName(var name : uint8?) : void? {
     var lump : lumpinfo_t?
     lump = W_GetLumpinfo(name)
-    return reinterpret<void?>(wad_base + lump.filepos)
+    var _t0 = reinterpret<void?>(wad_base + lump.filepos)
+    return _t0
 }
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
@@ -103,7 +104,8 @@ def W_GetLumpNum(num : int) : void? {
         Sys_Error`va(cstr("W_GetLumpNum: bad number: %i"), (num,))
     }
     lump = wad_lumps + num
-    return reinterpret<void?>(wad_base + lump.filepos)
+    var _t0 = reinterpret<void?>(wad_base + lump.filepos)
+    return _t0
 }
 
 [unsafe_deref, hint(unsafe_range_check)]

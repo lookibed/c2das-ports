@@ -362,7 +362,6 @@ def private db_setlocal(var L : lua_State?) : int {
 }
 
 // get (if 'get' is true) or set an upvalue from a closure
-[c_function]
 def private auxupvalue(var L : lua_State?; get : int) : int {
     var name : uint8?
     // upvalue index

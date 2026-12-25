@@ -55,11 +55,14 @@ def R_MapPlane(y : int; x1 : int; x2 : int) {
     }
     if (planeheight != cachedheight[y]) {
         cachedheight[y] = planeheight
-        cacheddistance[y] = FixedMul(planeheight, yslope[y])
+        let _t0 = FixedMul(planeheight, yslope[y])
+        cacheddistance[y] = _t0
         distance = cacheddistance[y]
-        cachedxstep[y] = FixedMul(distance, basexscale)
+        let _t1 = FixedMul(distance, basexscale)
+        cachedxstep[y] = _t1
         ds_xstep = cachedxstep[y]
-        cachedystep[y] = FixedMul(distance, baseyscale)
+        let _t2 = FixedMul(distance, baseyscale)
+        cachedystep[y] = _t2
         ds_ystep = cachedystep[y]
     } else {
         distance = cacheddistance[y]
@@ -291,7 +294,7 @@ def R_DrawPlanes {
             }
             if (reinterpret<memblock_s?>(ds_source + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
                 var buf : uint8[260]
-                doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-ports-1114/doom/work/src/r_plane.c:"))
+                doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at r_plane.c:"))
                 doom_concat(addr(buf[0]), doom_itoa(454, 10))
                 I_Error(addr(buf[0]))
             }

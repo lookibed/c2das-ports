@@ -263,7 +263,8 @@ def A_Punch(var player : player_s?; var psp : pspdef_t?) {
     // turn to face target
     if (linetarget != null) {
         S_StartSound(reinterpret<void?>(player.mo), int(sfxenum_t.sfx_punch))
-        player.mo.angle = R_PointToAngle2(player.mo.x, player.mo.y, linetarget.x, linetarget.y)
+        let _t0 = R_PointToAngle2(player.mo.x, player.mo.y, linetarget.x, linetarget.y)
+        player.mo.angle = _t0
     }
 }
 

@@ -16,9 +16,10 @@ def private save(var ls : LexState?; c : int) {
         newsize = luaZ_sizebuffer(b) * 2ul
         luaZ_resizebuffer(ls.L, b, newsize)
     }
+    var _t1 = b.buffer
     let _t0 = b.n
     b.n++
-    b.buffer[_t0] = uint8(c)
+    _t1[_t0] = uint8(c)
 }
 
 def luaX_init(var L : lua_State?) {
@@ -152,8 +153,9 @@ def luaX_setinput(var L : lua_State?; var ls : LexState?; var z : Zio?; var sour
     // get env name
     ls.envn = luaS_newlstr(L, cstr("_ENV"), uint64(typeinfo sizeof(type<uint8[5]>)) / uint64(typeinfo sizeof(type<uint8>)) - 1ul)
     // initialize buffer
-    ls.buff.buffer = reinterpret<uint8?>(luaM_saferealloc_(ls.L, reinterpret<void?>(ls.buff.buffer), ls.buff.buffsize * uint64(typeinfo sizeof(type<uint8>)),
+    var _t0 = reinterpret<uint8?>(luaM_saferealloc_(ls.L, reinterpret<void?>(ls.buff.buffer), ls.buff.buffsize * uint64(typeinfo sizeof(type<uint8>)),
             uint64(LUA_MINBUFFER) * uint64(typeinfo sizeof(type<uint8>))))
+    ls.buff.buffer = _t0
     ls.buff.buffsize = uint64(LUA_MINBUFFER)
 }
 

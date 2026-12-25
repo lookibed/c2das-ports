@@ -138,7 +138,8 @@ def private char_width(c : uint) : int {
 // Returns the number of columns needed to display a given
 // string in a fixed-width font.
 [c_function]
-def display_width(var p : uint8?; len : int) : int {
+def display_width(var p_in : uint8?; len : int) : int {
+    var p = p_in
     var start : uint8? = p
     var w : int = 0
     while (int64(p - start) < int64(len)) {

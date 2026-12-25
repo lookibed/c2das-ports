@@ -194,7 +194,7 @@ def D_SpriteScanLeftEdge {
     }
     vtop = float(math::ceil(double(r_spritedesc.pverts[i].v)))
     c_do_while(i != lmaxindex) {
-        pvert = addr(r_spritedesc.pverts[i])
+        pvert = r_spritedesc.pverts + i
         pnext = pvert - 1
         vbottom = float(math::ceil(double(pnext.v)))
         if (vtop < vbottom) {
@@ -254,7 +254,7 @@ def D_SpriteScanRightEdge {
     }
     vtop = float(math::ceil(double(vvert)))
     c_do_while(i != maxindex) {
-        pvert = addr(r_spritedesc.pverts[i])
+        pvert = r_spritedesc.pverts + i
         pnext = pvert + 1
         vnext = pnext.v
         if (vnext < r_refdef.fvrecty_adj) {
