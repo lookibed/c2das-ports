@@ -300,8 +300,9 @@ def private parse_args(argc : int; var argv : uint8 ??) {
                         i++
                         opt_MT = quote_makefile(argv[i])
                     } else {
+                        var _t0 = opt_MT
                         i++
-                        opt_MT = format`va(cstr("%s %s"), (opt_MT, quote_makefile(argv[i])))
+                        opt_MT = format`va(cstr("%s %s"), (_t0, quote_makefile(argv[i])))
                     }
                     continue
                 }
@@ -330,9 +331,9 @@ def private parse_args(argc : int; var argv : uint8 ??) {
                     continue
                 }
                 if (crt::strcmp(argv[i], cstr("-idirafter")) == 0) {
-                    let _t0 = i
+                    let _t1 = i
                     i++
-                    strarray_push(addr(idirafter), argv[_t0])
+                    strarray_push(addr(idirafter), argv[_t1])
                     continue
                 }
                 if (crt::strcmp(argv[i], cstr("-static")) == 0) {
@@ -800,12 +801,8 @@ def c_main(argc : int; var argv : uint8 ??) : int {
                     }
                     continue
                 }
-                {
-                    let _t0 = uint64(typeinfo sizeof(type<int>))
-                    if (_c_type == FileType.FILE_C) {
-                    } else {
-                        c_assert_fail(cstr("type == FILE_C"), cstr("/root/wt-chibicc-pub/chibicc/fetch/chibicc/main.c"), 725u, cstr("int main(int, char **)"))
-                    }
+                if (!(_c_type == FileType.FILE_C)) {
+                    c_assert_fail(cstr("type == FILE_C"), cstr("main.c"), 725u, cstr("main"))
                 }
                 // Just preprocess
                 if (opt_E || opt_M) {

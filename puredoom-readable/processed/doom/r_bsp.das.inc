@@ -43,7 +43,7 @@ def R_ClipSolidWallSegment(first : int; last : int) {
             R_StoreWallRange(first, last)
             next = newend
             newend++
-            while (intptr(next) != intptr(start)) {
+            while (next != start) {
                 *next = *(next - 1)
                 next--
             }
@@ -79,14 +79,14 @@ def R_ClipSolidWallSegment(first : int; last : int) {
     label 1:  // crunch
     // Remove start+1 to next from the clip list,
     // because start now covers their area.
-    if (intptr(next) == intptr(start)) {
+    if (next == start) {
         // Post just extended past the bottom of one post.
         return
     }
     while (true) {
         var _t0 = next
         next++
-        if (!(intptr(_t0) != intptr(newend))) {
+        if (!(_t0 != newend)) {
             break
         }
         // Remove a post.
@@ -249,16 +249,16 @@ def R_CheckBBox(var bspcoord : int?) : doom_boolean {
     var sx2 : int
     // Find the corners of the box
     // that define the edges from current viewpoint.
-    if (viewx <= bspcoord[int(anon_787.BOXLEFT)]) {
+    if (viewx <= bspcoord[int(anon_788.BOXLEFT)]) {
         boxx = 0
-    } elif (viewx < bspcoord[int(anon_787.BOXRIGHT)]) {
+    } elif (viewx < bspcoord[int(anon_788.BOXRIGHT)]) {
         boxx = 1
     } else {
         boxx = 2
     }
-    if (viewy >= bspcoord[int(anon_787.BOXTOP)]) {
+    if (viewy >= bspcoord[int(anon_788.BOXTOP)]) {
         boxy = 0
-    } elif (viewy > bspcoord[int(anon_787.BOXBOTTOM)]) {
+    } elif (viewy > bspcoord[int(anon_788.BOXBOTTOM)]) {
         boxy = 1
     } else {
         boxy = 2
@@ -340,10 +340,10 @@ def R_Subsector(num : int) {
         I_Error(addr(error_buf[0]))
     }
     sscount++
-    sub = addr(subsectors[num])
+    sub = subsectors + num
     frontsector = sub.sector
     count = int(sub.numlines)
-    line = addr(segs[int(sub.firstline)])
+    line = segs + int(sub.firstline)
     if (frontsector.floorheight < viewz) {
         floorplane = R_FindPlane(frontsector.floorheight, int(frontsector.floorpic), int(frontsector.lightlevel))
     } else {
@@ -383,7 +383,7 @@ def R_RenderBSPNode(bspnum : int) {
         }
         return
     }
-    bsp = addr(nodes[bspnum])
+    bsp = nodes + bspnum
     // Decide which side the view point is on.
     side = R_PointOnSide(viewx, viewy, bsp)
     // Recursively divide front space.

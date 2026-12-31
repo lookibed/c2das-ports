@@ -14,7 +14,7 @@ struct luaL_Reg {
 }
 
 [c_union]
-struct anon_1106 {
+struct anon_1110 {
     n, u : double
     s : void?
     i, l : int64
@@ -25,7 +25,7 @@ struct luaL_Buffer {
     b : uint8?
     size, n : uint64
     L : lua_State?
-    init : anon_1106
+    init : anon_1110
 }
 
 struct luaL_Stream {

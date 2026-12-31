@@ -54,14 +54,18 @@ def P_InitPicAnims {
                 if (R_CheckTextureNumForName(addr(animdefs[i].startname[0])) == -1) {
                     continue
                 }
-                lastanim.picnum = R_TextureNumForName(addr(animdefs[i].endname[0]))
-                lastanim.basepic = R_TextureNumForName(addr(animdefs[i].startname[0]))
+                let _t0 = R_TextureNumForName(addr(animdefs[i].endname[0]))
+                lastanim.picnum = _t0
+                let _t1 = R_TextureNumForName(addr(animdefs[i].startname[0]))
+                lastanim.basepic = _t1
             } else {
                 if (W_CheckNumForName(addr(animdefs[i].startname[0])) == -1) {
                     continue
                 }
-                lastanim.picnum = R_FlatNumForName(addr(animdefs[i].endname[0]))
-                lastanim.basepic = R_FlatNumForName(addr(animdefs[i].startname[0]))
+                let _t2 = R_FlatNumForName(addr(animdefs[i].endname[0]))
+                lastanim.picnum = _t2
+                let _t3 = R_FlatNumForName(addr(animdefs[i].startname[0]))
+                lastanim.basepic = _t3
             }
             lastanim.istexture = animdefs[i].istexture
             lastanim.numpics = lastanim.picnum - lastanim.basepic + 1
@@ -89,7 +93,8 @@ def P_InitPicAnims {
 // the line number, and the side (0/1) that you want.
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def getSide(currentSector : int; line : int; side : int) : side_t? {
-    return addr(sides[int(sectors[currentSector].lines[line].sidenum[side])])
+    var _t0 = sides + int(sectors[currentSector].lines[line].sidenum[side])
+    return _t0
 }
 
 // getSector()
@@ -294,7 +299,7 @@ def P_FindMinSurroundingLight(var sector : sector_t?; max : int) : int {
 def P_CrossSpecialLine(linenum : int; side : int; var thing : mobj_s?) {
     var line : line_s?
     var ok : int
-    line = addr(lines[linenum])
+    line = lines + linenum
     // Triggers that other things can activate
     if (thing.player == null) {
         // Things that should NOT trigger specials...
@@ -936,7 +941,7 @@ def EV_DoDonut(var line : line_s?) : int {
         if (!(secnum >= 0)) {
             break
         }
-        s1 = addr(sectors[secnum])
+        s1 = sectors + secnum
         // ALREADY MOVING? IF SO, KEEP GOING...
         if (s1.specialdata != null) {
             continue
@@ -1089,7 +1094,7 @@ def P_SpawnSpecials {
         c_switch(int(lines[i1].special)) {
             case(48) {
                 // EFFECT FIRSTCOL SCROLL+
-                linespeciallist[int(numlinespecials)] = addr(lines[i1])
+                linespeciallist[int(numlinespecials)] = lines + i1
                 numlinespecials = int16(int(numlinespecials) + 1)
                 break
             }

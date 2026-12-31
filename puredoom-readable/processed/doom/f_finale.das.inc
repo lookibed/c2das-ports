@@ -307,7 +307,7 @@ def F_CastTicker {
         castframes = 0
     } else {
         // just advance to next state in animation
-        if (intptr(caststate) == intptr(addr(states[int(statenum_t.S_PLAY_ATK1)]))) {
+        if (caststate == addr(states[int(statenum_t.S_PLAY_ATK1)])) {
             // Oh, gross hack!
             goto label 1
         }
@@ -402,7 +402,7 @@ def F_CastTicker {
             caststate = addr(states[0]) + end_index(mobjinfo[int(castorder[castnum]._c_type)].missilestate, 967)
         }
         castonmelee ^= 1
-        if (intptr(caststate) == intptr(addr(states[int(statenum_t.S_NULL)]))) {
+        if (caststate == addr(states[int(statenum_t.S_NULL)])) {
             if (castonmelee != 0) {
                 caststate = addr(states[0]) + end_index(mobjinfo[int(castorder[castnum]._c_type)].meleestate, 967)
             } else {
@@ -413,7 +413,7 @@ def F_CastTicker {
     if (int(castattacking) == 0) {
         goto label 2
     }
-    if (!(castframes == 24 || intptr(caststate) == intptr(addr(states[0]) + end_index(mobjinfo[int(castorder[castnum]._c_type)].seestate, 967)))) {
+    if (!(castframes == 24 || caststate == addr(states[0]) + end_index(mobjinfo[int(castorder[castnum]._c_type)].seestate, 967))) {
         goto label 3
     }
     label 1:  // stopattack
@@ -508,8 +508,8 @@ def F_CastDrawer {
     V_DrawPatch(0, 0, 0, reinterpret<uint8?>(W_CacheLumpName(cstr("BOSSBACK"), PU_CACHE)))
     F_CastPrint(castorder[castnum].name)
     // draw the current frame in the middle of the screen
-    sprdef = addr(sprites[int(caststate.sprite)])
-    sprframe = addr(sprdef.spriteframes[caststate.frame & int64(FF_FRAMEMASK)])
+    sprdef = sprites + int(caststate.sprite)
+    sprframe = sprdef.spriteframes + (caststate.frame & int64(FF_FRAMEMASK))
     lump = int(sprframe.lump[0])
     flip = enum_from_int(type<doom_boolean>, int(sprframe.flip[0]))
     patch = reinterpret<uint8?>(W_CacheLumpNum(lump + firstspritelump, PU_CACHE))

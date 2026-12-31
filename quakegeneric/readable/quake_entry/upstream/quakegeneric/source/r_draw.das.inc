@@ -338,7 +338,7 @@ def R_RenderFace(var fa : msurface_s?; clipflags : int) {
         {
             lindex = currententity.model.surfedges[fa.firstedge + i]
             if (lindex > 0) {
-                r_pedge = addr(pedges[lindex])
+                r_pedge = pedges + lindex
                 // if the edge is cached, we can just reuse the edge
                 if (int(insubmodel) == 0) {
                     if ((r_pedge.cachededgeoffset & FULLY_CLIPPED_CACHED) != 0) {
@@ -359,7 +359,7 @@ def R_RenderFace(var fa : msurface_s?; clipflags : int) {
                 cacheoffset = uint(int64(reinterpret<uint8?>(edge_p) - reinterpret<uint8?>(r_edges)))
                 r_rightclipped = qboolean._c_false
                 r_leftclipped = r_rightclipped
-                R_ClipEdge(addr(r_pcurrentvertbase[int(r_pedge.v[0])]), addr(r_pcurrentvertbase[int(r_pedge.v[1])]), pclip)
+                R_ClipEdge(r_pcurrentvertbase + int(r_pedge.v[0]), r_pcurrentvertbase + int(r_pedge.v[1]), pclip)
                 r_pedge.cachededgeoffset = cacheoffset
                 if (int(r_leftclipped) != 0) {
                     makeleftedge = qboolean._c_true
@@ -370,7 +370,7 @@ def R_RenderFace(var fa : msurface_s?; clipflags : int) {
                 r_lastvertvalid = qboolean._c_true
             } else {
                 lindex = -lindex
-                r_pedge = addr(pedges[lindex])
+                r_pedge = pedges + lindex
                 // if the edge is cached, we can just reuse the edge
                 if (int(insubmodel) == 0) {
                     if ((r_pedge.cachededgeoffset & FULLY_CLIPPED_CACHED) != 0) {
@@ -393,7 +393,7 @@ def R_RenderFace(var fa : msurface_s?; clipflags : int) {
                 cacheoffset = uint(int64(reinterpret<uint8?>(edge_p) - reinterpret<uint8?>(r_edges)))
                 r_rightclipped = qboolean._c_false
                 r_leftclipped = r_rightclipped
-                R_ClipEdge(addr(r_pcurrentvertbase[int(r_pedge.v[1])]), addr(r_pcurrentvertbase[int(r_pedge.v[0])]), pclip)
+                R_ClipEdge(r_pcurrentvertbase + int(r_pedge.v[1]), r_pcurrentvertbase + int(r_pedge.v[0]), pclip)
                 r_pedge.cachededgeoffset = cacheoffset
                 if (int(r_leftclipped) != 0) {
                     makeleftedge = qboolean._c_true
@@ -602,10 +602,10 @@ def R_RenderPoly(var fa : msurface_s?; clipflags : int) {
     for (i1 in range(lnumverts)) {
         lindex = currententity.model.surfedges[fa.firstedge + i1]
         if (lindex > 0) {
-            r_pedge = addr(pedges[lindex])
+            r_pedge = pedges + lindex
             verts[0][i1] = r_pcurrentvertbase[int(r_pedge.v[0])]
         } else {
-            r_pedge = addr(pedges[-lindex])
+            r_pedge = pedges + -lindex
             verts[0][i1] = r_pcurrentvertbase[int(r_pedge.v[1])]
         }
     }
@@ -724,7 +724,7 @@ def R_ZDrawSubmodelPolys(var pmodel : model_s?) {
     var psurf : msurface_s?
     var dot : float
     var pplane : mplane_s?
-    psurf = addr(pmodel.surfaces[pmodel.firstmodelsurface])
+    psurf = pmodel.surfaces + pmodel.firstmodelsurface
     numsurfaces = pmodel.nummodelsurfaces
     i = 0
     while (i < numsurfaces) {

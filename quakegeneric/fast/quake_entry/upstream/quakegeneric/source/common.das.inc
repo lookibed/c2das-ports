@@ -853,7 +853,8 @@ def COM_Parse(var data : uint8?) : uint8? {
         com_token[len] = uint8(c)
         len++
         com_token[len] = 0u8
-        return data + 1
+        var _t1 = data + 1
+        return _t1
     }
     // parse a regular word
     c_do_while(c > 32) {

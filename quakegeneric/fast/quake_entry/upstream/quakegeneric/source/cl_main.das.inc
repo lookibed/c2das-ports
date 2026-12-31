@@ -43,7 +43,7 @@ def CL_ClearState {
     cl.free_efrags = addr(cl_efrags[0])
     i = 0
     while (i < MAX_EFRAGS - 1) {
-        cl.free_efrags[i].entnext = addr(cl.free_efrags[i + 1])
+        cl.free_efrags[i].entnext = cl.free_efrags + (i + 1)
         i++
     }
     cl.free_efrags[i].entnext = null

@@ -208,7 +208,7 @@ struct Hideset {
 
 include chibicc_h.layout.das.inc
 
-// chibicc.h:33: #define MAX(x, y) ((x) < (y) ? (y) : (x))
+// chibicc.h:31: #define MAX(x, y) ((x) < (y) ? (y) : (x))
 [c_macro]
 def MAX(x; y) => x < y ? y : x
 

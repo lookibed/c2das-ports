@@ -508,8 +508,8 @@ def F_CastDrawer {
     V_DrawPatch(0, 0, 0, reinterpret<uint8?>(W_CacheLumpName(cstr("BOSSBACK"), PU_CACHE)))
     F_CastPrint(castorder[castnum].name)
     // draw the current frame in the middle of the screen
-    sprdef = addr(sprites[int(caststate.sprite)])
-    sprframe = addr(sprdef.spriteframes[caststate.frame & int64(FF_FRAMEMASK)])
+    sprdef = sprites + int(caststate.sprite)
+    sprframe = sprdef.spriteframes + (caststate.frame & int64(FF_FRAMEMASK))
     lump = int(sprframe.lump[0])
     flip = enum_from_int(type<doom_boolean>, int(sprframe.flip[0]))
     patch = reinterpret<uint8?>(W_CacheLumpNum(lump + firstspritelump, PU_CACHE))

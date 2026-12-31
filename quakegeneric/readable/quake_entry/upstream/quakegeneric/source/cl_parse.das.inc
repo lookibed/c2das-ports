@@ -701,7 +701,8 @@ def CL_ParseServerMessage {
                 if (i >= cl.maxclients) {
                     Host_Error`va(cstr("CL_ParseServerMessage: svc_updatefrags > MAX_SCOREBOARD"), VaNone())
                 }
-                cl.scores[i].frags = MSG_ReadShort()
+                let _t0 = MSG_ReadShort()
+                cl.scores[i].frags = _t0
                 break
             }
             case(17) {
@@ -710,7 +711,8 @@ def CL_ParseServerMessage {
                 if (i >= cl.maxclients) {
                     Host_Error`va(cstr("CL_ParseServerMessage: svc_updatecolors > MAX_SCOREBOARD"), VaNone())
                 }
-                cl.scores[i].colors = MSG_ReadByte()
+                let _t1 = MSG_ReadByte()
+                cl.scores[i].colors = _t1
                 CL_NewTranslation(i)
                 break
             }

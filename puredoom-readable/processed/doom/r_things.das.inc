@@ -205,8 +205,8 @@ def R_InitSpriteDefs(var namelist : uint8 ??) {
             }
             // allocate space for the frames present and copy sprtemp to it
             sprites[i].numframes = maxframe
-            sprites[i].spriteframes = reinterpret<spriteframe_t?>(Z_Malloc(int(uint64(maxframe) * uint64(typeinfo sizeof(type<spriteframe_t>))), PU_STATIC,
-                    null))
+            var _t0 = reinterpret<spriteframe_t?>(Z_Malloc(int(uint64(maxframe) * uint64(typeinfo sizeof(type<spriteframe_t>))), PU_STATIC, null))
+            sprites[i].spriteframes = _t0
             doom_memcpy(reinterpret<void?>(sprites[i].spriteframes), reinterpret<void?>(addr(sprtemp[0])),
                     int(uint64(maxframe) * uint64(typeinfo sizeof(type<spriteframe_t>))))
         } finally {
@@ -233,11 +233,12 @@ def R_ClearSprites {
 
 [c_function]
 def R_NewVisSprite : vissprite_s? {
-    if (intptr(vissprite_p) == intptr(addr(vissprites[0]) + 128)) {
+    if (vissprite_p == addr(vissprites[0]) + 128) {
         return addr(overflowsprite)
     }
     vissprite_p++
-    return vissprite_p - 1
+    var _t0 = vissprite_p - 1
+    return _t0
 }
 
 [c_function]
@@ -358,7 +359,7 @@ def R_ProjectSprite(var thing : mobj_s?) {
         doom_concat(addr(error_buf[0]), cstr(" "))
         I_Error(addr(error_buf[0]))
     }
-    sprdef = addr(sprites[int(thing.sprite)])
+    sprdef = sprites + int(thing.sprite)
     if ((thing.frame & FF_FRAMEMASK) >= sprdef.numframes) {
         // I_Error("Error: R_ProjectSprite: invalid sprite frame %i : %i ",
         // thing->sprite, thing->frame);
@@ -369,7 +370,7 @@ def R_ProjectSprite(var thing : mobj_s?) {
         doom_concat(addr(error_buf[0]), cstr(" "))
         I_Error(addr(error_buf[0]))
     }
-    sprframe = addr(sprdef.spriteframes[thing.frame & FF_FRAMEMASK])
+    sprframe = sprdef.spriteframes + (thing.frame & FF_FRAMEMASK)
     if (int(sprframe.rotate) != 0) {
         // choose a different rotation based on player view
         ang = R_PointToAngle(thing.x, thing.y)
@@ -489,7 +490,7 @@ def R_DrawPSprite(var psp : pspdef_t?) {
         doom_concat(addr(error_buf[0]), cstr(" "))
         I_Error(addr(error_buf[0]))
     }
-    sprdef = addr(sprites[int(psp.state.sprite)])
+    sprdef = sprites + int(psp.state.sprite)
     if ((psp.state.frame & int64(FF_FRAMEMASK)) >= int64(sprdef.numframes)) {
         // I_Error("Error: R_ProjectSprite: invalid sprite frame %i : %i ",
         // psp->state->sprite, psp->state->frame);
@@ -500,7 +501,7 @@ def R_DrawPSprite(var psp : pspdef_t?) {
         doom_concat(addr(error_buf[0]), cstr(" "))
         I_Error(addr(error_buf[0]))
     }
-    sprframe = addr(sprdef.spriteframes[psp.state.frame & int64(FF_FRAMEMASK)])
+    sprframe = sprdef.spriteframes + (psp.state.frame & int64(FF_FRAMEMASK))
     lump = int(sprframe.lump[0])
     flip = enum_from_int(type<doom_boolean>, int(sprframe.flip[0]))
     // calculate edges of the shape
@@ -596,7 +597,7 @@ def R_SortVisSprites {
         return
     }
     ds = addr(vissprites[0])
-    while (intptr(ds) < intptr(vissprite_p)) {
+    while (reinterpret<uint64>(ds) < reinterpret<uint64>(vissprite_p)) {
         ds.next = ds + 1
         ds.prev = ds - 1
         ds++
@@ -612,7 +613,7 @@ def R_SortVisSprites {
     for (i in range(count)) {
         bestscale = DOOM_MAXINT
         ds = unsorted.next
-        while (intptr(ds) != intptr(addr(unsorted))) {
+        while (ds != addr(unsorted)) {
             if (ds.scale < bestscale) {
                 bestscale = ds.scale
                 best = ds
@@ -650,7 +651,7 @@ def R_DrawSprite(var spr : vissprite_s?) {
     // The first drawseg that has a greater scale
     // is the clip seg.
     ds = ds_p - 1
-    while (intptr(ds) >= intptr(addr(drawsegs[0]))) {
+    while (reinterpret<uint64>(ds) >= reinterpret<uint64>(addr(drawsegs[0]))) {
         {
             // determine if the drawseg obscures the sprite
             if (ds.x1 > spr.x2 || ds.x2 < spr.x1 || (ds.silhouette == 0 && ds.maskedtexturecol == null)) {
@@ -740,17 +741,17 @@ def R_DrawMasked {
     var spr : vissprite_s?
     var ds : drawseg_s?
     R_SortVisSprites()
-    if (intptr(vissprite_p) > intptr(addr(vissprites[0]))) {
+    if (reinterpret<uint64>(vissprite_p) > reinterpret<uint64>(addr(vissprites[0]))) {
         // draw all vissprites back to front
         spr = vsprsortedhead.next
-        while (intptr(spr) != intptr(addr(vsprsortedhead))) {
+        while (spr != addr(vsprsortedhead)) {
             R_DrawSprite(spr)
             spr = spr.next
         }
     }
     // render any remaining masked mid textures
     ds = ds_p - 1
-    while (intptr(ds) >= intptr(addr(drawsegs[0]))) {
+    while (reinterpret<uint64>(ds) >= reinterpret<uint64>(addr(drawsegs[0]))) {
         if (ds.maskedtexturecol != null) {
             R_RenderMaskedSegRange(ds, ds.x1, ds.x2)
         }

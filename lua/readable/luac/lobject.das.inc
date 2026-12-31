@@ -352,7 +352,8 @@ def private l_str2d(var s : uint8?; var result : double?) : uint8? {
 }
 
 [c_function]
-def private l_str2int(var s : uint8?; var result : int64?) : uint8? {
+def private l_str2int(var s_in : uint8?; var result : int64?) : uint8? {
+    var s = s_in
     var a : uint64 = 0ul
     var empty : int = 1
     var neg : int
@@ -536,7 +537,8 @@ def private getbuff(var buff : BuffFS?; sz : int) : uint8? {
     if (sz > BUFVFS - buff.blen) {
         clearbuff(buff)
     }
-    return addr(buff.space[0]) + buff.blen
+    var _t0 = addr(buff.space[0]) + buff.blen
+    return _t0
 }
 
 // Add 'str' to the buffer. If string is larger than the buffer space,

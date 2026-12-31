@@ -48,7 +48,6 @@ def is_numeric(var ty : Type?) : bool {
     return is_integer(ty) || is_flonum(ty)
 }
 
-[c_function]
 def is_compatible(var t1 : Type?; var t2 : Type?) : bool {
     if (t1 == t2) {
         return 1 != 0

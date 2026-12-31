@@ -85,7 +85,8 @@ def getsfx(var sfxname : uint8?; var len : int?) : void? {
     // Preserve padded length.
     *len = paddedsize
     // Return allocated padded data.
-    return reinterpret<void?>(paddedsfx + 8)
+    var _t0 = reinterpret<void?>(paddedsfx + 8)
+    return _t0
 }
 
 // This function adds a sound to the
@@ -776,9 +777,10 @@ def I_TickSong : uint64 {
         return 0ul
     }
     if (mus_delay <= 0) {
+        var _t2 = mus_data
         let _t1 = mus_offset
         mus_offset++
-        let event : int = int(mus_data[_t1])
+        let event : int = int(_t2[_t1])
         let _c_type : int = (event & 112) >> 4
         var channel : int = event & 15
         // Percussion is 9 on GM
@@ -790,24 +792,27 @@ def I_TickSong : uint64 {
         c_switch(_c_type) {
             case(0) {
                 {
-                    let _t2 = mus_offset
+                    var _t4 = mus_data
+                    let _t3 = mus_offset
                     mus_offset++
-                    let note : int = int(mus_data[_t2]) & 127
+                    let note : int = int(_t4[_t3]) & 127
                     midi_event = uint64(128 | channel | (note << 8))
                     break
                 }
             }
             case(1) {
                 {
-                    let _t3 = mus_offset
+                    var _t6 = mus_data
+                    let _t5 = mus_offset
                     mus_offset++
-                    let note_bytes : int = int(mus_data[_t3])
+                    let note_bytes : int = int(_t6[_t5])
                     let note : int = note_bytes & 127
                     var vol : int = 127
                     if ((note_bytes & 128) != 0) {
-                        let _t4 = mus_offset
+                        var _t8 = mus_data
+                        let _t7 = mus_offset
                         mus_offset++
-                        vol = int(mus_data[_t4]) & 127
+                        vol = int(_t8[_t7]) & 127
                     }
                     midi_event = uint64(144 | channel | (note << 8) | (vol << 16))
                     break
@@ -815,9 +820,10 @@ def I_TickSong : uint64 {
             }
             case(2) {
                 {
-                    let _t5 = mus_offset
+                    var _t10 = mus_data
+                    let _t9 = mus_offset
                     mus_offset++
-                    let bend_amount : int = int(mus_data[_t5]) * 64
+                    let bend_amount : int = int(_t10[_t9]) * 64
                     let l : int = bend_amount & 127
                     let m : int = (bend_amount & 65408) >> 7
                     midi_event = uint64(224 | channel | (l << 8) | (m << 16))
@@ -826,9 +832,10 @@ def I_TickSong : uint64 {
             }
             case(3) {
                 {
-                    let _t6 = mus_offset
+                    var _t12 = mus_data
+                    let _t11 = mus_offset
                     mus_offset++
-                    let controller : int = int(mus_data[_t6]) & 127
+                    let controller : int = int(_t12[_t11]) & 127
                     c_switch(controller) {
                         case(10) {
                             midi_event = uint64(176 | channel | (120 << 8))
@@ -860,12 +867,14 @@ def I_TickSong : uint64 {
             }
             case(4) {
                 {
-                    let _t7 = mus_offset
+                    var _t14 = mus_data
+                    let _t13 = mus_offset
                     mus_offset++
-                    let controller : int = int(mus_data[_t7]) & 127
-                    let _t8 = mus_offset
+                    let controller : int = int(_t14[_t13]) & 127
+                    var _t16 = mus_data
+                    let _t15 = mus_offset
                     mus_offset++
-                    let value : int = int(mus_data[_t8]) & 127
+                    let value : int = int(_t16[_t15]) & 127
                     c_switch(controller) {
                         case(0) {
                             midi_event = uint64(192 | channel | (value << 8))
@@ -928,9 +937,10 @@ def I_TickSong : uint64 {
             }
             case(7) {
                 {
-                    let _t9 = mus_offset
+                    var _t18 = mus_data
+                    let _t17 = mus_offset
                     mus_offset++
-                    let dummy : int = int(mus_data[_t9])
+                    let dummy : int = int(_t18[_t17])
                     break
                 }
             }
@@ -940,9 +950,10 @@ def I_TickSong : uint64 {
             mus_delay = 0
             var delay_byte : int = 0
             c_do_while((delay_byte & 128) != 0) {
-                let _t10 = mus_offset
+                var _t20 = mus_data
+                let _t19 = mus_offset
                 mus_offset++
-                delay_byte = int(mus_data[_t10])
+                delay_byte = int(_t20[_t19])
                 mus_delay = mus_delay * 128 + delay_byte & 127
             }
             return midi_event

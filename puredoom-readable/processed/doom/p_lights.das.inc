@@ -118,7 +118,7 @@ def EV_StartLightStrobing(var line : line_s?) {
         if (!(secnum >= 0)) {
             break
         }
-        sec = addr(sectors[secnum])
+        sec = sectors + secnum
         if (sec.specialdata != null) {
             continue
         }

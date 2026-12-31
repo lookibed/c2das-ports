@@ -117,7 +117,8 @@ def R_InitTextures {
                 uint64(2 * 2)),
             cstr("notexture")))
     r_notexture_mip.height = 16u
-    r_notexture_mip.width = r_notexture_mip.height
+    let _t0 = r_notexture_mip.height
+    r_notexture_mip.width = _t0
     r_notexture_mip.offsets[0] = uint(uint64(typeinfo sizeof(type<texture_s>)))
     r_notexture_mip.offsets[1] = r_notexture_mip.offsets[0] + uint(16 * 16)
     r_notexture_mip.offsets[2] = r_notexture_mip.offsets[1] + uint(8 * 8)
@@ -129,13 +130,13 @@ def R_InitTextures {
             x = 0
             while (x < (16 >> m)) {
                 if ((int_of(y < (8 >> m)) ^ int_of(x < (8 >> m))) != 0) {
-                    var _t0 = dest
-                    dest++
-                    *_t0 = 0u8
-                } else {
                     var _t1 = dest
                     dest++
-                    *_t1 = 255u8
+                    *_t1 = 0u8
+                } else {
+                    var _t2 = dest
+                    dest++
+                    *_t2 = 255u8
                 }
                 x++
             }
@@ -214,7 +215,7 @@ def R_NewMap {
     if (r_cnumsurfs > NUMSTACKSURFACES) {
         surfaces = reinterpret<surf_s?>(Hunk_AllocName(int(uint64(r_cnumsurfs) * uint64(typeinfo sizeof(type<surf_s>))), cstr("surfaces")))
         surface_p = surfaces
-        surf_max = addr(surfaces[r_cnumsurfs])
+        surf_max = surfaces + r_cnumsurfs
         r_surfsonstack = qboolean._c_false
         // surface 0 doesn't really exist; it's just a dummy because index 0
         // is used to indicate no edge attached to surface
@@ -378,7 +379,7 @@ def R_MarkLeaves {
     i = 0
     while (i < cl.worldmodel.numleafs) {
         if ((int(vis[i >> 3]) & (1 << (i & 7))) != 0) {
-            node = reinterpret<mnode_s?>(addr(cl.worldmodel.leafs[i + 1]))
+            node = reinterpret<mnode_s?>(cl.worldmodel.leafs + (i + 1))
             c_do_while(node != null) {
                 if (node.visframe == r_visframecount) {
                     break
@@ -733,7 +734,7 @@ def R_EdgeDrawing {
     }
     if (int(r_surfsonstack) != 0) {
         surfaces = reinterpret<surf_s?>(uint64((int64(intptr(addr(lsurfs[0]))) + int64(CACHE_SIZE) - 1l) & int64(~(CACHE_SIZE - 1))))
-        surf_max = addr(surfaces[r_cnumsurfs])
+        surf_max = surfaces + r_cnumsurfs
         // surface 0 doesn't really exist; it's just a dummy because index 0
         // is used to indicate no edge attached to surface
         surfaces--

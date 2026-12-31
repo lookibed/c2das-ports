@@ -397,7 +397,7 @@ def W_CacheLumpNum(lump : int; tag : int) : void? {
             // doom_print ("cache hit on lump %i\n",lump);
             if (reinterpret<memblock_s?>(reinterpret<uint8?>(deref(lumpcache + lump)) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
                 var buf : uint8[260]
-                doom_strcpy(addr(buf[0]), reinterpret<uint8?>("Error: Z_CT at /root/wt-pdr-ugly/doom/work/src/w_wad.c:"))
+                doom_strcpy(addr(buf[0]), reinterpret<uint8?>("Error: Z_CT at w_wad.c:"))
                 doom_concat(addr(buf[0]), doom_itoa(524, 10))
                 I_Error(addr(buf[0]))
             }

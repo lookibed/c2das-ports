@@ -41,17 +41,17 @@ var transcolfunc : function<() : void>
 // so that it encloses a given point.
 [c_function]
 def R_AddPointToBox(x : int; y : int; var box : int?) {
-    if (x < box[int(anon_787.BOXLEFT)]) {
-        box[int(anon_787.BOXLEFT)] = x
+    if (x < box[int(anon_788.BOXLEFT)]) {
+        box[int(anon_788.BOXLEFT)] = x
     }
-    if (x > box[int(anon_787.BOXRIGHT)]) {
-        box[int(anon_787.BOXRIGHT)] = x
+    if (x > box[int(anon_788.BOXRIGHT)]) {
+        box[int(anon_788.BOXRIGHT)] = x
     }
-    if (y < box[int(anon_787.BOXBOTTOM)]) {
-        box[int(anon_787.BOXBOTTOM)] = y
+    if (y < box[int(anon_788.BOXBOTTOM)]) {
+        box[int(anon_788.BOXBOTTOM)] = y
     }
-    if (y > box[int(anon_787.BOXTOP)]) {
-        box[int(anon_787.BOXTOP)] = y
+    if (y > box[int(anon_788.BOXTOP)]) {
+        box[int(anon_788.BOXTOP)] = y
     }
 }
 
@@ -457,11 +457,12 @@ def R_PointInSubsector(x : int; y : int) : subsector_s? {
     }
     nodenum = numnodes - 1
     while ((nodenum & NF_SUBSECTOR) == 0) {
-        node = addr(nodes[nodenum])
+        node = nodes + nodenum
         side = R_PointOnSide(x, y, node)
         nodenum = int(node.children[side])
     }
-    return addr(subsectors[nodenum & ~NF_SUBSECTOR])
+    var _t0 = subsectors + (nodenum & ~NF_SUBSECTOR)
+    return _t0
 }
 
 // R_SetupFrame

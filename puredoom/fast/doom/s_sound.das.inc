@@ -94,7 +94,8 @@ def S_Start {
 }
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
-def S_StartSoundAtVolume(var origin_p : void?; sfx_id : int; var volume : int) {
+def S_StartSoundAtVolume(var origin_p : void?; sfx_id : int; volume_in : int) {
+    var volume = volume_in
     var rc : int
     var sep : int
     var pitch : int
@@ -185,7 +186,8 @@ def S_StartSoundAtVolume(var origin_p : void?; sfx_id : int; var volume : int) {
     }
     // Assigns the handle to one of the channels in the
     // mix/output buffer.
-    channels_s_sound[cnum].handle = I_StartSound(sfx_id, volume, sep, pitch, priority)
+    let _t1 = I_StartSound(sfx_id, volume, sep, pitch, priority)
+    channels_s_sound[cnum].handle = _t1
 }
 
 [unsafe_deref, hint(unsafe_range_check)]
@@ -237,7 +239,7 @@ def S_UpdateSounds(var listener_p : void?) {
     cnum = 0
     while (cnum < numChannels) {
         {
-            c = addr(channels_s_sound[cnum])
+            c = channels_s_sound + cnum
             sfx = c.sfxinfo
             if (c.sfxinfo != null) {
                 if (I_SoundIsPlaying(c.handle) != 0) {
@@ -350,7 +352,7 @@ def S_StopMusic {
         I_UnRegisterSong(mus_playing_s_sound.handle)
         if (reinterpret<memblock_s?>(reinterpret<uint8?>(mus_playing_s_sound.data) + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
             var buf : uint8[260]
-            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-ports-1114/doom/work/src/s_sound.c:"))
+            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at s_sound.c:"))
             doom_concat(addr(buf[0]), doom_itoa(567, 10))
             I_Error(addr(buf[0]))
         }
@@ -362,7 +364,7 @@ def S_StopMusic {
 
 [c_function, unsafe_deref, hint(unsafe_range_check)]
 def S_StopChannel(cnum : int) {
-    var c : channel_t? = addr(channels_s_sound[cnum])
+    var c : channel_t? = channels_s_sound + cnum
     if (c.sfxinfo != null) {
         // stop the sound playing
         if (I_SoundIsPlaying(c.handle) != 0) {
@@ -461,7 +463,7 @@ def S_getChannel(var origin : void?; var sfxinfo : sfxinfo_struct?) : int {
             S_StopChannel(cnum)
         }
     }
-    c = addr(channels_s_sound[cnum])
+    c = channels_s_sound + cnum
     // channel is decided to be cnum.
     c.sfxinfo = sfxinfo
     c.origin = origin

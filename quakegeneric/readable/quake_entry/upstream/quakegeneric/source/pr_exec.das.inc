@@ -94,7 +94,7 @@ def PR_Profile_f {
         max = 0
         best = null
         for (i in range(progs.numfunctions)) {
-            f = addr(pr_functions[i])
+            f = pr_functions + i
             if (f.profile > max) {
                 max = f.profile
                 best = f
@@ -217,7 +217,7 @@ def PR_ExecuteProgram(fnum : int) {
         }
         Host_Error`va(cstr("PR_ExecuteProgram: NULL function"), VaNone())
     }
-    f = addr(pr_functions[fnum])
+    f = pr_functions + fnum
     runaway = 100000
     pr_trace = qboolean._c_false
     // make a stack frame
@@ -226,10 +226,10 @@ def PR_ExecuteProgram(fnum : int) {
     while (1 != 0) {
         // next statement
         s++
-        st = addr(pr_statements[s])
-        a = reinterpret<eval_s?>(addr(pr_globals[int(st.a)]))
-        b = reinterpret<eval_s?>(addr(pr_globals[int(st.b)]))
-        c = reinterpret<eval_s?>(addr(pr_globals[int(st.c)]))
+        st = pr_statements + s
+        a = reinterpret<eval_s?>(pr_globals + int(st.a))
+        b = reinterpret<eval_s?>(pr_globals + int(st.b))
+        c = reinterpret<eval_s?>(pr_globals + int(st.c))
         runaway--
         if (runaway == 0) {
             PR_RunError`va(cstr("runaway loop error"), VaNone())
@@ -453,7 +453,7 @@ def PR_ExecuteProgram(fnum : int) {
                 if (a._c_function == 0) {
                     PR_RunError`va(cstr("NULL function"), VaNone())
                 }
-                newf = addr(pr_functions[a._c_function])
+                newf = pr_functions + a._c_function
                 if (newf.first_statement < 0) {
                     // negative statements are built in functions
                     i = -newf.first_statement

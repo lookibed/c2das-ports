@@ -35,7 +35,8 @@ def QG_DrawFrame(var pixels : void?) {
         return
     }
     if (qg_frame_count < QG_MAX_FRAMES) {
-        qg_frame_hash[qg_frame_count] = int(qg_hash_frame(reinterpret<uint8?>(pixels)))
+        let _t0 = int(qg_hash_frame(reinterpret<uint8?>(pixels)))
+        qg_frame_hash[qg_frame_count] = _t0
     }
     qg_frame_count += 1
 }

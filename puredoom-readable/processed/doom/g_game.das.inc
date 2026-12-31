@@ -648,11 +648,13 @@ def G_PlayerReborn(player : int) {
     players[player].secretcount = secretcount
     // don't do anything immediately
     p.attackdown = int(doom_boolean._c_true)
-    p.usedown = p.attackdown
+    let _t0 = p.attackdown
+    p.usedown = _t0
     p.playerstate = playerstate_t.PST_LIVE
     p.health = MAXHEALTH
     p.pendingweapon = weapontype_t.wp_pistol
-    p.readyweapon = p.pendingweapon
+    let _t1 = p.pendingweapon
+    p.readyweapon = _t1
     p.weaponowned[int(weapontype_t.wp_fist)] = doom_boolean._c_true
     p.weaponowned[int(weapontype_t.wp_pistol)] = doom_boolean._c_true
     p.ammo[int(ammotype_t.am_clip)] = 50
@@ -1244,7 +1246,7 @@ def G_WriteDemoTiccmd(var cmd : ticcmd_t?) {
     demo_p++
     *_t3 = cmd.buttons
     demo_p -= 4
-    if (intptr(demo_p) > intptr(demoend - 16)) {
+    if (reinterpret<uint64>(demo_p) > reinterpret<uint64>(demoend - 16)) {
         // no more space
         G_CheckDemoStatus()
         return
@@ -1390,6 +1392,7 @@ def G_TimeDemo(var name : uint8?) {
 def G_CheckDemoStatus : doom_boolean {
     var endtime : int
     if (int(timingdemo) != 0) {
+        // [c2das] the speed build's one checksum line, of the last tic run
         endtime = I_GetTime()
         // I_Error("Error: timed %i gametics in %i realtics", gametic
         // , endtime - starttime);
@@ -1406,8 +1409,8 @@ def G_CheckDemoStatus : doom_boolean {
         }
         if (reinterpret<memblock_s?>(demobuffer + -int64(uint64(typeinfo sizeof(type<memblock_s>)))).id != 1919505) {
             var buf : uint8[260]
-            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at /root/wt-pdr-proc/doom/work/src/g_game.c:"))
-            doom_concat(addr(buf[0]), doom_itoa(1689, 10))
+            doom_strcpy(addr(buf[0]), cstr("Error: Z_CT at g_game.c:"))
+            doom_concat(addr(buf[0]), doom_itoa(1696, 10))
             I_Error(addr(buf[0]))
         }
         Z_ChangeTag2(reinterpret<void?>(demobuffer), PU_CACHE)

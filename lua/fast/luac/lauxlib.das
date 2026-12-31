@@ -291,21 +291,22 @@ def luaL_traceback(var L : lua_State?; var L1 : lua_State?; var msg : uint8?; va
     if (msg != null) {
         luaL_addstring(addr(b), msg)
         let _t0 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
+        var _t2 = addr(b).b
         let _t1 = addr(b).n
         addr(b).n++
-        addr(b).b[_t1] = uint8('\n')
+        _t2[_t1] = uint8('\n')
     }
     luaL_addstring(addr(b), cstr("stack traceback:"))
     while (true) {
-        let _t2 = level
+        let _t3 = level
         level++
-        if (lua_getstack(L1, _t2, addr(ar)) == 0) {
+        if (lua_getstack(L1, _t3, addr(ar)) == 0) {
             break
         }
         // too many levels?
-        let _t3 = limit2show
+        let _t4 = limit2show
         limit2show--
-        if (_t3 == 0) {
+        if (_t4 == 0) {
             // number of levels to skip
             let n : int = last - level - LEVELS2 + 1
             lua_pushfstring`va(L, cstr("\n\t...\t(skipping %d levels)"), (n,))
@@ -657,7 +658,8 @@ def private newbuffsize(var B : luaL_Buffer?; sz : uint64) : uint64 {
 def private prepbuffsize(var B : luaL_Buffer?; sz : uint64; boxidx : int) : uint8? {
     // enough space?
     if (B.size - B.n >= sz) {
-        return B.b + B.n
+        var _t0 = B.b + B.n
+        return _t0
     } else {
         var L : lua_State? = B.L
         var newbuff : uint8?
@@ -682,7 +684,8 @@ def private prepbuffsize(var B : luaL_Buffer?; sz : uint64; boxidx : int) : uint
         }
         B.b = newbuff
         B.size = newsize
-        return newbuff + B.n
+        var _t1 = newbuff + B.n
+        return _t1
     }
 }
 

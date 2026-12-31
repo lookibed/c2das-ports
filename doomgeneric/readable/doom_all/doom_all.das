@@ -9983,6 +9983,7 @@ def AM_drawFline(var fl : fline_t?; color : int) {
     // For debugging only
     if (fl.a.x < 0 || fl.a.x >= doom_all__f_w || fl.a.y < 0 || fl.a.y >= doom_all__f_h || fl.b.x < 0 || fl.b.x >= doom_all__f_w || fl.b.y < 0 ||
             fl.b.y >= doom_all__f_h) {
+        var _t1 = reinterpret<_IO_FILE?>(crt::c_stderr())
         let _t0 = AM_drawFline_fuck
         AM_drawFline_fuck++
         fprintf(crt::c_stderr(), cstr("fuck %d \r"), _t0)
@@ -10291,7 +10292,7 @@ def private doom_all__DirIsFile(var path : uint8?; var filename : uint8?) : uint
     path_len = crt::strlen(path)
     filename_len = crt::strlen(filename)
     return uint(int_of(path_len >= filename_len + 1ul && int(path[path_len - filename_len - 1ul]) == DIR_SEPARATOR &&
-            crt::strcasecmp(addr(path[path_len - filename_len]), filename) == 0))
+            crt::strcasecmp(path + (path_len - filename_len), filename) == 0))
 }
 
 [c_function]
@@ -10423,7 +10424,6 @@ def D_FindWADByName(var name : uint8?) : uint8? {
     return null
 }
 
-[c_function]
 def D_TryFindWADByName(var filename : uint8?) : uint8? {
     var result : uint8?
     result = D_FindWADByName(filename)
@@ -10885,7 +10885,6 @@ def D_RegisterLoopCallbacks(var i : loop_interface_t?) {
 
 // D_ProcessEvents
 // Send all the events of the given timestamp down the responder chain
-[c_function]
 def D_ProcessEvents {
     var ev : event_t?
     // IF STORE DEMO, DO NOT ACCEPT INPUT
@@ -12566,8 +12565,8 @@ def F_CastDrawer {
     V_DrawPatch(0, 0, reinterpret<patch_t?>(W_CacheLumpName(cstr("BOSSBACK"), int(anon_28.PU_CACHE))))
     F_CastPrint(castorder[castnum].name)
     // draw the current frame in the middle of the screen
-    sprdef = addr(sprites[int(caststate.sprite)])
-    sprframe = addr(sprdef.spriteframes[caststate.frame & FF_FRAMEMASK])
+    sprdef = sprites + int(caststate.sprite)
+    sprframe = sprdef.spriteframes + (caststate.frame & FF_FRAMEMASK)
     lump = int(sprframe.lump[0])
     flip = uint(sprframe.flip[0])
     patch = reinterpret<patch_t?>(W_CacheLumpNum(lump + firstspritelump, int(anon_28.PU_CACHE)))
@@ -12773,7 +12772,8 @@ def wipe_initMelt(width : int; height : int; ticks : int) : int {
     // setup initial column positions
     // (y<0 => not ready to scroll yet)
     doom_all__y = reinterpret<int?>(Z_Malloc(int(uint64(width) * uint64(typeinfo sizeof(type<int>))), int(anon_28.PU_STATIC), null))
-    doom_all__y[0] = -(M_Random() % 16)
+    let _t0 = -(M_Random() % 16)
+    doom_all__y[0] = _t0
     for (i in range(1, width)) {
         r = (M_Random() % 3) - 1
         doom_all__y[i] = doom_all__y[i - 1] + r
@@ -12810,8 +12810,8 @@ def wipe_doMelt(var width : int; height : int; var ticks : int) : int {
                 if (doom_all__y[i] + dy >= height) {
                     dy = height - doom_all__y[i]
                 }
-                s = addr(reinterpret<int16?>(doom_all__wipe_scr_end)[i * height + doom_all__y[i]])
-                d = addr(reinterpret<int16?>(doom_all__wipe_scr)[doom_all__y[i] * width + i])
+                s = reinterpret<int16?>(doom_all__wipe_scr_end) + (i * height + doom_all__y[i])
+                d = reinterpret<int16?>(doom_all__wipe_scr) + (doom_all__y[i] * width + i)
                 idx = 0
                 j = dy
                 while (j != 0) {
@@ -12822,8 +12822,8 @@ def wipe_doMelt(var width : int; height : int; var ticks : int) : int {
                     j--
                 }
                 doom_all__y[i] += dy
-                s = addr(reinterpret<int16?>(doom_all__wipe_scr_start)[i * height])
-                d = addr(reinterpret<int16?>(doom_all__wipe_scr)[doom_all__y[i] * width + i])
+                s = reinterpret<int16?>(doom_all__wipe_scr_start) + i * height
+                d = reinterpret<int16?>(doom_all__wipe_scr) + (doom_all__y[i] * width + i)
                 idx = 0
                 j = height - doom_all__y[i]
                 while (j != 0) {
@@ -13412,7 +13412,7 @@ def G_Ticker {
     for (i in range(MAXPLAYERS)) {
         if (playeringame[i] != 0) {
             cmd = addr(players[i].cmd)
-            crt::memcpy(reinterpret<void?>(cmd), reinterpret<void?>(addr(netcmds[i])), uint64(typeinfo sizeof(type<ticcmd_t>)))
+            crt::memcpy(reinterpret<void?>(cmd), reinterpret<void?>(netcmds + i), uint64(typeinfo sizeof(type<ticcmd_t>)))
             if (demoplayback != 0) {
                 G_ReadDemoTiccmd(cmd)
             }
@@ -14329,38 +14329,39 @@ def G_BeginRecording {
         demo_p++
         *_t0 = uint8(DOOM_191_VERSION)
     } else {
-        var _t1 = demo_p
+        let _t1 = uint8(G_VanillaVersionCode())
+        var _t2 = demo_p
         demo_p++
-        *_t1 = uint8(G_VanillaVersionCode())
+        *_t2 = _t1
     }
-    var _t2 = demo_p
-    demo_p++
-    *_t2 = uint8(gameskill)
     var _t3 = demo_p
     demo_p++
-    *_t3 = uint8(gameepisode)
+    *_t3 = uint8(gameskill)
     var _t4 = demo_p
     demo_p++
-    *_t4 = uint8(gamemap)
+    *_t4 = uint8(gameepisode)
     var _t5 = demo_p
     demo_p++
-    *_t5 = uint8(deathmatch)
+    *_t5 = uint8(gamemap)
     var _t6 = demo_p
     demo_p++
-    *_t6 = uint8(respawnparm)
+    *_t6 = uint8(deathmatch)
     var _t7 = demo_p
     demo_p++
-    *_t7 = uint8(fastparm)
+    *_t7 = uint8(respawnparm)
     var _t8 = demo_p
     demo_p++
-    *_t8 = uint8(nomonsters)
+    *_t8 = uint8(fastparm)
     var _t9 = demo_p
     demo_p++
-    *_t9 = uint8(consoleplayer)
+    *_t9 = uint8(nomonsters)
+    var _t10 = demo_p
+    demo_p++
+    *_t10 = uint8(consoleplayer)
     for (i in range(MAXPLAYERS)) {
-        var _t10 = demo_p
+        var _t11 = demo_p
         demo_p++
-        *_t10 = uint8(playeringame[i])
+        *_t11 = uint8(playeringame[i])
     }
 }
 
@@ -16573,7 +16574,6 @@ def private doom_all__SndDeviceInList(device : snddevice_t; var list : snddevice
     return 0u
 }
 
-[c_function]
 def private doom_all__InitSfxModule(use_sfx_prefix : uint) {
     var i : int
     doom_all__sound_module = null
@@ -16629,7 +16629,6 @@ def I_InitSound(use_sfx_prefix : uint) {
     }
 }
 
-[c_function]
 def I_ShutdownSound {
     if (doom_all__sound_module != null) {
         invoke(doom_all__sound_module.Shutdown)
@@ -16639,7 +16638,6 @@ def I_ShutdownSound {
     }
 }
 
-[c_function]
 def I_GetSfxLumpNum(var sfxinfo : sfxinfo_struct?) : int {
     if (doom_all__sound_module != null) {
         return invoke(doom_all__sound_module.GetSfxLumpNum, sfxinfo)
@@ -16648,7 +16646,6 @@ def I_GetSfxLumpNum(var sfxinfo : sfxinfo_struct?) : int {
     }
 }
 
-[c_function]
 def I_UpdateSound {
     if (doom_all__sound_module != null) {
         invoke(doom_all__sound_module.Update)
@@ -16673,7 +16670,9 @@ def private doom_all__CheckVolumeSeparation(var vol : int?; var sep : int?) {
 }
 
 [c_function]
-def I_UpdateSoundParams(channel : int; var vol : int; var sep : int) {
+def I_UpdateSoundParams(channel : int; vol_in : int; sep_in : int) {
+    var vol = vol_in
+    var sep = sep_in
     if (doom_all__sound_module != null) {
         doom_all__CheckVolumeSeparation(addr(vol), addr(sep))
         invoke(doom_all__sound_module.UpdateSoundParams, channel, vol, sep)
@@ -16681,7 +16680,9 @@ def I_UpdateSoundParams(channel : int; var vol : int; var sep : int) {
 }
 
 [c_function]
-def I_StartSound(var sfxinfo : sfxinfo_struct?; channel : int; var vol : int; var sep : int) : int {
+def I_StartSound(var sfxinfo : sfxinfo_struct?; channel : int; vol_in : int; sep_in : int) : int {
+    var vol = vol_in
+    var sep = sep_in
     if (doom_all__sound_module != null) {
         doom_all__CheckVolumeSeparation(addr(vol), addr(sep))
         return invoke(doom_all__sound_module.StartSound, sfxinfo, channel, vol, sep)
@@ -16690,14 +16691,12 @@ def I_StartSound(var sfxinfo : sfxinfo_struct?; channel : int; var vol : int; va
     }
 }
 
-[c_function]
 def I_StopSound(channel : int) {
     if (doom_all__sound_module != null) {
         invoke(doom_all__sound_module.StopSound, channel)
     }
 }
 
-[c_function]
 def I_SoundIsPlaying(channel : int) : uint {
     if (doom_all__sound_module != null) {
         return invoke(doom_all__sound_module.SoundIsPlaying, channel)
@@ -16706,14 +16705,12 @@ def I_SoundIsPlaying(channel : int) : uint {
     }
 }
 
-[c_function]
 def I_PrecacheSounds(var sounds : sfxinfo_struct?; num_sounds : int) {
     if (doom_all__sound_module != null && doom_all__sound_module.CacheSounds != null) {
         invoke(doom_all__sound_module.CacheSounds, sounds, num_sounds)
     }
 }
 
-[c_function]
 def I_InitMusic {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.Init)
@@ -16723,28 +16720,24 @@ def I_InitMusic {
 def I_ShutdownMusic {
 }
 
-[c_function]
 def I_SetMusicVolume(volume : int) {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.SetMusicVolume, volume)
     }
 }
 
-[c_function]
 def I_PauseSong {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.PauseMusic)
     }
 }
 
-[c_function]
 def I_ResumeSong {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.ResumeMusic)
     }
 }
 
-[c_function]
 def I_RegisterSong(var data : void?; len : int) : void? {
     if (doom_all__music_module != null) {
         return invoke(doom_all__music_module.RegisterSong, data, len)
@@ -16753,28 +16746,24 @@ def I_RegisterSong(var data : void?; len : int) : void? {
     }
 }
 
-[c_function]
 def I_UnRegisterSong(var handle : void?) {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.UnRegisterSong, handle)
     }
 }
 
-[c_function]
 def I_PlaySong(var handle : void?; looping : uint) {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.PlaySong, handle, looping)
     }
 }
 
-[c_function]
 def I_StopSong {
     if (doom_all__music_module != null) {
         invoke(doom_all__music_module.StopSong)
     }
 }
 
-[c_function]
 def I_MusicIsPlaying : uint {
     if (doom_all__music_module != null) {
         return invoke(doom_all__music_module.MusicIsPlaying)
@@ -16889,7 +16878,6 @@ def I_ConsoleStdout : uint {
     return 0u
 }
 
-[c_function]
 def I_Quit {
     var entry : atexit_listentry_s?
     // Run through all exit functions
@@ -17244,7 +17232,8 @@ def M_GetExecutableName : uint8? {
     if (sep == null) {
         return myargv[0]
     } else {
-        return sep + 1
+        var _t0 = sep + 1
+        return _t0
     }
 }
 
@@ -17313,7 +17302,8 @@ def cht_GetParam(var cht : cheatseq_t?; var buffer : uint8?) {
 def private doom_all__SearchCollection(var collection : default_collection_t?; var name : uint8?) : default_t? {
     for (i in range(collection.numdefaults)) {
         if (crt::strcmp(name, collection.defaults[i].name) == 0) {
-            return addr(collection.defaults[i])
+            var _t0 = collection.defaults + i
+            return _t0
         }
     }
     return null
@@ -17339,11 +17329,13 @@ def private doom_all__SetVariable(var _c_def : default_t?; var value : uint8?) {
     // parameter found
     c_switch(_c_def._c_type) {
         case(default_type_t.DEFAULT_STRING) {
-            *reinterpret<uint8 ??>(_c_def.location) = crt::strdup(value)
+            var _t0 = crt::strdup(value)
+            *reinterpret<uint8 ??>(_c_def.location) = _t0
             break
         }
         case(default_type_t.DEFAULT_INT, default_type_t.DEFAULT_INT_HEX) {
-            *reinterpret<int?>(_c_def.location) = doom_all__ParseIntParameter(value)
+            let _t1 = doom_all__ParseIntParameter(value)
+            *reinterpret<int?>(_c_def.location) = _t1
             break
         }
         case(default_type_t.DEFAULT_KEY) {
@@ -17361,7 +17353,8 @@ def private doom_all__SetVariable(var _c_def : default_t?; var value : uint8?) {
             break
         }
         case(default_type_t.DEFAULT_FLOAT) {
-            *reinterpret<float?>(_c_def.location) = float(crt::atof(value))
+            let _t2 = float(crt::atof(value))
+            *reinterpret<float?>(_c_def.location) = _t2
             break
         }
     }
@@ -17449,7 +17442,6 @@ def M_BindVariable(var name : uint8?; var location : void?) {
     variable.bound = 1u
 }
 
-[c_function]
 def M_SetVariable(var name : uint8?; var value : uint8?) : uint {
     var variable : default_t?
     variable = doom_all__GetDefaultForName(name)
@@ -18974,7 +18966,8 @@ def M_StrCaseStr(var haystack : uint8?; var needle : uint8?) : uint8? {
     i = 0u
     while (i <= len) {
         if (crt::strncasecmp(haystack + i, needle, uint64(needle_len)) == 0) {
-            return haystack + i
+            var _t0 = haystack + i
+            return _t0
         }
         i++
     }
@@ -19067,7 +19060,12 @@ def M_StringStartsWith(var s : uint8?; var prefix : uint8?) : uint {
 
 [c_function]
 def M_StringEndsWith(var s : uint8?; var suffix : uint8?) : uint {
-    return uint(int_of(crt::strlen(s) >= crt::strlen(suffix) && crt::strcmp(s + crt::strlen(s) + -int64(crt::strlen(suffix)), suffix) == 0))
+    var _t1 = crt::strlen(s) >= crt::strlen(suffix)
+    if (_t1) {
+        var _t0 = s + crt::strlen(s)
+        _t1 = crt::strcmp(_t0 + -int64(crt::strlen(suffix)), suffix) == 0
+    }
+    return uint(int_of(_t1))
 }
 
 [c_function, variadic]
@@ -19267,7 +19265,7 @@ def EV_DoCeiling(var line : line_s?; _c_type : ceiling_e) : int {
         if (!(secnum >= 0)) {
             break
         }
-        sec = addr(sectors[secnum])
+        sec = sectors + secnum
         if (sec.specialdata != null) {
             continue
         }
@@ -19316,7 +19314,6 @@ def EV_DoCeiling(var line : line_s?; _c_type : ceiling_e) : int {
 }
 
 // Add an active ceiling
-[c_function]
 def P_AddActiveCeiling(var c : ceiling_t?) {
     for (i in range(MAXCEILINGS)) {
         if (activeceilings[i] == null) {
@@ -19549,7 +19546,7 @@ def EV_DoDoor(var line : line_s?; _c_type : vldoor_e) : int {
         if (!(secnum >= 0)) {
             break
         }
-        sec = addr(sectors[secnum])
+        sec = sectors + secnum
         if (sec.specialdata != null) {
             continue
         }
@@ -20603,7 +20600,8 @@ def PIT_VileCheck(var thing : mobj_s?) : uint {
     }
     corpsehit = thing
     corpsehit.momy = 0
-    corpsehit.momx = corpsehit.momy
+    let _t0 = corpsehit.momy
+    corpsehit.momx = _t0
     corpsehit.height <<= 2
     check = P_CheckPosition(corpsehit, corpsehit.x, corpsehit.y)
     corpsehit.height >>= 2
@@ -21445,7 +21443,7 @@ def EV_DoFloor(var line : line_s?; floortype : floor_e) : int {
         if (!(secnum >= 0)) {
             break
         }
-        sec = addr(sectors[secnum])
+        sec = sectors + secnum
         // ALREADY MOVING? IF SO, KEEP GOING...
         if (sec.specialdata != null) {
             continue
@@ -21572,7 +21570,8 @@ def EV_DoFloor(var line : line_s?; floortype : floor_e) : int {
                 i = 0
                 while (i < sec.linecount) {
                     if (twoSided(secnum, i) != 0) {
-                        if (int64(getSide(secnum, i, 0).sector - sectors) == int64(secnum)) {
+                        var _t0 = getSide(secnum, i, 0).sector
+                        if (int64(_t0 - sectors) == int64(secnum)) {
                             sec = getSector(secnum, i, 1)
                             if (sec.floorheight == floor.floordestheight) {
                                 floor.texture = sec.floorpic
@@ -21621,7 +21620,7 @@ def EV_BuildStairs(var line : line_s?; _c_type : stair_e) : int {
         if (!(secnum >= 0)) {
             break
         }
-        sec = addr(sectors[secnum])
+        sec = sectors + secnum
         // ALREADY MOVING? IF SO, KEEP GOING...
         if (sec.specialdata != null) {
             continue
@@ -22571,7 +22570,7 @@ def EV_StartLightStrobing(var line : line_s?) {
         if (!(secnum >= 0)) {
             break
         }
-        sec = addr(sectors[secnum])
+        sec = sectors + secnum
         if (sec.specialdata != null) {
             continue
         }
@@ -22841,8 +22840,10 @@ def PIT_CheckThing(var thing : mobj_s?) : uint {
         P_DamageMobj(thing, tmthing, tmthing, damage)
         tmthing.flags &= ~int(mobjflag_t.MF_SKULLFLY)
         tmthing.momz = 0
-        tmthing.momy = tmthing.momz
-        tmthing.momx = tmthing.momy
+        let _t0 = tmthing.momz
+        tmthing.momy = _t0
+        let _t1 = tmthing.momy
+        tmthing.momx = _t1
         P_SetMobjState(tmthing, enum_from_int(type<statenum_t>, tmthing.info.spawnstate))
         // stop moving
         return 0u
@@ -23244,7 +23245,6 @@ def P_SlideMove(var mo : mobj_s?) {
 
 // PTR_AimTraverse
 // Sets linetaget and aimslope when a target is aimed at.
-[c_function]
 def PTR_AimTraverse(var _c_in : intercept_t?) : uint {
     var li : line_s?
     var th : mobj_s?
@@ -23322,7 +23322,6 @@ def PTR_AimTraverse(var _c_in : intercept_t?) : uint {
 }
 
 // PTR_ShootTraverse
-[c_function]
 def PTR_ShootTraverse(var _c_in : intercept_t?) : uint {
     var x : int
     var y : int
@@ -23923,7 +23922,7 @@ def P_SetThingPosition(var thing : mobj_s?) {
         blockx = (thing.x - bmaporgx) >> MAPBLOCKSHIFT
         blocky = (thing.y - bmaporgy) >> MAPBLOCKSHIFT
         if (blockx >= 0 && blockx < bmapwidth && blocky >= 0 && blocky < bmapheight) {
-            link = addr(blocklinks[blocky * bmapwidth + blockx])
+            link = blocklinks + (blocky * bmapwidth + blockx)
             thing.bprev = null
             thing.bnext = *link
             if (*link != null) {
@@ -23965,7 +23964,7 @@ def P_BlockLinesIterator(x : int; y : int; func : function<(var a0 : line_s?) : 
             if (!(*list != -1)) {
                 break
             }
-            ld = addr(lines[int(*list)])
+            ld = lines + int(*list)
             if (ld.validcount == validcount) {
                 // line has already been checked
                 continue
@@ -25110,7 +25109,7 @@ def EV_DoPlat(var line : line_s?; _c_type : plattype_e; amount : int) : int {
         if (!(secnum >= 0)) {
             break
         }
-        sec = addr(sectors[secnum])
+        sec = sectors + secnum
         if (sec.specialdata != null) {
             continue
         }
@@ -25211,7 +25210,6 @@ def EV_StopPlat(var line : line_s?) {
     }
 }
 
-[c_function]
 def P_AddActivePlat(var plat : plat_t?) {
     for (i in range(MAXPLATS)) {
         if (activeplats[i] == null) {
@@ -25495,7 +25493,8 @@ def A_Punch(var player : player_s?; var psp : pspdef_t?) {
     // turn to face target
     if (linetarget != null) {
         S_StartSound(reinterpret<void?>(player.mo), int(sfxenum_t.sfx_punch))
-        player.mo.angle = R_PointToAngle2(player.mo.x, player.mo.y, linetarget.x, linetarget.y)
+        let _t0 = R_PointToAngle2(player.mo.x, player.mo.y, linetarget.x, linetarget.y)
+        player.mo.angle = _t0
     }
 }
 
@@ -25731,7 +25730,6 @@ def P_MovePsprites(var player : player_s?) {
     player.psprites[int(psprnum_t.ps_flash)].sy = player.psprites[int(psprnum_t.ps_weapon)].sy
 }
 
-[c_function]
 def P_TempSaveGameFile : uint8? {
     if (P_TempSaveGameFile_filename == null) {
         P_TempSaveGameFile_filename = M_StringJoin`va(savegamedir, (cstr("temp.dsg"), null))
@@ -25764,7 +25762,8 @@ def private doom_all__saveg_read8 : uint8 {
 }
 
 [c_function]
-def private doom_all__saveg_write8(var value : uint8) {
+def private doom_all__saveg_write8(value_in : uint8) {
+    var value = value_in
     if (crt::fwrite(reinterpret<void?>(addr(value)), 1ul, 1ul, reinterpret<void?>(save_stream)) < 1ul) {
         if (savegame_error == 0) {
             fprintf(crt::c_stderr(), cstr("saveg_write8: Error while writing save game\n"))
@@ -26298,7 +26297,7 @@ def private doom_all__saveg_read_ceiling_t(var str : ceiling_t?) {
     str._c_type = enum_from_int(type<ceiling_e>, doom_all__saveg_read32())
     // sector_t* sector;
     sector = doom_all__saveg_read32()
-    str.sector = addr(sectors[sector])
+    str.sector = sectors + sector
     // fixed_t bottomheight;
     str.bottomheight = doom_all__saveg_read32()
     // fixed_t topheight;
@@ -26348,7 +26347,7 @@ def private doom_all__saveg_read_vldoor_t(var str : vldoor_t?) {
     str._c_type = enum_from_int(type<vldoor_e>, doom_all__saveg_read32())
     // sector_t* sector;
     sector = doom_all__saveg_read32()
-    str.sector = addr(sectors[sector])
+    str.sector = sectors + sector
     // fixed_t topheight;
     str.topheight = doom_all__saveg_read32()
     // fixed_t speed;
@@ -26392,7 +26391,7 @@ def private doom_all__saveg_read_floormove_t(var str : floormove_t?) {
     str.crush = uint(doom_all__saveg_read32())
     // sector_t* sector;
     sector = doom_all__saveg_read32()
-    str.sector = addr(sectors[sector])
+    str.sector = sectors + sector
     // int direction;
     str.direction = doom_all__saveg_read32()
     // int newspecial;
@@ -26434,7 +26433,7 @@ def private doom_all__saveg_read_plat_t(var str : plat_t?) {
     doom_all__saveg_read_thinker_t(addr(str.thinker))
     // sector_t* sector;
     sector = doom_all__saveg_read32()
-    str.sector = addr(sectors[sector])
+    str.sector = sectors + sector
     // fixed_t speed;
     str.speed = doom_all__saveg_read32()
     // fixed_t low;
@@ -26492,7 +26491,7 @@ def private doom_all__saveg_read_lightflash_t(var str : lightflash_t?) {
     doom_all__saveg_read_thinker_t(addr(str.thinker))
     // sector_t* sector;
     sector = doom_all__saveg_read32()
-    str.sector = addr(sectors[sector])
+    str.sector = sectors + sector
     // int count;
     str.count = doom_all__saveg_read32()
     // int maxlight;
@@ -26530,7 +26529,7 @@ def private doom_all__saveg_read_strobe_t(var str : strobe_t?) {
     doom_all__saveg_read_thinker_t(addr(str.thinker))
     // sector_t* sector;
     sector = doom_all__saveg_read32()
-    str.sector = addr(sectors[sector])
+    str.sector = sectors + sector
     // int count;
     str.count = doom_all__saveg_read32()
     // int minlight;
@@ -26568,7 +26567,7 @@ def private doom_all__saveg_read_glow_t(var str : glow_t?) {
     doom_all__saveg_read_thinker_t(addr(str.thinker))
     // sector_t* sector;
     sector = doom_all__saveg_read32()
-    str.sector = addr(sectors[sector])
+    str.sector = sectors + sector
     // int minlight;
     str.minlight = doom_all__saveg_read32()
     // int maxlight;
@@ -26726,7 +26725,7 @@ def P_ArchiveWorld {
             if (li.sidenum[j] == -1) {
                 continue
             }
-            si = addr(sides[int(li.sidenum[j])])
+            si = sides + int(li.sidenum[j])
             doom_all__saveg_write16(int16(si.textureoffset >> FRACBITS))
             doom_all__saveg_write16(int16(si.rowoffset >> FRACBITS))
             doom_all__saveg_write16(si.toptexture)
@@ -26774,7 +26773,7 @@ def P_UnArchiveWorld {
             if (li.sidenum[j] == -1) {
                 continue
             }
-            si = addr(sides[int(li.sidenum[j])])
+            si = sides + int(li.sidenum[j])
             si.textureoffset = int(doom_all__saveg_read16()) << FRACBITS
             si.rowoffset = int(doom_all__saveg_read16()) << FRACBITS
             si.toptexture = doom_all__saveg_read16()
@@ -27091,15 +27090,15 @@ def P_LoadSegs(lump : int) {
     li = segs
     i = 0
     while (i < numsegs) {
-        li.v1 = addr(vertexes[int(ml.v1)])
-        li.v2 = addr(vertexes[int(ml.v2)])
+        li.v1 = vertexes + int(ml.v1)
+        li.v2 = vertexes + int(ml.v2)
         li.angle = uint(int(ml.angle) << 16)
         li.offset = int(ml.offset) << 16
         linedef = int(ml.linedef)
-        ldef = addr(lines[linedef])
+        ldef = lines + linedef
         li.linedef = ldef
         side = int(ml.side)
-        li.sidedef = addr(sides[int(ldef.sidenum[side])])
+        li.sidedef = sides + int(ldef.sidenum[side])
         li.frontsector = sides[int(ldef.sidenum[side])].sector
         if ((int(ldef.flags) & ML_TWOSIDED) != 0) {
             sidenum = int(ldef.sidenum[side ^ 1])
@@ -27279,9 +27278,9 @@ def P_LoadLineDefs(lump : int) {
         ld.flags = mld.flags
         ld.special = mld.special
         ld.tag = mld.tag
-        ld.v1 = addr(vertexes[int(mld.v1)])
+        ld.v1 = vertexes + int(mld.v1)
         v1 = ld.v1
-        ld.v2 = addr(vertexes[int(mld.v2)])
+        ld.v2 = vertexes + int(mld.v2)
         v2 = ld.v2
         ld.dx = v2.x - v1.x
         ld.dy = v2.y - v1.y
@@ -27349,7 +27348,7 @@ def P_LoadSideDefs(lump : int) {
         sd.toptexture = int16(R_TextureNumForName(addr(msd.toptexture[0])))
         sd.bottomtexture = int16(R_TextureNumForName(addr(msd.bottomtexture[0])))
         sd.midtexture = int16(R_TextureNumForName(addr(msd.midtexture[0])))
-        sd.sector = addr(sectors[int(msd.sector)])
+        sd.sector = sectors + int(msd.sector)
         i++
         msd++
         sd++
@@ -27400,7 +27399,7 @@ def P_GroupLines {
     ss = subsectors
     i = 0
     while (i < numsubsectors) {
-        seg = addr(segs[int(ss.firstline)])
+        seg = segs + int(ss.firstline)
         ss.sector = seg.sidedef.sector
         i++
         ss++
@@ -27431,7 +27430,7 @@ def P_GroupLines {
     }
     // Assign lines to sectors
     for (i1 in range(numlines)) {
-        li = addr(lines[i1])
+        li = lines + i1
         if (li.frontsector != null) {
             sector = li.frontsector
             sector.lines[sector.linecount] = li
@@ -27694,10 +27693,10 @@ def P_CrossSubsector(num : int) : uint {
     if (num >= numsubsectors) {
         I_Error`va(cstr("P_CrossSubsector: ss %i with numss = %i"), (num, numsubsectors))
     }
-    sub = addr(subsectors[num])
+    sub = subsectors + num
     // check lines
     count = int(sub.numlines)
-    seg = addr(segs[int(sub.firstline)])
+    seg = segs + int(sub.firstline)
     {
         var _f = false
         while (true) {
@@ -27805,7 +27804,7 @@ def P_CrossBSPNode(bspnum : int) : uint {
             return P_CrossSubsector(bspnum & (~NF_SUBSECTOR))
         }
     }
-    bsp = addr(nodes[bspnum])
+    bsp = nodes + bspnum
     // decide which side the start point is on
     side = P_DivlineSide(strace.x, strace.y, reinterpret<divline_t?>(bsp))
     if (side == 2) {
@@ -27883,14 +27882,18 @@ def P_InitPicAnims {
                 if (R_CheckTextureNumForName(startname) == -1) {
                     continue
                 }
-                lastanim.picnum = R_TextureNumForName(endname)
-                lastanim.basepic = R_TextureNumForName(startname)
+                let _t0 = R_TextureNumForName(endname)
+                lastanim.picnum = _t0
+                let _t1 = R_TextureNumForName(startname)
+                lastanim.basepic = _t1
             } else {
                 if (W_CheckNumForName(startname) == -1) {
                     continue
                 }
-                lastanim.picnum = R_FlatNumForName(endname)
-                lastanim.basepic = R_FlatNumForName(startname)
+                let _t2 = R_FlatNumForName(endname)
+                lastanim.picnum = _t2
+                let _t3 = R_FlatNumForName(startname)
+                lastanim.basepic = _t3
             }
             lastanim.istexture = uint(animdefs[i].istexture)
             lastanim.numpics = lastanim.picnum - lastanim.basepic + 1
@@ -27911,7 +27914,8 @@ def P_InitPicAnims {
 // the line number, and the side (0/1) that you want.
 [c_function]
 def getSide(currentSector : int; line : int; side : int) : side_t? {
-    return addr(sides[int(sectors[currentSector].lines[line].sidenum[side])])
+    var _t0 = sides + int(sectors[currentSector].lines[line].sidenum[side])
+    return _t0
 }
 
 // getSector()
@@ -28108,7 +28112,7 @@ def P_FindMinSurroundingLight(var sector : sector_t?; max : int) : int {
 def P_CrossSpecialLine(linenum : int; side : int; var thing : mobj_s?) {
     var line : line_s?
     var ok : int
-    line = addr(lines[linenum])
+    line = lines + linenum
     // Triggers that other things can activate
     if (thing.player == null) {
         // Things that should NOT trigger specials...
@@ -28790,7 +28794,7 @@ def EV_DoDonut(var line : line_s?) : int {
         if (!(secnum >= 0)) {
             break
         }
-        s1 = addr(sectors[secnum])
+        s1 = sectors + secnum
         // ALREADY MOVING? IF SO, KEEP GOING...
         if (s1.specialdata != null) {
             continue
@@ -28959,7 +28963,7 @@ def P_SpawnSpecials {
                     I_Error`va(cstr("Too many scrolling wall linedefs! (Vanilla limit is 64)"), VaNone())
                 }
                 // EFFECT FIRSTCOL SCROLL+
-                linespeciallist[int(numlinespecials)] = addr(lines[i])
+                linespeciallist[int(numlinespecials)] = lines + i
                 numlinespecials = int16(int(numlinespecials) + 1)
                 break
             }
@@ -29665,8 +29669,10 @@ def P_Ticker {
 [c_function]
 def P_Thrust(var player : player_s?; var angle : uint; move : int) {
     angle >>= uint(ANGLETOFINESHIFT)
-    player.mo.momx += FixedMul(move, finecosine[angle])
-    player.mo.momy += FixedMul(move, finesine[angle])
+    let _t0 = FixedMul(move, finecosine[angle])
+    player.mo.momx += _t0
+    let _t1 = FixedMul(move, finesine[angle])
+    player.mo.momy += _t1
 }
 
 // P_CalcHeight
@@ -30208,10 +30214,10 @@ def R_Subsector(num : int) {
         I_Error`va(cstr("R_Subsector: ss %i with numss = %i"), (num, numsubsectors))
     }
     sscount++
-    sub = addr(subsectors[num])
+    sub = subsectors + num
     frontsector = sub.sector
     count = int(sub.numlines)
-    line = addr(segs[int(sub.firstline)])
+    line = segs + int(sub.firstline)
     if (frontsector.floorheight < viewz) {
         floorplane = R_FindPlane(frontsector.floorheight, int(frontsector.floorpic), int(frontsector.lightlevel))
     } else {
@@ -30251,7 +30257,7 @@ def R_RenderBSPNode(bspnum : int) {
         }
         return
     }
-    bsp = addr(nodes[bspnum])
+    bsp = nodes + bspnum
     // Decide which side the view point is on.
     side = R_PointOnSide(viewx, viewy, bsp)
     // Recursively divide front space.
@@ -30306,7 +30312,7 @@ def R_GenerateComposite(texnum : int) {
     var collump : int16?
     var colofs : uint16?
     texture = textures[texnum]
-    _c_block = reinterpret<uint8?>(Z_Malloc(texturecompositesize[texnum], int(anon_28.PU_STATIC), reinterpret<void?>(addr(texturecomposite[texnum]))))
+    _c_block = reinterpret<uint8?>(Z_Malloc(texturecompositesize[texnum], int(anon_28.PU_STATIC), reinterpret<void?>(texturecomposite + texnum)))
     collump = texturecolumnlump[texnum]
     colofs = texturecolumnofs[texnum]
     // Composite the columns together.
@@ -30342,8 +30348,7 @@ def R_GenerateComposite(texnum : int) {
     }
     // Now that the texture has been built in column cache,
     // it is purgable from zone memory.
-    Z_ChangeTag2(reinterpret<void?>(_c_block), int(anon_28.PU_CACHE), cstr("/root/c2das/tests/manual/doomgeneric/upstream/doomgeneric/doomgeneric/r_data.c"),
-            286)
+    Z_ChangeTag2(reinterpret<void?>(_c_block), int(anon_28.PU_CACHE), cstr("upstream/doomgeneric/doomgeneric/r_data.c"), 286)
 }
 
 // R_GenerateLookup
@@ -30426,12 +30431,14 @@ def R_GetColumn(tex : int; var col : int) : uint8? {
     lump = int(texturecolumnlump[tex][col])
     ofs = int(texturecolumnofs[tex][col])
     if (lump > 0) {
-        return reinterpret<uint8?>(W_CacheLumpNum(lump, int(anon_28.PU_CACHE))) + ofs
+        var _t0 = reinterpret<uint8?>(W_CacheLumpNum(lump, int(anon_28.PU_CACHE))) + ofs
+        return _t0
     }
     if (texturecomposite[tex] == null) {
         R_GenerateComposite(tex)
     }
-    return texturecomposite[tex] + ofs
+    var _t1 = texturecomposite[tex] + ofs
+    return _t1
 }
 
 [c_function]
@@ -30450,7 +30457,7 @@ def private doom_all__GenerateTextureHashTable {
         // wins. The new entry must therefore be added at the end
         // of the hash chain, so that earlier entries win.
         key = int(W_LumpNameHash(addr(textures[i].name[0])) % uint(numtextures))
-        rover = addr(textures_hashtable[key])
+        rover = textures_hashtable + key
         while (*rover != null) {
             rover = addr((*rover).next)
         }
@@ -30560,9 +30567,10 @@ def R_InitTextures {
             I_Error`va(cstr("R_InitTextures: bad texture directory"), VaNone())
         }
         mtexture = reinterpret<maptexture_t?>(reinterpret<uint8?>(maptex) + offset)
-        textures[i] = reinterpret<texture_s?>(Z_Malloc(int(uint64(typeinfo sizeof(type<texture_s>)) + uint64(typeinfo sizeof(type<texpatch_t>)) *
+        var _t0 = reinterpret<texture_s?>(Z_Malloc(int(uint64(typeinfo sizeof(type<texture_s>)) + uint64(typeinfo sizeof(type<texpatch_t>)) *
                     uint64(int(mtexture.patchcount) - 1)),
                 int(anon_28.PU_STATIC), null))
+        textures[i] = _t0
         texture = textures[i]
         texture.width = mtexture.width
         texture.height = mtexture.height
@@ -30582,8 +30590,10 @@ def R_InitTextures {
             mpatch++
             patch++
         }
-        texturecolumnlump[i] = reinterpret<int16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<int16>))), int(anon_28.PU_STATIC), null))
-        texturecolumnofs[i] = reinterpret<uint16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<uint16>))), int(anon_28.PU_STATIC), null))
+        var _t1 = reinterpret<int16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<int16>))), int(anon_28.PU_STATIC), null))
+        texturecolumnlump[i] = _t1
+        var _t2 = reinterpret<uint16?>(Z_Malloc(int(uint64(texture.width) * uint64(typeinfo sizeof(type<uint16>))), int(anon_28.PU_STATIC), null))
+        texturecolumnofs[i] = _t2
         j = 1
         while (j * 2 <= int(texture.width)) {
             j <<= 1
@@ -30814,7 +30824,7 @@ def R_PrecacheLevel {
             }
             j = 0
             while (j < sprites[i].numframes) {
-                sf = addr(sprites[i].spriteframes[j])
+                sf = sprites[i].spriteframes + j
                 k = 0
                 while (k < 8) {
                     lump = firstspritelump + int(sf.lump[k])
@@ -31091,8 +31101,10 @@ def R_InitTranslationTables {
         } else {
             // Keep all other colors as is.
             translationtables[i + 512] = uint8(i)
-            translationtables[i + 256] = translationtables[i + 512]
-            translationtables[i] = translationtables[i + 256]
+            let _t0 = translationtables[i + 512]
+            translationtables[i + 256] = _t0
+            let _t1 = translationtables[i + 256]
+            translationtables[i] = _t1
         }
     }
 }
@@ -31744,11 +31756,12 @@ def R_PointInSubsector(x : int; y : int) : subsector_s? {
     }
     nodenum = numnodes - 1
     while ((nodenum & NF_SUBSECTOR) == 0) {
-        node = addr(nodes[nodenum])
+        node = nodes + nodenum
         side = R_PointOnSide(x, y, node)
         nodenum = int(node.children[side])
     }
-    return addr(subsectors[nodenum & ~NF_SUBSECTOR])
+    var _t0 = subsectors + (nodenum & ~NF_SUBSECTOR)
+    return _t0
 }
 
 // R_SetupFrame
@@ -32285,17 +32298,21 @@ def R_StoreWallRange(start : int; stop : int) {
     sineval = finesine[distangle >> uint(ANGLETOFINESHIFT)]
     rw_distance = FixedMul(hyp, sineval)
     rw_x = start
-    ds_p.x1 = rw_x
+    let _t0 = rw_x
+    ds_p.x1 = _t0
     ds_p.x2 = stop
     ds_p.curline = curline
     rw_stopx = stop + 1
     // calculate scale at both ends and step
     rw_scale = R_ScaleFromGlobalAngle(viewangle + xtoviewangle[start])
-    ds_p.scale1 = rw_scale
+    let _t1 = rw_scale
+    ds_p.scale1 = _t1
     if (stop > start) {
-        ds_p.scale2 = R_ScaleFromGlobalAngle(viewangle + xtoviewangle[stop])
+        let _t2 = R_ScaleFromGlobalAngle(viewangle + xtoviewangle[stop])
+        ds_p.scale2 = _t2
         rw_scalestep = (ds_p.scale2 - rw_scale) / (stop - start)
-        ds_p.scalestep = rw_scalestep
+        let _t3 = rw_scalestep
+        ds_p.scalestep = _t3
     } else {
         // UNUSED: try to fix the stretched line bug
         ds_p.scale2 = ds_p.scale1
@@ -32332,7 +32349,8 @@ def R_StoreWallRange(start : int; stop : int) {
     } else {
         // two sided line
         ds_p.sprbottomclip = null
-        ds_p.sprtopclip = ds_p.sprbottomclip
+        var _t4 = ds_p.sprbottomclip
+        ds_p.sprtopclip = _t4
         ds_p.silhouette = 0
         if (frontsector.floorheight > backsector.floorheight) {
             ds_p.silhouette = SIL_BOTTOM
@@ -32414,7 +32432,8 @@ def R_StoreWallRange(start : int; stop : int) {
             // masked midtexture
             maskedtexture = 1u
             maskedtexturecol = lastopening - rw_x
-            ds_p.maskedtexturecol = maskedtexturecol
+            var _t5 = maskedtexturecol
+            ds_p.maskedtexturecol = _t5
             lastopening += rw_stopx - rw_x
         }
     }
@@ -32658,8 +32677,8 @@ def R_InitSpriteDefs(var namelist : uint8 ??) {
             }
             // allocate space for the frames present and copy sprtemp to it
             sprites[i].numframes = maxframe
-            sprites[i].spriteframes = reinterpret<spriteframe_t?>(Z_Malloc(int(uint64(maxframe) * uint64(typeinfo sizeof(type<spriteframe_t>))),
-                    int(anon_28.PU_STATIC), null))
+            var _t0 = reinterpret<spriteframe_t?>(Z_Malloc(int(uint64(maxframe) * uint64(typeinfo sizeof(type<spriteframe_t>))), int(anon_28.PU_STATIC), null))
+            sprites[i].spriteframes = _t0
             crt::memcpy(reinterpret<void?>(sprites[i].spriteframes), reinterpret<void?>(addr(sprtemp[0])),
                     uint64(maxframe) * uint64(typeinfo sizeof(type<spriteframe_t>)))
         } finally {
@@ -32690,7 +32709,8 @@ def R_NewVisSprite : vissprite_s? {
         return addr(overflowsprite)
     }
     vissprite_p++
-    return vissprite_p - 1
+    var _t0 = vissprite_p - 1
+    return _t0
 }
 
 [c_function]
@@ -32806,11 +32826,11 @@ def R_ProjectSprite(var thing : mobj_s?) {
     if (uint(thing.sprite) >= uint(numsprites)) {
         I_Error`va(cstr("R_ProjectSprite: invalid sprite number %i "), (uint(thing.sprite),))
     }
-    sprdef = addr(sprites[int(thing.sprite)])
+    sprdef = sprites + int(thing.sprite)
     if ((thing.frame & FF_FRAMEMASK) >= sprdef.numframes) {
         I_Error`va(cstr("R_ProjectSprite: invalid sprite frame %i : %i "), (uint(thing.sprite), thing.frame))
     }
-    sprframe = addr(sprdef.spriteframes[thing.frame & FF_FRAMEMASK])
+    sprframe = sprdef.spriteframes + (thing.frame & FF_FRAMEMASK)
     if (sprframe.rotate != 0) {
         // choose a different rotation based on player view
         ang = R_PointToAngle(thing.x, thing.y)
@@ -32925,11 +32945,11 @@ def R_DrawPSprite(var psp : pspdef_t?) {
     if (uint(psp.state.sprite) >= uint(numsprites)) {
         I_Error`va(cstr("R_ProjectSprite: invalid sprite number %i "), (uint(psp.state.sprite),))
     }
-    sprdef = addr(sprites[int(psp.state.sprite)])
+    sprdef = sprites + int(psp.state.sprite)
     if ((psp.state.frame & FF_FRAMEMASK) >= sprdef.numframes) {
         I_Error`va(cstr("R_ProjectSprite: invalid sprite frame %i : %i "), (uint(psp.state.sprite), psp.state.frame))
     }
-    sprframe = addr(sprdef.spriteframes[psp.state.frame & FF_FRAMEMASK])
+    sprframe = sprdef.spriteframes + (psp.state.frame & FF_FRAMEMASK)
     lump = int(sprframe.lump[0])
     flip = uint(sprframe.flip[0])
     // calculate edges of the shape
@@ -33707,11 +33727,12 @@ def SHA1_Update(var hd : sha1_context_s?; var inbuf : uint8?; var inlen : uint64
     }
     if (hd.count != 0) {
         while (inlen != 0 && hd.count < 64) {
-            let _t0 = hd.count
-            hd.count++
-            var _t1 = inbuf
+            var _t0 = inbuf
             inbuf++
-            hd.buf[_t0] = *_t1
+            let _t1 = *_t0
+            let _t2 = hd.count
+            hd.count++
+            hd.buf[_t2] = _t1
             inlen--
         }
         SHA1_Update(hd, null, 0ul)
@@ -33727,11 +33748,12 @@ def SHA1_Update(var hd : sha1_context_s?; var inbuf : uint8?; var inlen : uint64
         inbuf += 64
     }
     while (inlen != 0 && hd.count < 64) {
-        let _t2 = hd.count
-        hd.count++
         var _t3 = inbuf
         inbuf++
-        hd.buf[_t2] = *_t3
+        let _t4 = *_t3
+        let _t5 = hd.count
+        hd.count++
+        hd.buf[_t5] = _t4
         inlen--
     }
 }
@@ -34757,7 +34779,7 @@ def S_Shutdown {
 [c_function]
 def private doom_all__S_StopChannel(cnum : int) {
     var c : channel_t?
-    c = addr(doom_all__channels[cnum])
+    c = doom_all__channels + cnum
     if (c.sfxinfo != null) {
         // stop the sound playing
         if (I_SoundIsPlaying(c.handle) != 0) {
@@ -34861,7 +34883,7 @@ def private doom_all__S_GetChannel(var origin : mobj_s?; var sfxinfo : sfxinfo_s
             doom_all__S_StopChannel(cnum)
         }
     }
-    c = addr(doom_all__channels[cnum])
+    c = doom_all__channels + cnum
     // channel is decided to be cnum.
     c.sfxinfo = sfxinfo
     c.origin = origin
@@ -34962,7 +34984,8 @@ def S_StartSound(var origin_p : void?; sfx_id : int) {
     if (sfx.lumpnum < 0) {
         sfx.lumpnum = I_GetSfxLumpNum(sfx)
     }
-    doom_all__channels[cnum].handle = I_StartSound(sfx, cnum, volume, sep)
+    let _t1 = I_StartSound(sfx, cnum, volume, sep)
+    doom_all__channels[cnum].handle = _t1
 }
 
 def S_PauseSound {
@@ -34991,7 +35014,7 @@ def S_UpdateSounds(var listener : mobj_s?) {
     cnum = 0
     while (cnum < snd_channels) {
         {
-            c = addr(doom_all__channels[cnum])
+            c = doom_all__channels + cnum
             sfx = c.sfxinfo
             if (c.sfxinfo != null) {
                 if (I_SoundIsPlaying(c.handle) != 0) {
@@ -35760,7 +35783,7 @@ def WI_initAnimatedBack {
     }
     i = 0
     while (i < doom_all__NUMANIMS[doom_all__wbs.epsd]) {
-        a = addr(doom_all__wi_anims[doom_all__wbs.epsd][i])
+        a = doom_all__wi_anims[doom_all__wbs.epsd] + i
         // init variables
         a.ctr = -1
         // specify the next time to draw it
@@ -35787,7 +35810,7 @@ def WI_updateAnimatedBack {
     }
     i = 0
     while (i < doom_all__NUMANIMS[doom_all__wbs.epsd]) {
-        a = addr(doom_all__wi_anims[doom_all__wbs.epsd][i])
+        a = doom_all__wi_anims[doom_all__wbs.epsd] + i
         if (doom_all__bcnt == a.nexttic) {
             c_switch(a._c_type) {
                 case(animenum_t.ANIM_ALWAYS) {
@@ -35837,7 +35860,7 @@ def WI_drawAnimatedBack {
     }
     i = 0
     while (i < doom_all__NUMANIMS[doom_all__wbs.epsd]) {
-        a = addr(doom_all__wi_anims[doom_all__wbs.epsd][i])
+        a = doom_all__wi_anims[doom_all__wbs.epsd] + i
         if (a.ctr >= 0) {
             V_DrawPatch(a.loc.x, a.loc.y, a.p[a.ctr])
         }
@@ -36268,8 +36291,9 @@ def WI_updateNetgameStats {
                 continue
             }
             doom_all__cnt_frags[i] += 1
+            let _t0 = doom_all__cnt_frags[i]
             fsum = WI_fragSum(i)
-            if (doom_all__cnt_frags[i] >= fsum) {
+            if (_t0 >= fsum) {
                 doom_all__cnt_frags[i] = fsum
             } else {
                 stillticking = 1u
@@ -36528,13 +36552,13 @@ def private doom_all__WI_loadUnloadData(callback : function<(var a0 : uint8?; va
         i = 0
         while (i < doom_all__NUMCMAPS) {
             snprintf(addr(name[0]), 9ul, cstr("CWILV%2.2d"), i)
-            invoke(callback, addr(name[0]), addr(doom_all__lnames[i]))
+            invoke(callback, addr(name[0]), doom_all__lnames + i)
             i++
         }
     } else {
         for (i1 in range(NUMMAPS)) {
             snprintf(addr(name[0]), 9ul, cstr("WILV%d%d"), doom_all__wbs.epsd, i1)
-            invoke(callback, addr(name[0]), addr(doom_all__lnames[i1]))
+            invoke(callback, addr(name[0]), doom_all__lnames + i1)
         }
         // you are here
         invoke(callback, cstr("WIURH0"), addr(doom_all__yah[0]))
@@ -36545,7 +36569,7 @@ def private doom_all__WI_loadUnloadData(callback : function<(var a0 : uint8?; va
         if (doom_all__wbs.epsd < 3) {
             j = 0
             while (j < doom_all__NUMANIMS[doom_all__wbs.epsd]) {
-                a = addr(doom_all__wi_anims[doom_all__wbs.epsd][j])
+                a = doom_all__wi_anims[doom_all__wbs.epsd] + j
                 i = 0
                 while (i < a.nanims) {
                     // MONDO HACK!
@@ -36758,12 +36782,11 @@ def W_Checksum(var digest : uint8?) {
     // Go through each entry in the WAD directory, adding information
     // about each entry to the SHA1 hash.
     for (i in urange(numlumps)) {
-        doom_all__ChecksumAddLump(addr(sha1_context), addr(lumpinfo[i]))
+        doom_all__ChecksumAddLump(addr(sha1_context), lumpinfo + i)
     }
     SHA1_Final(digest, addr(sha1_context))
 }
 
-[c_function]
 def W_OpenFile(var path : uint8?) : _wad_file_s? {
     var result : _wad_file_s?
     var i : int
@@ -36880,7 +36903,7 @@ def private doom_all__ExtendLumpInfo(newnumlumps : int) {
     // pointers to the new location.
     i = 0u
     while (i < numlumps && i < uint(newnumlumps)) {
-        crt::memcpy(reinterpret<void?>(addr(newlumpinfo[i])), reinterpret<void?>(addr(lumpinfo[i])), uint64(typeinfo sizeof(type<lumpinfo_s>)))
+        crt::memcpy(reinterpret<void?>(newlumpinfo + i), reinterpret<void?>(lumpinfo + i), uint64(typeinfo sizeof(type<lumpinfo_s>)))
         if (newlumpinfo[i].cache != null) {
             Z_ChangeUser(newlumpinfo[i].cache, addr(newlumpinfo[i].cache))
         }
@@ -36888,7 +36911,7 @@ def private doom_all__ExtendLumpInfo(newnumlumps : int) {
         // been loaded, but just in case...
         if (lumpinfo[i].next != null) {
             let nextlumpnum : int = int(int64(lumpinfo[i].next - lumpinfo))
-            newlumpinfo[i].next = addr(newlumpinfo[nextlumpnum])
+            newlumpinfo[i].next = newlumpinfo + nextlumpnum
         }
         i++
     }
@@ -36948,7 +36971,7 @@ def W_AddFile(var filename : uint8?) : _wad_file_s? {
     // Increase size of numlumps array to accomodate the new file.
     startlump = int(numlumps)
     doom_all__ExtendLumpInfo(newnumlumps)
-    lump_p = addr(lumpinfo[startlump])
+    lump_p = lumpinfo + startlump
     filerover = fileinfo
     for (i in urange(uint(startlump), numlumps)) {
         lump_p.wad_file = wad_file
@@ -37050,7 +37073,7 @@ def W_CacheLumpNum(lumpnum : int; tag : int) : void? {
     if (uint(lumpnum) >= numlumps) {
         I_Error`va(cstr("W_CacheLumpNum: %i >= numlumps"), (lumpnum,))
     }
-    lump = addr(lumpinfo[lumpnum])
+    lump = lumpinfo + lumpnum
     // Get the pointer to return. If the lump is in a memory-mapped
     // file, we can just return a pointer to within the memory-mapped
     // region. If the lump is in an ordinary file, we may already
@@ -37061,7 +37084,7 @@ def W_CacheLumpNum(lumpnum : int; tag : int) : void? {
     } elif (lump.cache != null) {
         // Already cached, so just switch the zone tag.
         result = reinterpret<uint8?>(lump.cache)
-        Z_ChangeTag2(lump.cache, tag, cstr("/root/c2das/tests/manual/doomgeneric/upstream/doomgeneric/doomgeneric/w_wad.c"), 410)
+        Z_ChangeTag2(lump.cache, tag, cstr("upstream/doomgeneric/doomgeneric/w_wad.c"), 410)
     } else {
         // Not yet loaded, so load it now
         lump.cache = Z_Malloc(W_LumpLength(uint(lumpnum)), tag, reinterpret<void?>(addr(lump.cache)))
@@ -37082,11 +37105,11 @@ def W_ReleaseLumpNum(lumpnum : int) {
     if (uint(lumpnum) >= numlumps) {
         I_Error`va(cstr("W_ReleaseLumpNum: %i >= numlumps"), (lumpnum,))
     }
-    lump = addr(lumpinfo[lumpnum])
+    lump = lumpinfo + lumpnum
     if (lump.wad_file.mapped != null) {
     } else {
         // Memory-mapped file, so nothing needs to be done here.
-        Z_ChangeTag2(lump.cache, int(anon_28.PU_CACHE), cstr("/root/c2das/tests/manual/doomgeneric/upstream/doomgeneric/doomgeneric/w_wad.c"), 461)
+        Z_ChangeTag2(lump.cache, int(anon_28.PU_CACHE), cstr("upstream/doomgeneric/doomgeneric/w_wad.c"), 461)
     }
 }
 
@@ -37110,7 +37133,7 @@ def W_GenerateHashTable {
             hash = W_LumpNameHash(addr(lumpinfo[i].name[0])) % numlumps
             // Hook into the hash table
             lumpinfo[i].next = doom_all__lumphash[hash]
-            doom_all__lumphash[hash] = addr(lumpinfo[i])
+            doom_all__lumphash[hash] = lumpinfo + i
         }
     }
 }
@@ -37160,7 +37183,8 @@ def Z_Init {
     // set the entire zone to one free block
     _c_block = reinterpret<memblock_s?>(reinterpret<uint8?>(mainzone) + uint64(typeinfo sizeof(type<memzone_t>)))
     mainzone.blocklist.prev = _c_block
-    mainzone.blocklist.next = mainzone.blocklist.prev
+    var _t0 = mainzone.blocklist.prev
+    mainzone.blocklist.next = _t0
     mainzone.blocklist.user = reinterpret<void ??>(reinterpret<void?>(mainzone))
     mainzone.blocklist.tag = int(anon_28.PU_STATIC)
     mainzone.rover = _c_block
@@ -37802,7 +37826,8 @@ def DG_Init {
 
 def DG_DrawFrame {
     if (dg_frame_count < DG_MAX_FRAMES) {
-        dg_frame_hash[dg_frame_count] = int(doom_all__dg_hash_frame())
+        let _t0 = int(doom_all__dg_hash_frame())
+        dg_frame_hash[dg_frame_count] = _t0
     }
     dg_frame_count += 1
 }
@@ -37857,6 +37882,7 @@ def c_main(argc : int; var argv : uint8 ??) : int {
 
 [export]
 def main : int {
+    crt::c_set_errno(0)
     c_runtime_init("doom_all")
     return c_main(c_argc(), c_argv())
 }

@@ -124,7 +124,8 @@ def private utf8_decode(var s : uint8?; var val : uint?; strict : int) : uint8? 
         *val = res
     }
     // +1 to include first byte
-    return s + 1
+    var _t0 = s + 1
+    return _t0
 }
 
 // utf8len(s [, i [, j [, lax]]]) --> number of characters that

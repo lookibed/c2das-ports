@@ -45,7 +45,7 @@ struct str_Writer {
     B : luaL_Buffer
 }
 
-struct anon_1396 {
+struct anon_1400 {
     init : uint8?
     len : int64
 }
@@ -55,7 +55,7 @@ struct MatchState {
     L : lua_State?
     matchdepth : int
     level : uint8
-    _c_capture : anon_1396[32]
+    _c_capture : anon_1400[32]
 }
 
 struct GMatchState {
@@ -64,7 +64,7 @@ struct GMatchState {
 }
 
 [c_union]
-struct anon_1451 {
+struct anon_1455 {
     dummy : int
     little : uint8
 }
@@ -75,7 +75,7 @@ struct Header {
 }
 
 [c_union]
-struct anon_1462 {
+struct anon_1466 {
     n, u : double
     s : void?
     i, l : int64
@@ -83,7 +83,7 @@ struct anon_1462 {
 
 struct cD {
     c : uint8
-    u : anon_1462
+    u : anon_1466
 }
 
 include lstrlib.layout.das.inc
@@ -94,7 +94,7 @@ var private stringmetamethods : luaL_Reg[10] = fixed_array(luaL_Reg(name = cstr(
         luaL_Reg(name = cstr("__div"), func = @@arith_div), luaL_Reg(name = cstr("__idiv"), func = @@arith_idiv),
         luaL_Reg(name = cstr("__unm"), func = @@arith_unm), luaL_Reg(name = cstr("__index"), func = default<function<(var a0 : lua_State?) : int>>),
         luaL_Reg(name = null, func = default<function<(var a0 : lua_State?) : int>>))
-var private nativeendian : anon_1451
+var private nativeendian : anon_1455
 var private strlib : luaL_Reg[18] = fixed_array(luaL_Reg(name = cstr("byte"), func = @@str_byte), luaL_Reg(name = cstr("char"), func = @@str_char),
         luaL_Reg(name = cstr("dump"), func = @@str_dump), luaL_Reg(name = cstr("find"), func = @@str_find),
         luaL_Reg(name = cstr("format"), func = @@str_format), luaL_Reg(name = cstr("gmatch"), func = @@gmatch),
@@ -503,28 +503,34 @@ def private classend(var ms : MatchState?; var p : uint8?) : uint8? {
     p++
     c_switch(int(*_t0)) {
         case('%') {
-            if (p == ms.p_end) {
-                luaL_error`va(ms.L, cstr("malformed pattern (ends with '%%')"), VaNone())
+            {
+                if (p == ms.p_end) {
+                    luaL_error`va(ms.L, cstr("malformed pattern (ends with '%%')"), VaNone())
+                }
+                var _t1 = p + 1
+                return _t1
             }
-            return p + 1
         }
         case('[') {
-            if (*p == '^') {
-                p++
-            }
-            // look for a ']'
-            c_do_while(*p != ']') {
-                if (p == ms.p_end) {
-                    luaL_error`va(ms.L, cstr("malformed pattern (missing ']')"), VaNone())
-                }
-                var _t1 = p
-                p++
-                if (int(*_t1) == L_ESC && reinterpret<uint64>(p) < reinterpret<uint64>(ms.p_end)) {
-                    // skip escapes (e.g. '%]')
+            {
+                if (*p == '^') {
                     p++
                 }
+                // look for a ']'
+                c_do_while(*p != ']') {
+                    if (p == ms.p_end) {
+                        luaL_error`va(ms.L, cstr("malformed pattern (missing ']')"), VaNone())
+                    }
+                    var _t2 = p
+                    p++
+                    if (int(*_t2) == L_ESC && reinterpret<uint64>(p) < reinterpret<uint64>(ms.p_end)) {
+                        // skip escapes (e.g. '%]')
+                        p++
+                    }
+                }
+                var _t3 = p + 1
+                return _t3
             }
-            return p + 1
         }
         case(_) {
             return p
@@ -661,7 +667,8 @@ def private matchbalance(var ms : MatchState?; var s : uint8?; var p : uint8?) :
             if (int(*s) == e) {
                 cont--
                 if (cont == 0) {
-                    return s + 1
+                    var _t0 = s + 1
+                    return _t0
                 }
             } elif (int(*s) == b) {
                 cont++
@@ -707,7 +714,6 @@ def private min_expand(var ms : MatchState?; var s : uint8?; var p : uint8?; var
     return null
 }
 
-[c_function]
 def private start_capture(var ms : MatchState?; var s : uint8?; var p : uint8?; what : int) : uint8? {
     var res : uint8?
     let level : int = int(ms.level)
@@ -747,7 +753,8 @@ def private match_capture(var ms : MatchState?; var s : uint8?; var l : int) : u
     l = check_capture(ms, l)
     len = uint64(ms._c_capture[l].len)
     if (uint64(int64(ms.src_end - s)) >= len && crt::memcmp(reinterpret<void?>(ms._c_capture[l].init), reinterpret<void?>(s), len) == 0) {
-        return s + len
+        var _t0 = s + len
+        return _t0
     } else {
         return null
     }
@@ -951,7 +958,8 @@ def private lmemfind(var s1 : uint8?; var l1 : uint64; var s2 : uint8?; var l2 :
             // 1st char is already checked
             init++
             if (crt::memcmp(reinterpret<void?>(init), reinterpret<void?>(s2 + 1), l2) == 0) {
-                return init - 1
+                var _t1 = init - 1
+                return _t1
             } else {
                 // correct 'l1' and 's1' to try again
                 l1 -= uint64(int64(init - s1))
@@ -1166,9 +1174,10 @@ def private add_s(var ms : MatchState?; var b : luaL_Buffer?; var s : uint8?; va
         // '%%'
         if (int(*p) == L_ESC) {
             let _t0 = b.n < b.size || luaL_prepbuffsize(b, 1ul) != null
+            var _t2 = b.b
             let _t1 = b.n
             b.n++
-            b.b[_t1] = *p
+            _t2[_t1] = *p
         } elif (*p == '0') {
             // '%0'
             luaL_addlstring(b, s, uint64(int64(e - s)))
@@ -1287,11 +1296,13 @@ def private str_gsub(var L : lua_State?) : int {
         } elif (reinterpret<uint64>(src) < reinterpret<uint64>(ms.src_end)) {
             // otherwise, skip one character
             let _t1 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
-            let _t2 = addr(b).n
-            addr(b).n++
-            var _t3 = src
+            var _t2 = src
             src++
-            addr(b).b[_t2] = *_t3
+            let _t3 = *_t2
+            var _t5 = addr(b).b
+            let _t4 = addr(b).n
+            addr(b).n++
+            _t5[_t4] = _t3
         } else {
             // end of subject
             break
@@ -1318,24 +1329,27 @@ def private str_gsub(var L : lua_State?) : int {
 [c_function]
 def private addquoted(var b : luaL_Buffer?; var s : uint8?; var len : uint64) {
     let _t0 = b.n < b.size || luaL_prepbuffsize(b, 1ul) != null
+    var _t2 = b.b
     let _t1 = b.n
     b.n++
-    b.b[_t1] = uint8('"')
+    _t2[_t1] = uint8('"')
     while (true) {
-        let _t2 = len
+        let _t3 = len
         len--
-        if (_t2 == 0) {
+        if (_t3 == 0) {
             break
         }
         if (*s == '"' || *s == '\\' || *s == '\n') {
-            let _t3 = b.n < b.size || luaL_prepbuffsize(b, 1ul) != null
-            let _t4 = b.n
+            let _t4 = b.n < b.size || luaL_prepbuffsize(b, 1ul) != null
+            var _t6 = b.b
+            let _t5 = b.n
             b.n++
-            b.b[_t4] = uint8('\\')
-            let _t5 = b.n < b.size || luaL_prepbuffsize(b, 1ul) != null
-            let _t6 = b.n
+            _t6[_t5] = uint8('\\')
+            let _t7 = b.n < b.size || luaL_prepbuffsize(b, 1ul) != null
+            var _t9 = b.b
+            let _t8 = b.n
             b.n++
-            b.b[_t6] = *s
+            _t9[_t8] = *s
         } elif (crt::iscntrl(int(*s)) != 0) {
             var buff : uint8[10]
             if (crt::isdigit(int(s[1])) == 0) {
@@ -1345,17 +1359,19 @@ def private addquoted(var b : luaL_Buffer?; var s : uint8?; var len : uint64) {
             }
             luaL_addstring(b, addr(buff[0]))
         } else {
-            let _t7 = b.n < b.size || luaL_prepbuffsize(b, 1ul) != null
-            let _t8 = b.n
+            let _t10 = b.n < b.size || luaL_prepbuffsize(b, 1ul) != null
+            var _t12 = b.b
+            let _t11 = b.n
             b.n++
-            b.b[_t8] = *s
+            _t12[_t11] = *s
         }
         s++
     }
-    let _t9 = b.n < b.size || luaL_prepbuffsize(b, 1ul) != null
-    let _t10 = b.n
+    let _t13 = b.n < b.size || luaL_prepbuffsize(b, 1ul) != null
+    var _t15 = b.b
+    let _t14 = b.n
     b.n++
-    b.b[_t10] = uint8('"')
+    _t15[_t14] = uint8('"')
 }
 
 // Serialize a floating-point number in such a way that it can be
@@ -1492,7 +1508,8 @@ def private getformat(var L : lua_State?; var strfrmt : uint8?; var form : uint8
     *_t0 = uint8('%')
     crt::memcpy(reinterpret<void?>(form), reinterpret<void?>(strfrmt), len * uint64(typeinfo sizeof(type<uint8>)))
     form[len] = uint8('\0')
-    return strfrmt + len + -(1)
+    var _t1 = strfrmt + len + -(1)
+    return _t1
 }
 
 // add length modifier into formats
@@ -1519,21 +1536,25 @@ def private str_format(var L : lua_State?) : int {
     while (reinterpret<uint64>(strfrmt) < reinterpret<uint64>(strfrmt_end)) {
         if (int(*strfrmt) != L_ESC) {
             let _t0 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
-            let _t1 = addr(b).n
-            addr(b).n++
-            var _t2 = strfrmt
+            var _t1 = strfrmt
             strfrmt++
-            addr(b).b[_t1] = *_t2
+            let _t2 = *_t1
+            var _t4 = addr(b).b
+            let _t3 = addr(b).n
+            addr(b).n++
+            _t4[_t3] = _t2
         } else {
             strfrmt++
             if (int(*strfrmt) == L_ESC) {
                 // %%
-                let _t3 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
-                let _t4 = addr(b).n
-                addr(b).n++
-                var _t5 = strfrmt
+                let _t5 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
+                var _t6 = strfrmt
                 strfrmt++
-                addr(b).b[_t4] = *_t5
+                let _t7 = *_t6
+                var _t9 = addr(b).b
+                let _t8 = addr(b).n
+                addr(b).n++
+                _t9[_t8] = _t7
             } else {
                 // format item
                 // to store the format ('%...')
@@ -1549,9 +1570,9 @@ def private str_format(var L : lua_State?) : int {
                     return luaL_argerror(L, arg, cstr("no value"))
                 }
                 strfrmt = getformat(L, strfrmt, addr(form[0]))
-                var _t6 = strfrmt
+                var _t10 = strfrmt
                 strfrmt++
-                var _cond = int(*_t6)
+                var _cond = int(*_t10)
                 var _goto = 0
                 while (true) {
                     label 2:  // re-dispatch
@@ -1648,7 +1669,7 @@ def private str_format(var L : lua_State?) : int {
                                 // keep entire string
                                 luaL_addvalue(addr(b))
                             } else {
-                                let _t7 = l == crt::strlen(s) || luaL_argerror(L, arg, cstr("string contains zeros")) != 0
+                                let _t11 = l == crt::strlen(s) || luaL_argerror(L, arg, cstr("string contains zeros")) != 0
                                 checkformat(L, addr(form[0]), cstr("-"), 1)
                                 if (crt::strchr(addr(form[0]), '.') == null && l >= 100ul) {
                                     // no precision and string is too long to be formatted
@@ -1944,9 +1965,10 @@ def private str_pack(var L : lua_State?) : int {
             }
             // fill alignment
             let _t1 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
+            var _t3 = addr(b).b
             let _t2 = addr(b).n
             addr(b).n++
-            addr(b).b[_t2] = uint8(LUAL_PACKPADBYTE)
+            _t3[_t2] = uint8(LUAL_PACKPADBYTE)
         }
         arg++
         c_switch(opt) {
@@ -1957,7 +1979,7 @@ def private str_pack(var L : lua_State?) : int {
                     // need overflow check?
                     if (size < SZINT) {
                         let lim : int64 = 1l << int64((size * 8) - 1)
-                        let _t3 = -lim <= n && n < lim || luaL_argerror(L, arg, cstr("integer overflow")) != 0
+                        let _t4 = -lim <= n && n < lim || luaL_argerror(L, arg, cstr("integer overflow")) != 0
                     }
                     packint(addr(b), uint64(n), h.islittle, size, int_of(n < 0l))
                     break
@@ -1969,7 +1991,7 @@ def private str_pack(var L : lua_State?) : int {
                     let n : int64 = luaL_checkinteger(L, arg)
                     // need overflow check?
                     if (size < SZINT) {
-                        let _t4 = uint64(n) < (1ul << uint64(size * 8)) || luaL_argerror(L, arg, cstr("unsigned overflow")) != 0
+                        let _t5 = uint64(n) < (1ul << uint64(size * 8)) || luaL_argerror(L, arg, cstr("unsigned overflow")) != 0
                     }
                     packint(addr(b), uint64(n), h.islittle, size, 0)
                     break
@@ -2016,20 +2038,21 @@ def private str_pack(var L : lua_State?) : int {
                     // fixed-size string
                     var len : uint64
                     var s : uint8? = luaL_checklstring(L, arg, addr(len))
-                    let _t5 = len <= uint64(size) || luaL_argerror(L, arg, cstr("string longer than given size")) != 0
+                    let _t6 = len <= uint64(size) || luaL_argerror(L, arg, cstr("string longer than given size")) != 0
                     // add string
                     luaL_addlstring(addr(b), s, len)
                     // pad extra space
                     while (true) {
-                        let _t6 = len
+                        let _t7 = len
                         len++
-                        if (!(_t6 < uint64(size))) {
+                        if (!(_t7 < uint64(size))) {
                             break
                         }
-                        let _t7 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
-                        let _t8 = addr(b).n
+                        let _t8 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
+                        var _t10 = addr(b).b
+                        let _t9 = addr(b).n
                         addr(b).n++
-                        addr(b).b[_t8] = uint8(LUAL_PACKPADBYTE)
+                        _t10[_t9] = uint8(LUAL_PACKPADBYTE)
                     }
                     break
                 }
@@ -2039,7 +2062,7 @@ def private str_pack(var L : lua_State?) : int {
                     // strings with length count
                     var len : uint64
                     var s : uint8? = luaL_checklstring(L, arg, addr(len))
-                    let _t9 = size >= typeinfo sizeof(type<uint64>) || len < (1ul << uint64(size * 8)) || luaL_argerror(L, arg,
+                    let _t11 = size >= typeinfo sizeof(type<uint64>) || len < (1ul << uint64(size * 8)) || luaL_argerror(L, arg,
                             cstr("string length does not fit in given size")) != 0
                     // pack length
                     packint(addr(b), len, h.islittle, size, 0)
@@ -2053,23 +2076,25 @@ def private str_pack(var L : lua_State?) : int {
                     // zero-terminated string
                     var len : uint64
                     var s : uint8? = luaL_checklstring(L, arg, addr(len))
-                    let _t10 = crt::strlen(s) == len || luaL_argerror(L, arg, cstr("string contains zeros")) != 0
+                    let _t12 = crt::strlen(s) == len || luaL_argerror(L, arg, cstr("string contains zeros")) != 0
                     luaL_addlstring(addr(b), s, len)
                     // add zero at the end
-                    let _t11 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
-                    let _t12 = addr(b).n
+                    let _t13 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
+                    var _t15 = addr(b).b
+                    let _t14 = addr(b).n
                     addr(b).n++
-                    addr(b).b[_t12] = uint8('\0')
+                    _t15[_t14] = uint8('\0')
                     totalsize += len + 1ul
                     break
                 }
             }
             case(KOption.Kpadding) {
                 // FALLTHROUGH
-                let _t13 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
-                let _t14 = addr(b).n
+                let _t16 = addr(b).n < addr(b).size || luaL_prepbuffsize(addr(b), 1ul) != null
+                var _t18 = addr(b).b
+                let _t17 = addr(b).n
                 addr(b).n++
-                addr(b).b[_t14] = uint8(LUAL_PACKPADBYTE)
+                _t18[_t17] = uint8(LUAL_PACKPADBYTE)
             }
             case(KOption.Kpaddalign, KOption.Knop) {
                 // undo increment

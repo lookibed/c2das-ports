@@ -317,7 +317,8 @@ def SV_ClientThink {
     v_angle[0] = sv_player.v.v_angle[0] + sv_player.v.punchangle[0]
     v_angle[1] = sv_player.v.v_angle[1] + sv_player.v.punchangle[1]
     v_angle[2] = sv_player.v.v_angle[2] + sv_player.v.punchangle[2]
-    angles[ROLL] = V_CalcRoll(addr(sv_player.v.angles[0]), addr(sv_player.v.velocity[0])) * 4.0f
+    let _t0 = V_CalcRoll(addr(sv_player.v.angles[0]), addr(sv_player.v.velocity[0])) * 4.0f
+    angles[ROLL] = _t0
     if (sv_player.v.fixangle == 0.0f) {
         angles[PITCH] = -v_angle[PITCH] / 3.0f
         angles[YAW] = v_angle[YAW]
@@ -343,7 +344,8 @@ def SV_ReadClientMove(var move : usercmd_t?) {
     var angle : float[3]
     var bits : int
     // read ping time
-    host_client.ping_times[host_client.num_pings % NUM_PING_TIMES] = float(sv.time - double(MSG_ReadFloat()))
+    let _t0 = float(sv.time - double(MSG_ReadFloat()))
+    host_client.ping_times[host_client.num_pings % NUM_PING_TIMES] = _t0
     host_client.num_pings++
     // read current angles
     for (i1 in range(3)) {
